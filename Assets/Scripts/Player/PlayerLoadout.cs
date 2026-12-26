@@ -76,6 +76,8 @@ public class PlayerLoadout : MonoBehaviour
             weapon = w,
             damageMultiplier = upgrades.DamageMultiplier(s.damageLevels[i]),
             intervalMultiplier = upgrades.IntervalMultiplier(s.rateLevels[i]),
+            extraHits = i == 0 ? s.pierceLevel : 0,
+            twinChance = i == 0 ? upgrades.twinPerLevel * s.twinLevel : 0f,
             shotsPerOrb = w.shotsPerOrb * upgrades.EfficiencyMultiplier(s.efficiencyLevels[i]),
         };
     }

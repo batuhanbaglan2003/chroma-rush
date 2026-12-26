@@ -138,7 +138,7 @@ Yolda yinelenen balon: "Mindere otur. Gri kaseti seç." / "Sit on the cushion. P
 | Ç: Ben... vuruldum. | I... got hit. |
 | P: Evet. Ben de gördüm. Sonra buradaydın. | Yeah. I saw it. Then you were here. |
 | Ç: Işıklar? | The lights? |
-| P: Çoğu orada kaldı. | Most of them are still in there. |
+| P: Yarısı orada kaldı. | Half of them are still in there. |
 
 **İkisinde de**
 
@@ -191,6 +191,16 @@ Sinyal kaybı ve ekrana yaklaşma aynen kalır, sonra gelir. İlk ölümden sonr
 | Kaçınca | Ç: Oradakiler beni tanıyor gibi. / P: Bana hiç öyle bakmadılar. | It's like they know me in there. / They never looked at me like that. |
 | Çok ileri gidince | Ç: Sonu yok bunun. / P: Ben de sonunu görmedim. | It never ends. / I never saw the end of it either. |
 | Az orb'la dönünce | P: Azı da az değildir. | A little still counts. |
+| Az orb'la dönünce | Ç: Az topladım. / P: Geri geldin ya. | I didn't get much. / You came back, though. |
+| Kaçınca | P: Kapıyı senden önce gördüm bu sefer. / Ç: Söyleseydin. | I spotted the exit before you did this time. / You could've said so. |
+| Kaçınca | Ç: Ceplerim ışık dolu. / P: Cebin olması güzel şeymiş. | My pockets are full of light. / Must be nice, having pockets. |
+| Kaçınca | P: Erken çıktın. / Ç: Akıllı çıktım. | You got out early. / I got out smart. |
+| Ölünce | Ç: Az kalmıştı. / P: Gördüm. Geri geri yürüyordun. | I was so close. / I saw. You were walking backwards. |
+| Ölünce | P: Bir dahakine sağa kaç. / Ç: Sağda da vardı. | Next time, dodge right. / There was one on the right too. |
+| Ölünce | Ç: Işıkların yarısı gitti. / P: Yarısı burada. | Half the lights are gone. / Half of them are here. |
+| Ölünce | P: Televizyona vurdum. İşe yaramadı. | I hit the TV. It didn't help. |
+| Ölünce | P: Yastığını düzelttim. / Ç: ...Sağ ol. | I fixed your pillow. / ...Thanks. |
+| Ölünce | Ç: Bir daha gireceğim. / P: Biliyorum. Önce nefes al. | I'm going back in. / I know. Breathe first. |
 | Kapı ilk kez dolunca | Ç: Açıldı... / P: Açıldı. | It opened... / It opened. |
 
 ## 10. Renk odaları
@@ -379,6 +389,20 @@ Her biri ilk kez olduğunda, sonra seyrek.
 | Kalkan kırılınca | B: Kalkanın gitti, dikkat! | Your shield's down, careful! |
 | Işıklar yerde uzun kalınca | B: Işıklar yerde kaldı! | You're leaving the lights behind! |
 | Görevin son dalgasında | B: Bu sonuncusu. Sonra o geliyor. | This is the last one. Then it's him. |
+
+Sonraki turlarda aynı an için başka söz seçilir, aynısı art arda gelmez:
+
+| Ne olunca | Türkçe | English |
+|---|---|---|
+| Bekçi gelince | Büyüğü geldi! / Üstüne gitme, etrafından dolan! / Bunda çok ışık var. Dikkat et ama. / Yine mi bu? / Durduğu an vur! | Here comes the big one! / Go around it, not at it! / That one's carrying a lot of light. Careful, though. / Not this one again. / Hit it when it stops! |
+| Can çok azalınca | Kaç, kaç, kaç! / Canın az! Uzak dur! | Run, run, run! / You're hurt! Stay back! |
+| Uzun süre vurulmayınca | Hiç dokunamadılar sana. / Bunu kaydeden var mı? | They haven't touched you once. / Is anyone taping this? |
+| Kapıyı geçip devam edince | Ben olsam çıkardım. / Kapı kapandı. Devam o zaman. | I would've left. / Door's shut. Keep going, then. |
+| Işıklar kesilince | Ekran karardı! Bir şey söyle! | The screen went dark! Say something! |
+| En uzak dalgada | Burası yeni. | This part's new. |
+| Çok düşman ölünce | Bir anda hepsi! / Vay. | All at once! / Whoa. |
+| Kalkan kırılınca | Kalkan kırıldı! | Shield's gone! |
+| Işıklar yerde kalınca | Arkanda ışık var! | There's light behind you! |
 
 ## 16. Boss'ların sözleri
 

@@ -94,8 +94,8 @@ Giriş ve final çizimleri oyun içi çizimlerden sonra yapılır.
 1. **Ev:** Oyun doğrudan öbür boyutun evinde açılır, ayrı bir giriş menüsü yoktur (yeni kayıtta önce gerçek evdeki açılış oynar, 1.1). Oyuncu sandıkta silah açar, geliştirir ve tura her renkten götüreceği silahı seçer. Kitaplıkta can, hız, atılma, çekim ve kalkan alır. Cüzdandaki orb'ları dilediği renkli kapıya elle verir. Sonra TV'nin başına oturup kaset seçer.
 2. **Arena:** Rastgele bir arena düzeninde raundlar başlar. 5 raund bir dalgadır. Raundlar ilerledikçe düşmanlar çoğalır, güçlenir, yeni tipler eklenir ve düşen orb'ların değeri büyür. Oyuncu renkli silahlarına orb harcar. **Arenada yükseltme seçimi yapılmaz.**
 3. **Dalga sonu:** Her dalganın son raundunda bir Bekçi çıkar. Dalga bitince ekranda "1. DALGA TAMAM" yazar ve çıkış kapısı açılır. Oyuncu ya çıkar ya da devam eder.
-4. **Tur sonu:** Kapıdan çıkarsa elindeki bütün orb'ları, ölürse %30'unu cüzdanına götürür.
-5. **Gelişim ve boss:** Cüzdandaki orb'lar ya sandıkta ve kitaplıkta harcanır ya da renkli kapılara verilir. Kapıya giren orb geri çıkmaz. 1500'e dolan kapı açılır; odadaki kaset o rengin görevini ve boss'unu başlatır (12.0).
+4. **Tur sonu:** Kapıdan çıkarsa elindeki bütün orb'ları, ölürse yarısını cüzdanına götürür.
+5. **Gelişim ve boss:** Cüzdandaki orb'lar ya sandıkta ve kitaplıkta harcanır ya da renkli kapılara verilir. Kapıya giren orb geri çıkmaz. 500'e dolan kapı açılır; odadaki kaset o rengin görevini ve boss'unu başlatır (12.0).
 6. **Oyun sonu:** Final boss yenilince son sahne oynar (12.0) ve salondaki arcade makinesi açılır.
 
 Oyuncunun iki büyük kararı vardır: arenada "elimdekiyle çıkayım mı, daha büyük orb'lar için kalayım mı?", odada "bu orb'larla güçleneyim mi, boss'a mı yatırayım?"
@@ -112,7 +112,7 @@ Oyuncunun iki büyük kararı vardır: arenada "elimdekiyle çıkayım mı, daha
 | Space / sağ tık | Atılma (dash) |
 | 1 2 3 4 5 / fare tekerleği | Silahlar arasında geçiş: 1 temel silah, 2 kırmızı, 3 mavi, 4 sarı, 5 yeşil (o renkte silah seçilmediyse tuş boştur) |
 | E | TV minderi, sandık, kitaplık, masa, arcade makinesi ve dış kapıyla etkileşim |
-| E (renkli kapının önünde, basılı tut) | Cüzdandan o kapıya orb verme. Kapı alttan yukarı kendi rengiyle dolar (1500), dolunca itilerek açılır; evde ayrı tüp yoktur |
+| E (renkli kapının önünde, basılı tut) | Cüzdandan o kapıya orb verme. Kapı alttan yukarı kendi rengiyle dolar (500), dolunca itilerek açılır; evde ayrı tüp yoktur |
 | E (renk odasında) | Kasetin saklandığı eşyayı açma, sonra kaseti alma. Alınınca kucakta taşınır, konsolun önünde E ile takılır (12.0). Öbür eşyalarla küçük, ödülsüz etkileşimler de E iledir. Her renk odasında bir eşyanın altında ya da içinde bir çocuk resmi saklıdır: takvim (sarı), havlu (mavi), komodin çekmecesi (kırmızı), deterjan kutusu (yeşil). Resim büyüyerek açılır ve o rengin boss'una karşı ne yapılacağını yazısız anlatır |
 | Fare (stand ekranlarında) | Satın alma ve silah seçme |
 | Esc | Duraklatma / açık paneli kapatma |
@@ -124,7 +124,7 @@ Unity'nin yeni Input System paketi kullanılır.
 ## 4. Kazanma ve kaybetme
 
 - **Çıkış kapısından çıkmak:** Elde kalan bütün orb'lar cüzdana gider.
-- **Arenada ölmek:** Elde kalan orb'ların her renkte %30'u cüzdana gider (yukarı yuvarlanır). Açılmış silahlar, yükseltmeler ve tüplere yüklenmiş orb'lar kaybolmaz.
+- **Arenada ölmek:** Elde kalan orb'ların her renkte yarısı cüzdana gider (yukarı yuvarlanır; 26 Aralık 2026'ya kadar %30'du). Açılmış silahlar, yükseltmeler ve tüplere yüklenmiş orb'lar kaybolmaz.
 - **Boss'a yenilmek:** Tüpler dolu ve kapı açık kalır, oyuncu güçlenip tekrar dener. Tekrar denemek bedavadır.
 - **Kazanma:** Final boss yenilince son sahne oynar (12.0), sonra oyuncu odaya döner ve arcade modu açılır.
 
@@ -217,9 +217,9 @@ Oyun başında sadece Tek Atış açıktır. Ön koşul yoktur, her silah doğru
 | Üçlü Atış | 60 kırmızı |
 | Sniper / Taramalı | 150 mavi / 150 sarı |
 | Bomba Atar | 200 yeşil |
-| Her rengin 2. silahı (Pompalı, Buz Tüfeği, Şimşek, Mayın Bırakıcı) | 500 |
-| Her rengin 3. silahı (Alev Püskürtücü, Lazer, Bumerang, Güdümlü Roket) | 1500 |
-| Her rengin 4. silahı (Dolan Top, Seken Disk, Elektrik Küresi, Yapışkan Bomba) | 1500 |
+| Her rengin 2. silahı (Pompalı, Buz Tüfeği, Şimşek, Mayın Bırakıcı) | 300 |
+| Her rengin 3. silahı (Alev Püskürtücü, Lazer, Bumerang, Güdümlü Roket) | 800 |
+| Her rengin 4. silahı (Dolan Top, Seken Disk, Elektrik Küresi, Yapışkan Bomba) | 800 |
 
 ### 7.2 Silah standı: silah geliştirmeleri (her silah için ayrı, silahın renginden)
 
@@ -233,6 +233,13 @@ Oyun başında sadece Tek Atış açıktır. Ön koşul yoktur, her silah doğru
 
 Tek Atış'ın geliştirmeleri her renkten eşit ödenir: sırayla her renkten 10 / 20 / 40 / 70 / 115.
 
+Tek Atış'ın iki geliştirmesi daha vardır (26 Aralık 2026; yalnız onda, her renkten ödenir):
+
+| Geliştirme | Seviyeler | Maliyetler (her renkten) | Etki |
+|---|---|---|---|
+| Delme | 3 | 30 / 70 / 130 | Mermi seviye başına bir düşmandan daha geçer |
+| Çift atış | 4 | 20 / 40 / 80 / 130 | Atışın iki mermi yan yana çıkma ihtimali seviye başına +%10 (en fazla %40) |
+
 ### 7.3 Gelişim standı
 
 | Yükseltme | Renk | Seviyeler | Maliyetler | Etki |
@@ -240,7 +247,7 @@ Tek Atış'ın geliştirmeleri her renkten eşit ödenir: sırayla her renkten 1
 | Can | Kırmızı | 10 | 40 / 60 / 100 / 150 / 220 / 300 / 400 / 500 / 570 / 640 | Seviye başına +5 can (en fazla 150) |
 | Hız | Yeşil | 5 | 60 / 120 / 200 / 300 / 420 | Seviye başına +%6 hareket hızı |
 | Çekim | Sarı | 5 | 40 / 80 / 130 / 210 / 300 | Seviye başına orb çekim yarıçapı +0,3 birim |
-| Atılma | Mavi | 3 | 100 / 200 / 350 | Seviye başına atılma beklemesi -0,1 sn |
+| Atılma | Mavi | 5 | 60 / 90 / 130 / 170 / 200 | Seviye başına atılma beklemesi -0,06 sn |
 | Kalkan | Her renkten | 3 | her renkten 100 / 400 / 1200 | 1: raund başında 1 kalkan. 2: kırılan kalkan 15 sn sonra yenilenir. 3: raund başında 2 kalkan |
 
 ### 7.4 Silah seçimi
@@ -291,7 +298,7 @@ Tablodaki can ve hız değerleri temel değerlerdir. 0.16'dan beri düşman say�
 
 ### 8.1 Bekçi (dalga sonu ara boss)
 
-- Her dalganın 5. raundunda, raundun düşmanlarına ek olarak bir Bekçi çıkar; 2. dalgadan itibaren iki Bekçi (her biri %70 can, ikincisi 6 sn sonra, ortada "İKİ BEKÇİ"). Raund, Bekçiler ve diğer düşmanlar ölünce biter.
+- Her dalganın 5. raundunda, raundun düşmanlarına ek olarak bir Bekçi çıkar; 3. dalgadan itibaren iki Bekçi (her biri %70 can, ikincisi 6 sn sonra, ortada "İKİ BEKÇİ"). Raund, Bekçiler ve diğer düşmanlar ölünce biter.
 - **Gezgin Bekçi (0.56):** 3. dalgadan itibaren özel olmayan raundlarda %20 ihtimalle raundun 6. saniyesinde tek bir Bekçi çıkar (%60 can).
 - Bekçi, o ana kadar açılmış tiplerden birinin büyük ve elit hâlidir: 2 kat boy, can 300 + dalga başına 300, etrafında kendi renginde parlayan bir halka.
 - Tipine göre bir ek saldırısı vardır: Nişancı Bekçisi 5'li yelpaze atar, Patlayan Bekçisi giderken 2,7 sn'de bir mayın bırakır, Atılan Bekçisi üst üste 3 kez atılır.
@@ -357,7 +364,7 @@ Tablodaki can ve hız değerleri temel değerlerdir. 0.16'dan beri düşman say�
 - **Güçlenme:** 2. dalgadan itibaren (6. raund) her raundda düşmanların canı %6 (0.45; önce %10), hızı %2 artar.
 - **Tip karışımı:** Bir tip ilk raundunda düşmanların %15'i kadar çıkar. Koşucu her zaman en az %25. Kalanı açık tipler arasında ağırlıklı (0.43): her raund 2-3 tipi öne çıkarır (3 kat sık), açık tip çoksa 1-2 tipi hiç getirmez. Art arda iki raund aynı öne çıkan tipleri seçmez.
 - **Güçlü türler (0.44):** 3. dalgadan itibaren düşmanların %5'i güçlü türüyle çıkar, her dalga +%5, en fazla %30. Bekçi ve yavrular güçlü olmaz. Güçlü tür ince beyaz bir halkayla tanınır, 1,6 kat canı ve 2 kat orbu, tipine göre fazladan bir özelliği vardır (liste: 0.44 notu).
-- **Özel raundlar (0.43):** 2. dalgadan itibaren her dalganın 2-4. raundlarından 1-2'si özel raund olur (dalga içinde aynı tür tekrar etmez). Raund başında ortada sadece adı yazar. Düşmanlar 1,5 kat orb düşürür. Bekçi baskını: 3/4/5 Bekçi (2./3./4.+ dalga), canları tek Bekçi'nin %35'i, her biri 8 orb ve tek paket (can ya da kalkan), normal düşman sayısı %35. Daralan arena (0.47): arenanın neon çevre duvarı yerinde 1,5 sn beyaz yanıp söner, sonra dalganın renginde 4 sn'de içeri kayar, alan ~%60'a iner (her kenar %77,5). Duvarın ötesi karanlık boşluk. Duvar zararsız ama katı: oyuncuyu ve düşmanları içeri süpürür, kimse dışarı çıkamaz. Yeni düşmanlar duvarın içinde çıkar, raund bitince duvar 1 sn'de açılır. Açık alan: iç bloklar kalkar, oyuncu ortaya alınır, düşmanlar her yönden ve %30 daha sık çıkar, raund bitince dalganın düzeni geri gelir. Tip istilası: düşmanların %80'i açık tiplerden biri, adı tipe göre ("Nişancı istilası"). **Elektrik kesintisi (0.57):** ekran 0,6 sn'de kararır, oyuncunun çevresinde ~4,5 birimlik yumuşak kenarlı aydınlık kalır; düşmanlar karanlıkta kendi renklerinde iki küçük parlayan göz olarak görünür, mermiler ve oyuncu karanlığın üstündedir. **Tek renk (0.57):** raundun bütün düşmanları tek bir renkte (adı: "TEK RENK: MAVİ"). **Kuşatma (0.57):** düşmanlar tek tek değil, 3 büyük grup hâlinde gelir: her grup ekranın hemen dışında oyuncuyu çevreleyen bir halkada aynı anda çıkar; grup neredeyse bitince (3 ya da daha az düşman) ya da 14 sn sonra sıradaki gelir. **Bomba yağmuru (0.57):** normal düşmanlara ek olarak ~1,1 sn'de bir bomba düşer: yerde gölgesi 1,2 sn büyür, halkası hızlanarak yanıp söner, sonra 1,4 birimlik alanda patlar (18 hasar). Bombaların üçte biri oyuncunun gideceği yere, kalanı 3-6 birim çevresine. Arcade'de de aynı.
+- **Özel raundlar (0.43):** 2. dalgadan itibaren her dalganın 2-4. raundlarından 1-2'si özel raund olur (dalga içinde aynı tür tekrar etmez). Raund başında ortada sadece adı yazar. Düşmanlar 1,5 kat orb düşürür. Bekçi baskını 3. dalgadan itibaren gelir (26 Aralık 2026: 2. dalga yeni oyuncuya fazla sertti): 4/6/8 Bekçi (3./4./5.+ dalga), canları tek Bekçi'nin %35'i, her biri 8 orb ve tek paket (can ya da kalkan), normal düşman sayısı %35. Daralan arena (0.47): arenanın neon çevre duvarı yerinde 1,5 sn beyaz yanıp söner, sonra dalganın renginde 4 sn'de içeri kayar, alan ~%60'a iner (her kenar %77,5). Duvarın ötesi karanlık boşluk. Duvar zararsız ama katı: oyuncuyu ve düşmanları içeri süpürür, kimse dışarı çıkamaz. Yeni düşmanlar duvarın içinde çıkar, raund bitince duvar 1 sn'de açılır. Açık alan: iç bloklar kalkar, oyuncu ortaya alınır, düşmanlar her yönden ve %30 daha sık çıkar, raund bitince dalganın düzeni geri gelir. Tip istilası: düşmanların %80'i açık tiplerden biri, adı tipe göre ("Nişancı istilası"). **Elektrik kesintisi (0.57):** ekran 0,6 sn'de kararır, oyuncunun çevresinde ~4,5 birimlik yumuşak kenarlı aydınlık kalır; düşmanlar karanlıkta kendi renklerinde iki küçük parlayan göz olarak görünür, mermiler ve oyuncu karanlığın üstündedir. **Tek renk (0.57):** raundun bütün düşmanları tek bir renkte (adı: "TEK RENK: MAVİ"). **Kuşatma (0.57):** düşmanlar tek tek değil, 3 büyük grup hâlinde gelir: her grup ekranın hemen dışında oyuncuyu çevreleyen bir halkada aynı anda çıkar; grup neredeyse bitince (3 ya da daha az düşman) ya da 14 sn sonra sıradaki gelir. **Bomba yağmuru (0.57):** normal düşmanlara ek olarak ~1,1 sn'de bir bomba düşer: yerde gölgesi 1,2 sn büyür, halkası hızlanarak yanıp söner, sonra 1,4 birimlik alanda patlar (18 hasar). Bombaların üçte biri oyuncunun gideceği yere, kalanı 3-6 birim çevresine. Arcade'de de aynı.
 - **Dalga kuralı (0.58):** 3. dalgadan itibaren her dalga %35 ihtimalle bir kural alır; art arda iki dalga aynı kuralı almaz. **Ekranda hiçbir yerde yazmaz** (kullanıcı kararı). Hızlı dalga: düşmanlar %20 hızlı, orb +%25. Elit dalga: güçlü tür oranı 2 katı. Kalabalık dalga: düşman sayısı +%30, canları -%20. Arcade'de de aynı.
 - **Renk dağılımı:** Eşittir (her renk %25).
 
@@ -371,7 +378,7 @@ Amaç: her dalga farklı hissettirsin ama hiçbir şey üst üste yığılmasın
 | Dalga | İlk kez gelenler |
 |---|---|
 | 1 | Sade: eski 10 düzen, özel raund yok, 1 Bekçi |
-| 2 | Özel raundlar (eski 4: Bekçi baskını, daralan arena, açık alan, tip istilası), dalga sonunda 2 Bekçi |
+| 2 | Özel raundlar (daralan arena, açık alan, tip istilası); Bekçi baskını ve dalga sonunda 2 Bekçi 3. dalgada başlar |
 | 3 | Şekilli düzenler, hafif harita parçaları (renk bariyeri, neon kapı, hız şeridi), yeni özel raundlar (elektrik kesintisi, tek renk, kuşatma, bomba yağmuru), gezgin Bekçi, gizli dalga kuralları |
 | 4+ | Ağır harita parçaları (kayan blok, elektrikli zemin), ara boss |
 
@@ -400,12 +407,12 @@ Daha uzun kalanın daha çok kazanması için düşen orb'ların değeri dalgala
 
 | Dalga | Orb | Değer | Görünüş |
 |---|---|---|---|
-| 1 | Küçük | 1 | 8x8, sade |
-| 2 | Orta | 2 | 10x10, hafif parıltı |
-| 3 | Büyük | 5 | 12x12, parlak, ince halka |
+| 1 | Küçük | 2 | 8x8, sade |
+| 2 | Orta | 3 | 10x10, hafif parıltı |
+| 3 | Büyük | 6 | 12x12, parlak, ince halka |
 | 4 ve sonrası | Dev | 12 | 14x14, çok parlak, dönen halka |
 
-- **Dalga bonusu:** Dalga bitince her renkten 10 x o dalganın orb değeri kadar orb doğrudan ele eklenir (1. dalga her renkten 10, 2. dalga 20, 3. dalga 50). Değerler 0.28'de yarıya indi: bir oyunda binlerce orb birikmesin.
+- **Dalga bonusu:** Dalga bitince her renkten 5 x o dalganın orb değeri kadar orb doğrudan ele eklenir (1. dalga her renkten 10, 2. dalga 15, 3. dalga 30). 26 Aralık 2026: ilk dalgaların değeri ve ölünce kalan pay arttı; ilk iki saatlik oynayışta dakikada yaklaşık 24 orb kazanılıyordu, ilk boss'a saatler kalıyordu.
 - HUD ve kartlardaki sayılar orb adedini değil toplam değeri gösterir.
 
 ### 9.6 Doğma kuralları
@@ -439,9 +446,9 @@ Kalabalık sürüde silah seçmeye zorlamadan öldürmeyi ödüllendirir; full s
 
 
 - **Orb:** Ölen düşman kendi renginde orb düşürür (değeri 9.3'te). Orb'lar çekim yarıçapına girince oyuncuya uçar. HUD eldeki değeri renk renk gösterir, renkli silahla ateş etmek bunu azaltır.
-- **Tur sonu:** Kapıdan çıkınca eldeki orb'ların hepsi, ölünce her renkte %30'u (yukarı yuvarlanır) cüzdana gider. Tüpe otomatik bir şey akmaz.
+- **Tur sonu:** Kapıdan çıkınca eldeki orb'ların hepsi, ölünce her renkte yarısı (yukarı yuvarlanır) cüzdana gider. Tüpe otomatik bir şey akmaz.
 - **Cüzdan:** Harcanabilir orb. Yeni oyun her renkten 50 orb ile başlar (24 Aralık 2026). Standlardaki satın almalar buradan ödenir.
-- **Tüpe yükleme:** Odada bir tüpün önünde E basılı tutulunca cüzdandan o tüpe orb akar. Akış hızlanır (ilk saniye saniyede 10, sonra artarak saniyede 200'e kadar). Tüpe sadece kendi rengindeki orb girer. Tüpe giren orb geri çıkmaz. Hedef 1500'dür, dolunca akış durur.
+- **Tüpe yükleme:** Odada bir tüpün önünde E basılı tutulunca cüzdandan o tüpe orb akar. Akış hızlanır (ilk saniye saniyede 10, sonra artarak saniyede 200'e kadar). Tüpe sadece kendi rengindeki orb girer. Tüpe giren orb geri çıkmaz. Hedef 500'dür, dolunca akış durur.
 - **Dolan tüp** parlar ve boss kapısının üstündeki 4 ışıktan kendi rengindekini yakar. Dört ışık da yanınca kapı açılır.
 - **Tur sonucu (karar, 24 Aralık 2026):** Eve dönünce kamera TV'ye yaklaşır. Ekranda dört renkli kaset, turun orb'larıyla dolar, altlarında sayıları yazar. Kaçınca "KAÇTIN"; ölünce kasetler dolu gelir, görüntü bozulur, karıncalanma çoğunu yer, %30'u kalır ve "SİNYAL KOPTU" yazar; renk boss'u yenilince "BOSS YENİLDİ". E, boşluk ya da Enter hızlıca geçer. Sonra kalan orb'lar TV'den cüzdana uçar. Dalga sayısı yazmaz.
 - **Denge hedefi:** İyi bir tur (3. dalganın sonunda kaçmak) renk başına yaklaşık 1000-1300 orb getirir. Dört tüpün dolması harcamalarla birlikte boss kapısını yaklaşık 45-60 dakikada açsın. Sayı oynanış testine göre ayarlanır.
@@ -535,22 +542,22 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 
 - **Ev (0.78):** Çocuğun **kendi evinin** kopyası (17 Aralık'taki "öbür çocuğun evi" fikrinin yerine geçer). Kat planı (23 Aralık 2026): üstte çocuğun odası (TV), banyo (mavi), anne baba odası (kırmızı) ve antre (dış kapı); ortada koridor; altta çamaşırlık (yeşil), salon, mutfak (sarı). Çizimli plan `docs/HIKAYE_TASLAK.md` 1b. Çocuk evde silahsız ve kapşonludur.
 - **Kablolar:** TV'den dört renkli kablo çıkar, her biri kendi renginin odasının kapısına kadar uzanır (oyuncu nereye gideceğini kablodan görür).
-- **Kapılar:** Her renk odasının kapısı o rengin 1500 orb'u verilince açılır (eski dört tüpün yerine).
+- **Kapılar:** Her renk odasının kapısı o rengin 500 orb'u verilince açılır (eski dört tüpün yerine).
 - **Genel arena:** TV'den girilen bugünkü arena (bütün renkler, dalgalar, raundlar) orb toplamak için kalır.
 - **Kasetler (0.79, karar):** Konsolda hangi kaset takılıysa o oynanır.
   - Başta **oyunun kendi kaseti** takılıdır (genel arena); boş kutusu solda, kasetlerin yanında durur. Koyu gridir, etiketi dört renk şeritlidir. Eski sarı kasetin yerine geçer, çünkü sarı odanın kasetiyle karışırdı; IntroPanel kareleri de buna göre değişecek.
   - Renk odasının kapısı açılınca içeride o rengin kaseti bulunur. Çocuk onu kucağında odasına taşır (yalnız ilk seferde), çevresi kasetin renginde aydınlanır, koridordaki kablo yolu gösterir. Konsolun önünde E ile takar: kendi kaseti kavis çizip kutusuna uçar, ekran o renkte karıncalanır, kablo parlar, ok minderi gösterir. Takılmamış kasetin görevi açılmaz; takılmadan çıkılırsa kucakta kalır. Sonraki seferlerde TV'den seçilir.
   - Boss yenilince parça dış kapıya, bitmiş kaset TV'nin üstündeki **camlı dolaba** gider (dört yuva). Tekrar oynama TV'den yapılır.
-- **Oyuna giriş (karar, 23 Aralık 2026):** Çocuk TV'nin önündeki mindere oturur (E), kolu alır, kamera ekrana yaklaşır ve ekranda kaset seçilir. Bulunmamış kasetler kilitli görünür. Kaset seçilince kamera ekranın içine girer, oyun başlar. Esc ile vazgeçip kalkar.
+- **Oyuna giriş (karar, 23 Aralık 2026):** Çocuk TV'nin önündeki mindere oturur (E), kolu alır, kamera ekrana yaklaşır ve ekranda kaset seçilir. Bulunmamış kasetler kilitli görünür. Kaset seçilince kamera ekranın içine girer, oyun başlar. Esc ile vazgeçip kalkar. Ekranın altında seçilen kasetin ne olduğu ve tuşlar yazar: "Normal tur: orb topla", "Kırmızı görev", "Arcade: sonsuz dalgalar", kilitliyse "Kilitli" (26 Aralık 2026).
 - **Öbür boyutta hareket (karar, 23 Aralık 2026):** Çocuk evin içinde arenadaki kadar çevik: hızlı yürür (7 birim/sn) ve atılır. Kaset taşımak uzun sürmez. Gerçek evde atılma yoktur (5,5 birim/sn).
-- **Odalar arası geçiş (karar, 23 Aralık 2026):** Bütün odalar tek sahnede, kapıya doğru yürüyünce ekran kısaca kararır ve öbür oda açılır. Renkli kapı, yanındaki tüp dolunca (1500 orb) açılır. Arcade makinesi salonda. Dış kapıda takılan her parça mühürdeki kendi çeyreğinde yanar, dördü tamamsa son boss'a girilir.
+- **Odalar arası geçiş (karar, 23 Aralık 2026):** Bütün odalar tek sahnede, kapıya doğru yürüyünce ekran kısaca kararır ve öbür oda açılır. Renkli kapı, yanındaki tüp dolunca (500 orb) açılır. Arcade makinesi salonda. Dış kapıda takılan her parça mühürdeki kendi çeyreğinde yanar, dördü tamamsa son boss'a girilir.
 - **Öbür boyutun odasında eşyaların işi (karar, 23 Aralık 2026):** Oyuncak sandığı silahlar, kitaplık gelişimler, çalışma masasındaki disket kaydet ve çık, TV'nin üstündeki dolap biten kasetler, arcade salonda.
 - **Renk odası görevi:** O rengin kaseti takılıp TV'ye girilince görev başlar: bugünkü dalga/raund düzeni, ama **düşmanların hepsi o renkte ve sadece o rengin silahlarıyla savaşılır** (karışık renk yok, odaya özel ek kural yok; kullanıcı kararı). Sonunda o rengin boss'u. Kurallar (karar, 23 Aralık 2026):
   - **Uzunluk:** 3 dalga (15 raund), sonra boss. Zorluk ve orb değeri 2. dalgadan başlar (2, 3, 4), ekranda 1-3 yazar.
   - **Silahlar:** Temel silah ve o rengin açık bütün silahları (boss'taki gibi, tuşlar 1-4). Dalgalarda renkli mermi orb harcar.
   - **Dalga arası:** Çıkış kapısı yok, 4 sn ara ve yeni harita. Duvarlar hep görevin renginde. Dalga bonusu yalnız o renkten. "Tek renk" özel raundu gelmez, Bukalemun renk değiştirmez.
   - **Boss'a geçiş:** 3. dalga bitince yerdeki orb'lar oyuncuya gelir, eldekilerin hepsi cüzdana yazılır, ekran karıncalanır, boss'un odası açılır.
-  - **Ölünce:** Dalgalarda orb'ların %30'u kalır, görev baştan başlar. Boss'ta "Tekrar dene" yalnız boss'u yeniden başlatır; eve dönülürse görev baştan başlar.
+  - **Ölünce:** Dalgalarda orb'ların yarısı kalır, görev baştan başlar. Boss'ta "Tekrar dene" yalnız boss'u yeniden başlatır; eve dönülürse görev baştan başlar.
   - Görev, normal turun en iyi raund rekoruna sayılmaz.
 - **Parça (0.78, eski "anahtar"):** Renk boss'u yenilince o rengin parçası alınır ve dış kapıdaki yuvasına takılır. Dördü takılınca dış kapı, yani son boss açılır. Akış (karar, 23 Aralık 2026):
   - **Kaset dolaba:** Eve dönünce görevin kaseti konsoldan çıkar, ışık izi bırakarak camlı dolaptaki gözüne girer. Kendiliğinden olur (yaklaşık 3 sn, çocuk yürüyemez), yalnız boss'un ilk yenilişinde. Oyunun kendi kaseti konsola döner.
@@ -572,7 +579,7 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 
 - **Öbür boyutun odası (24 Aralık 2026):** Çocuğun odasıyla aynı ev, gece. Duvarlar sağlam, evin dışı düz koyu, pencerede sıradan gece sokağı. Oda karanlık; TV, sandık, kitaplık, disket ve kabloların çevresi aydınlık. Mor gölge yok. Koridor ve öbür odalar da aynı karanlıkta: renk odalarında ışık kasetin saklandığı eşyadan gelir. Koridorun duvarı ve halısı gerçek evdekiyle aynı renktedir.
 - **Bozulma (0.46, İPTAL 24 Aralık 2026: kullanıcı kopan duvar, boşluk ve yok olma istemiyor):** Oda yenilen renk boss'u sayısına göre üç aşamada bozulur. 0 boss: neredeyse normal, sadece pencere pikselli ve TV karlı. 1-2 boss: poster titrer, duvarda pikselli çatlaklar, halının kenarı dağılır. 3-4 boss: duvardan parçalar eksik, arkasında neon boşluk, eşyaların renkleri kayar. Çekirdek yenilince final sahnesinde gerçek odaya dönülür.
-- **Kaydet ve çık (masa):** E ile oyun kaydedilir, ekran kararır ve "Kaydedildi. Sekmeyi kapatabilirsin." yazar. Bir tuşa basınca odaya geri dönülür. Tarayıcı oyunu kendini kapatamaz; bilgisayara indirilen sürümde oyun gerçekten kapanır.
+- **Kaydet ve çık (masa):** E ile oyun kaydedilir ve küçük bir menü açılır: "Oyun kaydedildi" başlığı ve oynanan süre (duraklatma, ana menü ve arka plandaki pencere sayılmaz), altında devam et, ana menü, oyunu kapat. Oyun zaten kendiliğinden kaydettiği için "kaydedilsin mi" diye sorulmaz. Tarayıcı oyunu kendini kapatamadığından orada son satır yoktur (26 Aralık 2026).
 - **Etkileşim:** Oyuncu bir nesneye yaklaşınca üstünde "E" işareti belirir. Renkli kapının önünde "E basılı tut: orb ver" yazar.
 
 ---
@@ -802,9 +809,9 @@ Ses en son aşamada eklenir.
 - PlayerPrefs içinde tek bir JSON anahtarı: `dorttup_save` (WebGL'de tarayıcının IndexedDB'sine yazılır).
 - Saklananlar: 4 tüpün doluluğu (yüklenen orb), 4 rengin cüzdanı, açılan silahlar, silah geliştirme seviyeleri, gelişim seviyeleri (kalkan dahil), tura götürülen 2 silah, son kullanılan silah, en iyi dalga, boss yenildi mi, arcade rekoru, toplam oynama süresi.
 - Eski (0.5) kayıt açılırsa XP her renge eşit bölünerek cüzdana aktarılır. Tüplerdeki orb'lar yüklenmiş sayılır.
-- 0.8 kaydı açılırsa 1500'ü aşan tüp dolu sayılır, fazlası kendi renginde cüzdana geri döner.
+- Eski kayıt açılırsa 500'ü aşan tüp dolu sayılır, fazlası kendi renginde cüzdana geri döner.
 - Ne zaman: Odaya dönüşte, standlarda her satın almadan ya da silah seçiminden sonra ve tüpe yükleme bitince.
-- **Savaştan çıkış (0.25):** Arenada ve boss savaşında duraklatma menüsünün altında "Odaya dön" düğmesi var. Boss savaşında cezasızdır (boss açık kalır). Normal turda **ölüm sayılır** (eldeki orb'ların %30'u eve gider), düğmede "Odaya dön (ölüm sayılır)" yazar. Arcade'de rekor yazılır.
+- **Savaştan çıkış (0.25):** Arenada ve boss savaşında duraklatma menüsünün altında "Odaya dön" düğmesi var. Boss savaşında cezasızdır (boss açık kalır). Normal turda **ölüm sayılır** (eldeki orb'ların yarısı eve gider), düğmede "Odaya dön (ölüm sayılır)" yazar. Arcade'de rekor yazılır.
 
 ---
 

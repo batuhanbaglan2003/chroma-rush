@@ -467,7 +467,7 @@ public static partial class PrototypeBuilder
         EditorUtility.SetDirty(w);
     }
 
-    const int LateWeaponCost = 1500; // dördüncü sıra, üçüncü sırayla aynı
+    const int LateWeaponCost = 800; // dördüncü sıra, üçüncü sırayla aynı
 
     // Silah ağacı ve yükseltme maliyetleri (GDD 7). Elle ayarlanabilsin diye sadece yoksa oluşturulur.
     static UpgradeData EnsureUpgrades(WeaponData[] weapons)
@@ -499,7 +499,7 @@ public static partial class PrototypeBuilder
         }
         if (!create) Object.DestroyImmediate(fresh);
 
-        int[] costs = { 0, 60, 150, 150, 200, 500, 500, 500, 500, 1500, 1500, 1500, 1500, LateWeaponCost, LateWeaponCost, LateWeaponCost, LateWeaponCost }; // GDD 7.1, silahın renginden
+        int[] costs = { 0, 60, 150, 150, 200, 300, 300, 300, 300, 800, 800, 800, 800, LateWeaponCost, LateWeaponCost, LateWeaponCost, LateWeaponCost }; // GDD 7.1, silahın renginden
         data.weapons = new UpgradeData.WeaponNode[weapons.Length];
         for (int i = 0; i < weapons.Length; i++)
             data.weapons[i] = new UpgradeData.WeaponNode { weapon = weapons[i], unlockCost = costs[i] };

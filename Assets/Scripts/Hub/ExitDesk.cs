@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Odanın solundaki çıkış masası: E ile oyunu kaydedip çıkış ekranını açar (GDD 12).
+// Odanın solundaki çıkış masası: E ile kaydeder ve ne yapılacağını soran menüyü açar (GDD 12).
 public class ExitDesk : Interactable
 {
     [SerializeField] private ExitScreen screen;
@@ -9,7 +9,7 @@ public class ExitDesk : Interactable
 
     protected override void NearChanged(bool near)
     {
-        if (near) HubHud.SetHint(this, Loc.T("E: kaydet ve çık", "E: save and quit"));
+        if (near) HubHud.SetHint(this, Loc.T("E: Kayıt / Çıkış", "E: Save / Exit"));
         else HubHud.ClearHint(this);
     }
 }

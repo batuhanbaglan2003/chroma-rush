@@ -168,19 +168,72 @@ public class ArenaGuide : MonoBehaviour
     private static int ShoutBit(int i) => i < 6 ? ToldShouts + i : 53 + i - 6;
     private float shoutWait;
 
-    private static TalkLine Shouted(int i) => i switch
+    // İlki o an ilk kez olduğunda, ötekiler sonraki turlarda; aynı söz art arda gelmez
+    private static TalkLine[] Lines(int i) => i switch
     {
-        0 => TalkLine.P("Bu öbürlerine benzemiyor!", "This one's not like the others!", TalkLine.Mood.Scared),
-        1 => TalkLine.P("Çekil oradan! Çekil!", "Get out of there! Go!", TalkLine.Mood.Scared),
-        2 => TalkLine.P("...Nasıl yapıyorsun bunu?", "...How are you doing that?", TalkLine.Mood.Smile),
-        3 => TalkLine.P("Kalıyor musun? Tamam. Tamam.", "You're staying? Okay. Okay.", TalkLine.Mood.Away),
-        4 => TalkLine.P("Göremiyorum seni! Hâlâ orada mısın?", "I can't see you! Are you still there?", TalkLine.Mood.Scared),
-        6 => TalkLine.P("Hepsi gitti!", "They're all gone!", TalkLine.Mood.Smile),
-        7 => TalkLine.P("Kalkanın gitti, dikkat!", "Your shield's down, careful!", TalkLine.Mood.Scared),
-        8 => TalkLine.P("Işıklar yerde kaldı!", "You're leaving the lights behind!"),
-        9 => TalkLine.P("Bu sonuncusu. Sonra o geliyor.", "This is the last one. Then it's him.", TalkLine.Mood.Scared),
-        _ => TalkLine.P("Buraya kimse gelmemişti.", "No one's ever made it this far.", TalkLine.Mood.Scared),
+        0 => new[]
+        {
+            TalkLine.P("Bu öbürlerine benzemiyor!", "This one's not like the others!", TalkLine.Mood.Scared),
+            TalkLine.P("Büyüğü geldi!", "Here comes the big one!", TalkLine.Mood.Scared),
+            TalkLine.P("Üstüne gitme, etrafından dolan!", "Go around it, not at it!"),
+            TalkLine.P("Bunda çok ışık var. Dikkat et ama.", "That one's carrying a lot of light. Careful, though."),
+            TalkLine.P("Yine mi bu?", "Not this one again.", TalkLine.Mood.Away),
+            TalkLine.P("Durduğu an vur!", "Hit it when it stops!"),
+        },
+        1 => new[]
+        {
+            TalkLine.P("Çekil oradan! Çekil!", "Get out of there! Go!", TalkLine.Mood.Scared),
+            TalkLine.P("Kaç, kaç, kaç!", "Run, run, run!", TalkLine.Mood.Scared),
+            TalkLine.P("Canın az! Uzak dur!", "You're hurt! Stay back!", TalkLine.Mood.Scared),
+        },
+        2 => new[]
+        {
+            TalkLine.P("...Nasıl yapıyorsun bunu?", "...How are you doing that?", TalkLine.Mood.Smile),
+            TalkLine.P("Hiç dokunamadılar sana.", "They haven't touched you once.", TalkLine.Mood.Smile),
+            TalkLine.P("Bunu kaydeden var mı?", "Is anyone taping this?", TalkLine.Mood.Smile),
+        },
+        3 => new[]
+        {
+            TalkLine.P("Kalıyor musun? Tamam. Tamam.", "You're staying? Okay. Okay.", TalkLine.Mood.Away),
+            TalkLine.P("Ben olsam çıkardım.", "I would've left.", TalkLine.Mood.Away),
+            TalkLine.P("Kapı kapandı. Devam o zaman.", "Door's shut. Keep going, then."),
+        },
+        4 => new[]
+        {
+            TalkLine.P("Göremiyorum seni! Hâlâ orada mısın?", "I can't see you! Are you still there?", TalkLine.Mood.Scared),
+            TalkLine.P("Ekran karardı! Bir şey söyle!", "The screen went dark! Say something!", TalkLine.Mood.Scared),
+        },
+        6 => new[]
+        {
+            TalkLine.P("Hepsi gitti!", "They're all gone!", TalkLine.Mood.Smile),
+            TalkLine.P("Bir anda hepsi!", "All at once!", TalkLine.Mood.Smile),
+            TalkLine.P("Vay.", "Whoa.", TalkLine.Mood.Smile),
+        },
+        7 => new[]
+        {
+            TalkLine.P("Kalkanın gitti, dikkat!", "Your shield's down, careful!", TalkLine.Mood.Scared),
+            TalkLine.P("Kalkan kırıldı!", "Shield's gone!", TalkLine.Mood.Scared),
+        },
+        8 => new[]
+        {
+            TalkLine.P("Işıklar yerde kaldı!", "You're leaving the lights behind!"),
+            TalkLine.P("Arkanda ışık var!", "There's light behind you!"),
+        },
+        9 => new[] { TalkLine.P("Bu sonuncusu. Sonra o geliyor.", "This is the last one. Then it's him.", TalkLine.Mood.Scared) },
+        _ => new[]
+        {
+            TalkLine.P("Buraya kimse gelmemişti.", "No one's ever made it this far.", TalkLine.Mood.Scared),
+            TalkLine.P("Burası yeni.", "This part's new.", TalkLine.Mood.Scared),
+        },
     };
+    private static readonly int[] lastLine = new int[10]; // oturum boyunca
+
+    private static TalkLine Shouted(int i, bool first)
+    {
+        var all = Lines(i);
+        lastLine[i] = first || all.Length == 1 ? 0 : (lastLine[i] + Random.Range(1, all.Length)) % all.Length;
+        return all[lastLine[i]];
+    }
 
     private void Shout(int i)
     {
@@ -191,7 +244,7 @@ public class ArenaGuide : MonoBehaviour
         if (!first && Random.value > ShoutAgain) return;
         if (first) state.MarkTold(ShoutBit(i));
         shoutWait = ShoutGap;
-        talk.ShowTip(Shouted(i), ShoutHold);
+        talk.ShowTip(Shouted(i, first), ShoutHold);
     }
 
     private IEnumerator Shouts()

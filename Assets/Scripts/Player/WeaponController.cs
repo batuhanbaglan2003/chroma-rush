@@ -21,6 +21,8 @@ public class WeaponController : MonoBehaviour
         public float intervalMultiplier = 1f;
         public float shotsPerOrb = 1f; // verim geliştirmesi dahil, küsuratlı olabilir
         public float shotFraction;     // küsurattan biriken atış (1,25 ise dört orb'da bir fazladan atış)
+        public int extraHits;          // delme: mermi bu kadar düşmandan daha geçer
+        public float twinChance;       // çift atış: iki mermi yan yana çıkma ihtimali
         public int pendingShots;       // harcanan son orb'dan kalan atış
         public int key;                // seçme tuşu (0: renge göre)
     }
@@ -362,6 +364,8 @@ public class WeaponController : MonoBehaviour
         bool charged = w.chargeTime > 0f;
         float power = charged ? shotCharge : 1f; // Dolan Top: hasar, boy ve tepme doluluğa göre
         int n = w.kind == WeaponKind.Arc ? 0 : Mathf.Max(1, w.projectiles);
+        bool twin = n == 1 && UnityEngine.Random.value < s.twinChance;
+        if (twin) n = 2;
         shotCounter++;
         Vector3 size = new Vector3(w.bulletSize.x / 16f, w.bulletSize.y / 16f, 1f);
         if (charged) size *= Mathf.Lerp(0.4f, 1f, power);
@@ -388,7 +392,7 @@ public class WeaponController : MonoBehaviour
             // 0.69: çarpışma kutusu çizimden ayrıldı: çizim büyüse de isabet alanı bulletSize kadar kalır
             if (bullet.TryGetComponent(out BoxCollider2D box)) box.size = drawn ? (Vector2)size : Vector2.one;
             float speed = w.bulletSpeed * (1f + UnityEngine.Random.Range(-w.speedJitter, w.speedJitter));
-            bullet.Launch(w.kind == WeaponKind.Mine ? (Vector2)transform.position : (Vector2)muzzle.position + (charged ? aimDir * ChargeOffset(power) : Vector2.zero), dir, speed, w.damage * s.damageMultiplier * (charged ? Mathf.Lerp(w.chargeMinDamage, 1f, power) : 1f), pool.Release, w.maxHits);
+            bullet.Launch(w.kind == WeaponKind.Mine ? (Vector2)transform.position : (Vector2)muzzle.position + (charged ? aimDir * ChargeOffset(power) : twin ? Vector2.Perpendicular(aimDir) * (i - 0.5f) * 0.4f : Vector2.zero), dir, speed, w.damage * s.damageMultiplier * (charged ? Mathf.Lerp(w.chargeMinDamage, 1f, power) : 1f), pool.Release, w.maxHits + s.extraHits);
             bullet.SetPayload(w.colored, w.color, w.explosionRadius, w.fuseTime, explodeFx);
             bullet.Configure(w, transform);
             if (charged) bullet.SetCharge(power);

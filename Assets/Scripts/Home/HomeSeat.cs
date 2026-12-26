@@ -116,6 +116,7 @@ public class HomeSeat : Interactable
                     if (onArcade ? ArcadeOpen : CanPlay(selected) && !Finished(selected)) { yield return Enter(); yield break; }
                     if (!onArcade && Finished(selected))
                     {
+                        HubHud.SeatHint = ColorName(ColorOf(selected)) + Loc.T(" kaset", " tape") + "\n" + Loc.T("A D: değiştir   E: oyna   Esc: geri", "A D: change   E: play   Esc: back");
                         yield return replay.Choose(ColorOf(selected));
                         if (replay.Chosen >= 0) { yield return Enter(); yield break; }
                         continue;
@@ -128,6 +129,7 @@ public class HomeSeat : Interactable
             yield return null;
         }
 
+        HubHud.SeatHint = "";
         // Vazgeçti: kamera geri çekilir, kolu bırakıp kalkar
         cam.Release(ZoomTime * 0.7f);
         yield return new WaitForSeconds(0.25f);
@@ -147,6 +149,7 @@ public class HomeSeat : Interactable
     private IEnumerator Enter()
     {
         const float time = 0.7f;
+        HubHud.SeatHint = "";
         bool again = !onArcade && Finished(selected);
         var target = onArcade ? onCore ? core : arcade : cassettes[selected].GetComponent<SpriteRenderer>();
         cam.Focus(again ? (Vector3)screenCenter : target.bounds.center, screenHeight * 0.12f, time);
@@ -177,8 +180,37 @@ public class HomeSeat : Interactable
         padCable.SetActive(held);
     }
 
+    private static string ColorName(EnemyColor c) => c switch
+    {
+        EnemyColor.Red => Loc.T("Kırmızı", "Red"),
+        EnemyColor.Blue => Loc.T("Mavi", "Blue"),
+        EnemyColor.Yellow => Loc.T("Sarı", "Yellow"),
+        _ => Loc.T("Yeşil", "Green"),
+    };
+
+    // Seçili kasetin ne olduğu ve tuşlar
+    private string Label()
+    {
+        string go = Loc.T("E: oyna", "E: play");
+        if (!night) return go;
+        bool can = onArcade ? ArcadeOpen : CanPlay(selected);
+        string name;
+        if (onArcade) name = onCore ? Loc.T("Çekirdek", "The Core") : Loc.T("Arcade: sonsuz dalgalar", "Arcade: endless waves");
+        else if (selected == Own) name = Loc.T("Normal tur: orb topla", "Normal run: collect orbs");
+        else if (Finished(selected))
+        {
+            name = ColorName(ColorOf(selected)) + Loc.T(" kaset", " tape");
+            go = Loc.T("E: seç", "E: pick");
+        }
+        else name = ColorName(ColorOf(selected)) + (can ? Loc.T(" görev", " mission") : Loc.T(" kaset", " tape"));
+        string keys = Loc.T("A D: değiştir   ", "A D: change   ") + (can ? go : Loc.T("Kilitli", "Locked"));
+        if (ArcadeOpen && !onArcade) keys += Loc.T("   S: arcade", "   S: arcade");
+        return name + "\n" + keys;
+    }
+
     private void Place()
     {
+        HubHud.SeatHint = Label();
         float off = shake > 0f ? Mathf.Sin(shake * 70f) * 0.02f : 0f;
         for (int i = 0; i < cassettes.Length; i++)
         {

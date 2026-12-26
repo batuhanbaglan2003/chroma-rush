@@ -19,6 +19,9 @@ public class HubHud : MonoBehaviour
     private static object hintOwner;
     private static string hint = "";
 
+    // TV başında, seçilen kasetin adı ve tuşlar (HomeSeat); boşsa kutu görünmez
+    public static string SeatHint { get; set; } = "";
+
     public static void SetHint(object owner, string text) { hintOwner = owner; hint = text; }
     public static void ClearHint(object owner) { if (hintOwner == owner) { hintOwner = null; hint = ""; } }
 
@@ -42,7 +45,7 @@ public class HubHud : MonoBehaviour
         Ui.Border(Ui.Image(hintBox, null, new Color(0.08f, 0.09f, 0.14f, 0.9f)), Ui.Mid);
         tube.Move(hintBox, new Vector2(0, 2));
         hintText = Ui.Text(Ui.Stretch(hintBox, "Hint"), "", 12, TextAlignmentOptions.Center);
-        hint = "";
+        hint = SeatHint = "";
         hintOwner = null;
     }
 
@@ -92,8 +95,10 @@ public class HubHud : MonoBehaviour
         var s = GameState.Instance.Data;
         for (int i = 0; i < 4; i++) wallet.Set(i, s.wallet[i] - pending[i]);
 
-        hintText.text = hidden ? "" : hint;
-        hintBox.gameObject.SetActive(!hidden && hint.Length > 0);
+        string shown = HomeSeat.IsSeated ? SeatHint : hidden ? "" : hint;
+        hintText.text = shown;
+        hintBox.gameObject.SetActive(shown.Length > 0);
+        hintBox.sizeDelta = new Vector2(HomeSeat.IsSeated ? 230f : 200f, shown.Contains('\n') ? 34f : 18f);
 
         if (noteTimer > 0f && !RunSummary.Busy) noteTimer -= Time.deltaTime;
         noteGroup.alpha = hidden || RunSummary.Busy ? 0f : Mathf.Clamp01(noteTimer); // son saniyede söner

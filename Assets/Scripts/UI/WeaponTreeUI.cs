@@ -212,6 +212,11 @@ public class WeaponTreeUI : MonoBehaviour
             UpgradeRow(i, 0, Loc.T("Hasar", "Damage"), s.damageLevels[i], upgrades.damageCosts, d => d.damageLevels[i]++);
             UpgradeRow(i, 1, Loc.T("Hız", "Rate"), s.rateLevels[i], upgrades.rateCosts, d => d.rateLevels[i]++);
             if (w.colored) UpgradeRow(i, 2, Loc.T("Verim", "Yield"), s.efficiencyLevels[i], upgrades.efficiencyCosts, d => d.efficiencyLevels[i]++);
+            else
+            {
+                Row(w, 2, Loc.T("Delme", "Pierce"), s.pierceLevel, upgrades.pierceCosts.Length, UpgradeData.EachColorPrice(upgrades.pierceCosts, s.pierceLevel), d => d.pierceLevel++);
+                Row(w, 3, Loc.T("Çift atış", "Double"), s.twinLevel, upgrades.twinCosts.Length, UpgradeData.EachColorPrice(upgrades.twinCosts, s.twinLevel), d => d.twinLevel++);
+            }
         }
         if (!w.colored) return; // temel silah hep elde
         bool equipped = GameState.Instance.InLoadout(i);
@@ -230,13 +235,17 @@ public class WeaponTreeUI : MonoBehaviour
     {
         var w = upgrades.weapons[weapon].weapon;
         int max = w.colored ? costs.Length : Mathf.Min(costs.Length, upgrades.baseWeaponCosts.Length);
-        Price price = level >= max ? Price.None : upgrades.WeaponUpgradePrice(weapon, costs, level);
+        Row(w, row, label, level, max, level >= max ? Price.None : upgrades.WeaponUpgradePrice(weapon, costs, level), apply);
+    }
+
+    private void Row(WeaponData w, int row, string label, int level, int max, Price price, Action<SaveData> apply)
+    {
         bool can = price.Valid && GameState.Instance.CanAfford(price);
-        var r = w.colored ? Ui.At(content, label, 334, 138 + row * 21, 132, 20) : Ui.At(content, label, 334, 140 + row * 32, 132, 28);
+        var r = Ui.At(content, label, 334, 138 + row * 21, 132, 20);
         var img = Ui.Image(r, null, Color.white, raycast: true);
-        Ui.Line(r, "Label", 4, 4, 46, label, TextAlignmentOptions.Left, Ink);
+        Ui.Line(r, "Label", 4, w.colored ? 4 : 0, 46, label, TextAlignmentOptions.Left, Ink);
         if (w.colored) Ui.Pips(r, 50, 8, level, max, w.DisplayColor, PipOff);
-        else Ui.Pips(r, 4, 19, level, max, SoftInk, PipOff); // dört renkli fiyat geniş, kutular yazının altında
+        else Ui.Pips(r, 4, 13, level, max, SoftInk, PipOff); // dört renkli fiyat geniş, kutular yazının altında
         if (price.Valid) PriceTag(r, price, 129, 4, 1, Ink, new Color32(0xA0, 0x92, 0x84, 0xFF));
         Ui.RowButton(r, img, new Color32(0xD8, 0xAC, 0x58, 0x70), can, () =>
         {

@@ -2,7 +2,7 @@ using UnityEngine;
 
 // Renkli kapı (GDD 10): önünde E basılı tutulunca cüzdandan bu kapıya orb akar.
 // Akış saniyede 10 orb'la başlar, basılı tuttukça hızlanır (en fazla saniyede 200).
-// Giren orb geri çıkmaz, kapı 1500'de dolar. Bırakınca kaydedilir.
+// Giren orb geri çıkmaz, kapı 500'de dolar. Bırakınca kaydedilir.
 public class TubeLoader : Interactable
 {
     [SerializeField] private Tube tube;

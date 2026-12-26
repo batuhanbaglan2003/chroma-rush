@@ -58,6 +58,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     private bool dead;
     private int enemyLayer;
     private int shieldLevel;
+    private bool shieldSet;
     private float shieldRegenTime = 15f;
     private float regenTimer;
     private SpriteRenderer shieldRing;
@@ -120,8 +121,10 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     // Kalkan seviyesi (PlayerLoadout verir). Odada kalkan gösterilmez.
     public void SetShieldLevel(int level, float regenTime)
     {
-        shieldLevel = level;
         shieldRegenTime = regenTime;
+        if (shieldSet && level == shieldLevel) return; // tur içinde yeniden çağrılınca kalkan dolmasın
+        shieldSet = true;
+        shieldLevel = level;
         // Arenada ve boss savaşında kalkan dolu başlar, odada gösterilmez
         if (RoundManager.Current != null || BossArena.Current != null) RefillShields();
         else SetShields(0);
@@ -223,9 +226,10 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         enemy.OnHitPlayer(); // vur-kaç: değen düşman geri çekilir
     }
 
-    // Can yükseltmesi (GDD 7.3). Tur başında çağrılır, can doldurulur.
+    // Can yükseltmesi (GDD 7.3). Tur başında can dolu başlar; tur içinde kayıt yazılınca yeniden çağrılır, can dolmaz.
     public void SetMaxHealth(int hp)
     {
+        if (hp == maxHealth) { HealthChanged?.Invoke(); return; }
         maxHealth = hp;
         Health = hp;
         HealthChanged?.Invoke();

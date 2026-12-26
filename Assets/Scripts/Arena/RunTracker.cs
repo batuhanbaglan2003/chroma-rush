@@ -59,7 +59,7 @@ public class RunTracker : MonoBehaviour
     }
 
     // Duraklatma menüsünden "Odaya dön" (GDD 13): arcade'de rekor yazılır;
-    // normal turda ölüm sayılır (eldeki orb'ların %30'u eve gider)
+    // normal turda ölüm sayılır (eldeki orb'ların yarısı eve gider)
     public void QuitToHub()
     {
         if (Ended) return;

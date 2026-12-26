@@ -5,10 +5,10 @@ using UnityEngine;
 // kaydı yükler ve sahne değişince yok olmaz. Odaya dönüşte ve her satın almada kaydeder (GDD 16).
 public class GameState : MonoBehaviour
 {
-    public const int TubeTarget = 1500; // GDD 10
+    public const int TubeTarget = 500; // GDD 10
 
     // Ölünce eldeki orb'ların ne kadarı eve gider (GDD 4).
-    public const float DeathKeepRatio = 0.3f;
+    public const float DeathKeepRatio = 0.5f;
 
     private static GameState instance;
 
@@ -134,7 +134,7 @@ public class GameState : MonoBehaviour
     {
         if (bit < 32) data.told |= 1 << bit;
         else data.toldMore |= 1 << (bit & 31);
-        Commit();
+        Write(); // Changed yok: turun ortasında oyuncu yeniden kurulmasın
     }
 
     // Renk görevi (GDD 12.0): TV'ye takılan kasetin rengi (0-3), görev yoksa -1. Bütün düşmanlar o renkte,
@@ -178,7 +178,7 @@ public class GameState : MonoBehaviour
     // Tur özeti bir kez gösterildikten sonra çağrılır.
     public void ConsumeRunResult() => HasRunResult = false;
 
-    // Tur bitince çağrılır (GDD 4, 10): kaçınca eldeki bütün orb'lar, ölünce %30'u (yukarı yuvarlanır) cüzdana gider.
+    // Tur bitince çağrılır (GDD 4, 10): kaçınca eldeki bütün orb'lar, ölünce yarısı (yukarı yuvarlanır) cüzdana gider.
     // Tüplere bir şey akmaz: oyuncu odada elle yükler.
     // round: turun ulaştığı raund, wavesCleared: tamamlanan dalga (tur özeti ve en iyi rekor için)
     public void AddRunResult(RunTracker run, bool escaped, int round = 0, int wavesCleared = 0)
@@ -219,10 +219,10 @@ public class GameState : MonoBehaviour
 
     public void SaveLoad() => Commit();
 
-    // Toplam oynama süresi (GDD 16): duraklatma menüsü açıkken saymaz. Her kayıtta yazılır.
+    // Toplam oynama süresi (GDD 16): duraklatmada, ana menüde (ilk sahne) ve pencere arkadayken saymaz. Her kayıtta yazılır.
     private void Update()
     {
-        if (!GamePause.IsPaused) data.playTime += Time.unscaledDeltaTime;
+        if (!GamePause.IsPaused && Application.isFocused && UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex != 0) data.playTime += Time.unscaledDeltaTime;
     }
 
     // Final boss yenilince (GDD 11.2). Kalıcı güç vermez, sadece arcade masasını açar.
@@ -321,10 +321,15 @@ public class GameState : MonoBehaviour
     }
 
 
-    private void Commit()
+    private void Write()
     {
         data.lastSeen = DateTime.UtcNow.Ticks;
         SaveSystem.Save(data);
+    }
+
+    private void Commit()
+    {
+        Write();
         Changed?.Invoke();
     }
 }

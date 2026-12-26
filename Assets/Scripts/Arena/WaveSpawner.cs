@@ -303,12 +303,12 @@ public class WaveSpawner : MonoBehaviour
 
     private EnemyColor RoundColor() => special == SpecialRound.Mono ? MonoColor : AnyColor();
 
-    // Bekçi baskını (0.67, iki kademe): 2. dalga 4, 3. dalga 6, 4. dalga 6 Bekçi + 1 üst kademe, 5. dalga ve sonrası 8 + 2.
+    // Bekçi baskını (0.67, iki kademe): ilk kez 3. dalgada: 4, 4. dalga 6 Bekçi + 1 üst kademe, 5. dalga ve sonrası 8 + 2.
     // Bekçiler 2 sn sonra başlayıp 1,5 sn arayla, farklı tiplerden; üst kademeler Bekçilerden sonra, sahada aynı anda bir tane
     // (ikincisi birincisi ölünce gelir). Çukurlu düzende bir Bekçi eksik ve üst kademe yok.
     private IEnumerator Raid(int wave)
     {
-        int wardens = wave <= 2 ? 4 : wave <= 4 ? 6 : 8;
+        int wardens = wave <= 3 ? 4 : wave == 4 ? 6 : 8;
         int champions = wave < 4 ? 0 : wave == 4 ? 1 : 2;
         if (ArenaLayout.Instance != null && ArenaLayout.Instance.HasPits)
         {

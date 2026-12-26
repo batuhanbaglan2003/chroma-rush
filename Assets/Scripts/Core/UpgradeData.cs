@@ -7,7 +7,7 @@ using UnityEngine;
 public class UpgradeData : ScriptableObject
 {
     // Varlığın yapısı değişince kurucu (PrototypeBuilder) değerleri yeniler.
-    public const int LatestVersion = 5; // 3: GDD 0.7 fiyatları, 4: 13 silah ve Kalkan, 5: daha çok ve küçük adım, en yüksek değerler ve toplam fiyat aynı (kayıt sürüm 8)
+    public const int LatestVersion = 6; // 3: GDD 0.7 fiyatları, 4: 13 silah ve Kalkan, 5: daha çok ve küçük adım, en yüksek değerler ve toplam fiyat aynı (kayıt sürüm 8), 6: Tek Atış'a delme ve çift atış, atılma 5 adım, ucuz silahlar
     public int dataVersion;
 
     [Serializable]
@@ -29,6 +29,11 @@ public class UpgradeData : ScriptableObject
     public float efficiencyPerLevel = 0.25f; // seviye başına 1 orb'dan %25 daha fazla atış, en fazla iki katı
     [Tooltip("Temel silahın geliştirmeleri her renkten bu kadar")]
     public int[] baseWeaponCosts = { 10, 20, 40, 70, 115 };
+    [Tooltip("Yalnız temel silah, her renkten: mermi seviye başına bir düşmandan daha geçer")]
+    public int[] pierceCosts = { 30, 70, 130 };
+    [Tooltip("Yalnız temel silah, her renkten: atışın iki mermi çıkma ihtimali")]
+    public int[] twinCosts = { 20, 40, 80, 130 };
+    public float twinPerLevel = 0.1f;
 
     [Header("Ek yükseltmeler (GDD 7.3)")]
     public int baseHearts = 3; // eski (kalp sistemi), kullanılmıyor
@@ -40,8 +45,8 @@ public class UpgradeData : ScriptableObject
     public float speedPerLevel = 0.06f;
     public int[] magnetCosts = { 40, 80, 130, 210, 300 };  // sarı
     public float magnetPerLevel = 0.3f;                     // orb çekim yarıçapı +0,3 birim
-    public int[] dashCosts = { 100, 200, 350 };             // mavi
-    public float dashPerLevel = 0.1f;                       // atılma beklemesi -0,1 sn
+    public int[] dashCosts = { 60, 90, 130, 170, 200 };     // mavi
+    public float dashPerLevel = 0.06f;                      // atılma beklemesi -0,06 sn
     [Tooltip("Kalkan her renkten ödenir. 1: raund başında 1 kalkan, 2: kırılınca 15 sn'de yenilenir, 3: raund başında 2 kalkan")]
     public int[] shieldCosts = { 100, 400, 1200 };
     public float shieldRegenTime = 15f;

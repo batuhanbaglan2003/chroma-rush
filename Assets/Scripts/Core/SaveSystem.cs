@@ -8,7 +8,7 @@ using UnityEngine;
 [Serializable]
 public class SaveData
 {
-    public const int CurrentVersion = 8;
+    public const int CurrentVersion = 9;
     public const int MaxWeapons = 17;
 
     public int version = CurrentVersion;
@@ -18,6 +18,7 @@ public class SaveData
     public int[] damageLevels = new int[MaxWeapons];
     public int[] rateLevels = new int[MaxWeapons];
     public int[] efficiencyLevels = new int[MaxWeapons];
+    public int pierceLevel, twinLevel; // yalnız Tek Atış: delme ve çift atış (GDD 7.2)
     public int heartLevel;
     public int speedLevel;
     public int magnetLevel;
@@ -65,6 +66,8 @@ public class SaveData
             rateLevels[i] = basic ? u.baseWeaponCosts.Length : u.rateCosts.Length;
             efficiencyLevels[i] = basic ? 0 : u.efficiencyCosts.Length;
         }
+        pierceLevel = u.pierceCosts.Length;
+        twinLevel = u.twinCosts.Length;
         heartLevel = u.heartCosts.Length;
         speedLevel = u.speedCosts.Length;
         magnetLevel = u.magnetCosts.Length;
@@ -90,7 +93,7 @@ public class SaveData
 
         tubes = Fit(tubes, 4);
         wallet = Fit(wallet, 4);
-        // Tüp hedefi düşünce (0.9: 4000 -> 1500) hedefi aşan orb kendi renginde cüzdana döner
+        // Tüp hedefi düşünce (4000 -> 1500 -> 500) hedefi aşan orb kendi renginde cüzdana döner
         for (int i = 0; i < 4; i++)
             if (tubes[i] > GameState.TubeTarget)
             {
@@ -147,6 +150,12 @@ public class SaveData
             magnetLevel = Steps(magnetLevel, 3, 5);
             dashLevel = Steps(dashLevel, 2, 3);
             version = 8;
+        }
+        // Sürüm 8: atılma 3 adımdı
+        if (version < 9)
+        {
+            dashLevel = Steps(dashLevel, 3, 5);
+            version = 9;
         }
         loadout = Fit(loadout ?? new[] { -1, -1, -1, -1 }, 4);
         for (int c = 0; c < 4; c++)

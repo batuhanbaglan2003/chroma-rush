@@ -62,6 +62,7 @@ public class RoundManager : MonoBehaviour
     private Blackout blackout;
     // Dalga kuralı (GDD 0.58): 3. dalgadan itibaren %35 ihtimalle; art arda iki dalga aynı kuralı almaz. Ekranda yazmaz.
     public WaveRule Rule { get; private set; }
+    const int TwoGuardiansFrom = 3;
     const float WaveRuleChance = 0.35f;
     public const float FastSpeed = 1.2f, FastOrbBonus = 1.25f, EliteFactor = 2f, CrowdedCount = 1.3f, CrowdedHealth = 0.8f;
     private Bombardment bombs;
@@ -73,7 +74,7 @@ public class RoundManager : MonoBehaviour
     private string WaveTitle() => Loc.En ? $"WAVE {WaveShown}" : $"{WaveShown}. DALGA";
     private string WaveDoneTitle() => Loc.En ? $"WAVE {WaveShown} CLEARED" : $"{WaveShown}. DALGA TAMAM";
     public static int WaveOf(int round) => (Mathf.Max(1, round) - 1) / RoundsPerWave + 1;
-    public static int OrbValueOf(int wave) => wave <= 1 ? 1 : wave == 2 ? 2 : wave == 3 ? 5 : 12; // GDD 0.28: kazanç yarıya indi
+    public static int OrbValueOf(int wave) => wave <= 1 ? 2 : wave == 2 ? 3 : wave == 3 ? 6 : 12; // ilk dalgalar daha çok kazandırır (26 Aralık 2026)
 
     // Ekranın ortasındaki büyük yazı: başlık ve alt satır (HUD gösterir)
     public event Action<string, string> Announced;
@@ -122,11 +123,11 @@ public class RoundManager : MonoBehaviour
             int invasion = BeginSpecial();
             spawner.BeginRound(Round, Special, invasion);
             RoundStarted?.Invoke();
-            // Bekçiler (GDD 0.56): dalga sonunda 1 (2. dalgadan itibaren 2, her biri %70 can);
+            // Bekçiler (GDD 0.56): dalga sonunda 1 (3. dalgadan itibaren 2, her biri %70 can);
             // 3. dalgadan itibaren özel olmayan raundlarda %20 ihtimalle tek Bekçi (%60 can)
             if (LastRound)
             {
-                int n = Wave >= 2 ? 2 : 1;
+                int n = Wave >= TwoGuardiansFrom ? 2 : 1;
                 spawner.GuardianPending = n;
                 guardianSpawn = StartCoroutine(SpawnGuardians(n, n > 1 ? WaveEndPairHealth : RoundsInWave < RoundsPerWave ? FirstTourGuardian : 1f, guardianDelay));
             }
@@ -237,9 +238,9 @@ public class RoundManager : MonoBehaviour
         }
         for (int i = 0; i < waveSpecials.Length; i++) waveSpecials[i] = SpecialRound.None;
         if (Wave < 2) return;
-        var kinds = new System.Collections.Generic.List<SpecialRound> { SpecialRound.GuardianRaid, SpecialRound.Shrink, SpecialRound.OpenField, SpecialRound.Invasion };
+        var kinds = new System.Collections.Generic.List<SpecialRound> { SpecialRound.Shrink, SpecialRound.OpenField, SpecialRound.Invasion };
         // Yeni özel raundlar 3. dalgadan itibaren (GDD 9.4: dalga başına en fazla 1-2 yeni şey)
-        if (Wave >= 3) kinds.AddRange(new[] { SpecialRound.Blackout, SpecialRound.Mono, SpecialRound.Siege, SpecialRound.Bombard });
+        if (Wave >= 3) kinds.AddRange(new[] { SpecialRound.GuardianRaid, SpecialRound.Blackout, SpecialRound.Mono, SpecialRound.Siege, SpecialRound.Bombard });
         if (mission) kinds.Remove(SpecialRound.Mono); // görevde herkes zaten tek renk
         // Dalganın haritası zaten Açık alan ise "AÇIK ALAN" özel raundu bir şey değiştirmez
         if (ArenaLayout.Instance != null && ArenaLayout.Instance.Current == ArenaLayout.Kind.OpenField) kinds.Remove(SpecialRound.OpenField);
@@ -251,7 +252,7 @@ public class RoundManager : MonoBehaviour
         var slots = new System.Collections.Generic.List<int> { 2, 3, 4 };
         Shuffle(kinds);
         Shuffle(slots);
-        int n = heavy || UnityEngine.Random.value < 0.5f ? 1 : 2;
+        int n = Mathf.Min(kinds.Count, heavy || UnityEngine.Random.value < 0.5f ? 1 : 2);
         for (int k = 0; k < n; k++) waveSpecials[slots[k]] = kinds[k];
     }
 

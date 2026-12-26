@@ -538,7 +538,7 @@ public class HomeGuide : MonoBehaviour
                 K("Ben... vuruldum.", "I... got hit.", Scared).Slowly(),
                 P("Evet. Ben de gördüm. Sonra buradaydın.", "Yeah. I saw it. Then you were here."),
                 K("Işıklar?", "The lights?"),
-                P("Çoğu orada kaldı.", "Most of them are still in there.", Sad));
+                P("Yarısı orada kaldı.", "Half of them are still in there.", Sad));
             else yield return Say(
                 K("Ellerim titriyor.", "My hands won't stop shaking.", Scared).Shaking(),
                 P("Otur biraz. Geçer.", "Sit down for a bit. It passes."),
@@ -814,17 +814,33 @@ public class HomeGuide : MonoBehaviour
         return null;
     }
 
-    // Kaçarak dönünce arada bir (SENARYO 9)
-    private static int lastEscape;
+    // Turdan dönünce arada bir (SENARYO 9); aynı konuşma art arda gelmez
+    private static int lastTalk = -1;
+    private static TalkLine[] Pick(params TalkLine[][] all) => all[lastTalk = lastTalk < 0 ? Random.Range(0, all.Length) : (lastTalk + Random.Range(1, all.Length)) % all.Length];
 
     private static TalkLine[] EscapeTalk()
     {
         var state = GameState.Instance;
-        if (Enumerable.Range(0, 4).Sum(c => state.GetLastRunKept((EnemyColor)c)) < 60) return new[] { P("Azı da az değildir.", "A little still counts.") };
         if (state.LastRunWavesCleared >= 5) return new[] { K("Sonu yok bunun.", "It never ends."), P("Ben de sonunu görmedim.", "I never saw the end of it either.") };
-        return ++lastEscape % 2 == 1 ? new[] { P("Kapıdan her geçişinde nefesimi tutuyorum.", "I hold my breath every time you go for that exit.") }
-            : new[] { K("Oradakiler beni tanıyor gibi.", "It's like they know me in there."), P("Bana hiç öyle bakmadılar.", "They never looked at me like that.") };
+        if (Enumerable.Range(0, 4).Sum(c => state.GetLastRunKept((EnemyColor)c)) < 60) return Pick(
+            new[] { P("Azı da az değildir.", "A little still counts.") },
+            new[] { K("Az topladım.", "I didn't get much.", Sad), P("Geri geldin ya.", "You came back, though.", Smile) });
+        return Pick(
+            new[] { P("Kapıdan her geçişinde nefesimi tutuyorum.", "I hold my breath every time you go for that exit.") },
+            new[] { K("Oradakiler beni tanıyor gibi.", "It's like they know me in there."), P("Bana hiç öyle bakmadılar.", "They never looked at me like that.") },
+            new[] { P("Kapıyı senden önce gördüm bu sefer.", "I spotted the exit before you did this time."), K("Söyleseydin.", "You could've said so.", Angry) },
+            new[] { K("Ceplerim ışık dolu.", "My pockets are full of light.", Smile), P("Cebin olması güzel şeymiş.", "Must be nice, having pockets.", Away) },
+            new[] { P("Erken çıktın.", "You got out early."), K("Akıllı çıktım.", "I got out smart.", Smile) });
     }
+
+    // Ölünce
+    private static TalkLine[] DeathTalk() => Pick(
+        new[] { K("Az kalmıştı.", "I was so close.", Sad), P("Gördüm. Geri geri yürüyordun.", "I saw. You were walking backwards.") },
+        new[] { P("Bir dahakine sağa kaç.", "Next time, dodge right."), K("Sağda da vardı.", "There was one on the right too.", Angry) },
+        new[] { K("Işıkların yarısı gitti.", "Half the lights are gone.", Sad), P("Yarısı burada.", "Half of them are here.") },
+        new[] { P("Televizyona vurdum. İşe yaramadı.", "I hit the TV. It didn't help.", Sad) },
+        new[] { P("Yastığını düzelttim.", "I fixed your pillow.", Away), K("...Sağ ol.", "...Thanks.") },
+        new[] { K("Bir daha gireceğim.", "I'm going back in.", Angry), P("Biliyorum. Önce nefes al.", "I know. Breathe first.") });
 
     // Renk kaseti bulununca (EnemyColor sırası)
     private static TalkLine[] Hero(int color) => color switch
@@ -939,7 +955,7 @@ public class HomeGuide : MonoBehaviour
         float wait = 1.5f;
         CountFirsts();
         if (failed > 0 && Random.value > 0.6f) failed = 0;
-        bool escaped = returned && !died && GameState.Instance.LastRunEscaped && Random.value < 0.45f;
+        bool escaped = returned && (died ? failed == 0 : GameState.Instance.LastRunEscaped) && Random.value < 0.5f;
         while (true)
         {
             yield return null;
@@ -988,7 +1004,7 @@ public class HomeGuide : MonoBehaviour
             if (escaped)
             {
                 escaped = false;
-                foreach (var l in EscapeTalk()) yield return Remark(l);
+                foreach (var l in died ? DeathTalk() : EscapeTalk()) yield return Remark(l);
                 wait = QuipTime;
                 continue;
             }

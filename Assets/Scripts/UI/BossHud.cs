@@ -76,7 +76,7 @@ public class BossHud : MonoBehaviour
         var boss = FinalBoss.Current;
         if (boss != null && boss != built) Build(boss);
         if (root == null) return;
-        root.gameObject.SetActive(boss != null);
+        root.gameObject.SetActive(boss != null && !BossTalk.Busy);
         if (boss == null) return;
 
         if (phase != boss.Phase) // sıradaki renk dolu başlar

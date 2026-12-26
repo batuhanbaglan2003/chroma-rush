@@ -42,6 +42,8 @@ public class HomeGuide : MonoBehaviour
     public static bool Busy { get; private set; }
     // Pilot gelmeden önce: çocuk yürür, oyuncaklar çalışır, işe yarayan eşyalar (TV, sandık...) daha tepki vermez
     public static bool Exploring { get; private set; }
+    // Keşifte televizyondan ses geldi, çocuk odasına çağrılıyor
+    public static bool Called => Current != null && Current.pointing;
     public bool Teaching => GameState.Instance.Data.guideStep < Done;
 
     private float sinceLine;
@@ -264,8 +266,8 @@ public class HomeGuide : MonoBehaviour
         yield return Wait(0.7f);
     }
 
-    // ---- Keşif: çocuk evi tek başına gezer, gördüklerine şaşırır. Dış kapıyı deneyince (ya da oyalanınca) TV gürültü yapar
-    private const float LostTime = 40f, NoiseEvery = 8f, NearScreen = 5.2f;
+    // ---- Keşif: çocuk evi tek başına gezer, gördüklerine şaşırır. Ok dış kapıyı gösterir; kapıyı deneyince TV gürültü yapar
+    private const float NoiseEvery = 8f, NearScreen = 5.2f;
 
     private IEnumerator Explore()
     {
@@ -288,7 +290,7 @@ public class HomeGuide : MonoBehaviour
             (() => At(1, photoSpot, 1.6f), K("Bu kim? Bizde böyle biri yok.", "Who is that? That's not one of us.")),
             (() => Enumerable.Range(0, 4).Any(c => At(1, house.ColorDoorFront(c), 1.3f)), K("Açılmıyor.", "It won't open.")),
         };
-        while (idle < LostTime)
+        while (true)
         {
             yield return null;
             idle += Time.deltaTime;
@@ -296,7 +298,7 @@ public class HomeGuide : MonoBehaviour
             if (At(1, exitFront, 1.7f))
             {
                 yield return KidSays(K("Hadi ama... Açıl!", "Come on... Open!", Scared).Shaking());
-                yield return KidSays(K("Bu bizim kapımız değil.", "This isn't our door.", Scared));
+                yield return KidSays(K("Niye açılmıyor bu?", "Why won't it open?", Scared));
                 break;
             }
             int i = left.FindIndex(x => x.here());
@@ -323,14 +325,14 @@ public class HomeGuide : MonoBehaviour
         Exploring = pointing = false;
     }
 
-    // Ok çocuğun çevresinde döner, gidilecek kapıyı (odadaysa televizyonu) gösterir
+    // Ok çocuğun çevresinde döner: önce dış kapıya, gürültüden sonra televizyona giden yolu gösterir
     private void LateUpdate()
     {
         var house = HomeHouse.Current;
-        bool on = pointing && Exploring && house != null && !house.Passing;
+        bool on = Exploring && house != null && !house.Passing && (pointing || house.Room != 1 || Vector2.Distance(Kid.position, exitFront) > 1.7f);
         if (arrow.enabled != on) arrow.enabled = on;
         if (!on) return;
-        Vector2 middle = (Vector2)Kid.position + Vector2.up * 0.6f, to = (house.Room == 0 ? childBack : house.DoorFront(house.Room, 0)) - middle;
+        Vector2 middle = (Vector2)Kid.position + Vector2.up * 0.6f, to = (pointing ? house.Room == 0 ? childBack : house.DoorFront(house.Room, 0) : house.Room == 1 ? exitFront : house.DoorFront(house.Room, 1)) - middle;
         arrow.transform.SetPositionAndRotation(middle + to.normalized * (1.5f + 0.1f * Mathf.Sin(Time.time * 6f)), Quaternion.Euler(0f, 0f, Mathf.Atan2(to.y, to.x) * Mathf.Rad2Deg));
     }
 
@@ -410,14 +412,7 @@ public class HomeGuide : MonoBehaviour
         body.Show(GuideWalker.Jump);
         yield return Wait(0.3f);
         for (int i = 0; i < 6; i++) { body.Show(GuideWalker.FrontWalk + i % 2 * 2); yield return Wait(0.09f); }
-        yield return Wait(0.9f);
-        yield return Say(
-            K("...", "...", Scared),
-            P("Ah... Sırtım.", "Ow... My back.", Sad),
-            K("Sen... televizyondan çıktın.", "You... came out of the TV.", Scared).Slowly(),
-            P("Evet. Bir dakika.", "Yeah. Hold on."));
-        yield return Wait(0.8f);
-        yield return Say(P("...Sen beni görüyorsun.", "...You can see me.", Scared).Slowly());
+        yield return Wait(0.6f);
         for (float t = 0f; t < 0.25f; t += Step) { body.WalkTo(landing + Vector2.left * 1.5f); yield return null; }
         body.Stop();
         body.Stand(0);
@@ -426,25 +421,20 @@ public class HomeGuide : MonoBehaviour
         child.Script = Vector2.zero;
         yield return null;
         child.Face(HomeChild.Side);
+        yield return Wait(0.4f);
         yield return Say(
-            K("Yaklaşma!", "Stay back!", Scared).Shaking(),
-            P("Tamam! Tamam. Buradayım, kıpırdamıyorum.", "Okay! Okay. I'm staying right here.", Scared),
-            K("Annem nerede?", "Where's my mom?", Scared),
-            P("Bilmiyorum. Burada senden başka kimseyi görmedim.", "I don't know. I haven't seen anyone here but you.", Sad),
-            K("Burası benim evim!", "This is my house!", Angry),
-            P("Öyle mi? Hep boştu.", "Is it? It's always been empty."),
-            K("...Hep mi?", "...Always?", Scared));
-        yield return Wait(0.5f);
-        yield return Say(
-            P("Çok oldu. Saymayı bıraktım.", "It's been a while. I stopped counting.", Away).Slowly(),
-            K("Sen kimsin?", "Who are you?"),
-            P("4812.", "4812."),
-            K("O bir sayı.", "That's a number."),
-            P("...Başka bir şey demediler ki.", "...It's the only thing anyone ever called me.", Sad),
-            K("Ben eve gitmek istiyorum.", "I want to go home.", Sad),
-            P("Dışarıda bir kapı var. Büyük olan. Onu denedin mi?", "There's a door out there. The big one. Did you try it?"),
-            K("Açılmıyor.", "It won't open."),
-            P("Bana da açılmadı. Gel, bir şey göstereceğim.", "Didn't open for me either. Come here, I want to show you something."));
+            K("Sen... televizyondan mı çıktın?", "Did you just... come out of the TV?", Scared),
+            P("Evet. Seni de içine çekti ya, hatırlamıyor musun?", "Yeah. It pulled you in, remember?"),
+            K("Hatırlıyorum ama burası benim odam.", "I remember, but this is my room.", Sad),
+            P("Benziyor ama değil. Oyunun içindesin.", "It looks like it, but it isn't. You're inside the game."),
+            K("Nasıl yani? Bütün eşyalarım burada.", "What do you mean? All my stuff is here.", Scared),
+            P("Hepsi kopya. Dışarı çıkabildin mi?", "It's all a copy. Could you get outside?"),
+            K("Yok, kapı açılmadı.", "No, the door wouldn't open.", Sad),
+            P("Bana da açılmıyor. Uzun zamandır uğraşıyorum.", "It won't open for me either. I've been trying for a long time.", Sad),
+            K("Peki gerçek evime nasıl döneceğim?", "So how do I get back to my real house?", Sad),
+            P("O kapıdan. Gel, bir şey göstereceğim.", "Through that door. Come on, I want to show you something."),
+            K("Dur, sen kimsin?", "Wait, who are you?"),
+            P("Eski bir oyunun pilotuyum. Adım yok, numaram 4812.", "I'm a pilot from an old game. I don't have a name, just a number. 4812.", Away));
         cam.Release(0.5f);
         Busy = false;
         GameState.Instance.SetGuideStep(ExitDoor);
@@ -474,17 +464,19 @@ public class HomeGuide : MonoBehaviour
         while (!Lead(1, exitSpot) || Vector2.Distance(Kid.position, exitSpot) > 4f) yield return null;
         yield return SceneBegin(exitLook);
         yield return Say(
-            P("Şuraya bak. Dört boşluk.", "Look at this. Four empty spots."),
-            K("Bir şey mi takılıyor buraya?", "Is something supposed to go in there?"),
-            P("Bence öyle. Hiç dolu görmedim.", "I think so. I've never seen them filled."),
-            K("Arkasında ne var?", "What's behind it?"),
-            P("Bilmiyorum.", "I don't know.", Away),
-            K("Bizim evse sokak vardır.", "If this is my house, it's the street."),
-            P("...Umarım öyledir.", "...I hope you're right.", Sad));
+            P("Şu dört boşluğa birer parça takılması lazım. O zaman açılıyor.", "Each of these four slots needs a piece. Then it opens."),
+            K("Parçalar nerede?", "Where are the pieces?"),
+            P("Renkli kapıların arkasında dört oyun var. Her oyunun boss'unda bir parça.", "There are four games behind the colored doors. The boss of each one has a piece."),
+            K("Yani dört boss yeneceğim.", "So I have to beat four bosses."),
+            P("Evet.", "Yeah."),
+            K("Sen niye yenmedin?", "Why haven't you?"),
+            P("Ben daha kapılarını bile açamadım.", "I couldn't even get their doors open.", Sad));
         yield return Knock();
         yield return Say(
-            K("Bunu duydun mu?", "Did you hear that?", Scared),
-            P("Hayır. Gidelim buradan.", "No. Let's go.", Scared));
+            K("O ne? Kapıda biri mi var?", "What was that? Is somebody out there?", Scared),
+            P("Yok, rüzgârdır.", "No, it's just the wind.", Away),
+            K("Rüzgâr kapıyı böyle çalar mı?", "Does the wind knock like that?"),
+            P("Hadi, odana dönelim.", "Come on, let's go back to your room.", Scared));
         SceneEnd();
         GameState.Instance.SetGuideStep(Tv);
     }
@@ -509,17 +501,14 @@ public class HomeGuide : MonoBehaviour
         while (!Lead(0, tvSpot) || HomeSeat.IsSeated || Vector2.Distance(Kid.position, tvSpot) > 6f) yield return null;
         yield return SceneBegin(look);
         yield return Say(
-            P("Ben buradan çıktım. Demek ki girilebiliyor da.", "I came out of here. So there must be a way in."),
-            K("İçinde ne var?", "What's in there?"),
-            P("Bana iyi davranmayan şeyler.", "Things that weren't very nice to me.", Away),
-            K("O zaman neden gireyim?", "Then why would I go in?", Scared),
-            P("Çünkü onlarda renkli ışıklar var. Kapılar da o renklerde.", "Because they carry colored lights. And the doors are the same colors."),
-            K("Emin misin?", "Are you sure?"),
-            P("Hayır. Ama başka bir fikrim yok.", "No. But it's the only idea I've got.", Sad));
-        yield return Wait(0.7f);
-        yield return Say(
-            K("...Sen de geliyorsun.", "...You're coming with me.", Angry),
-            P("Ben mi? ... Tamam. Geliyorum.", "Me? ... Okay. I'm coming.", Scared));
+            K("Şimdi televizyona mı gireceğiz?", "So now we go into the TV?"),
+            P("Evet. Renkli kapıları açmak için orb lazım, onlar da orada.", "Yeah. We need orbs to open the colored doors, and that's where they are."),
+            K("Ya oradakiler bana saldırırsa?", "What if the things in there attack me?", Scared),
+            P("Saldırırlar. Ama girince silahın olacak.", "They will. But you'll have a gun once you're in."),
+            K("Sen de geliyor musun?", "Are you coming with me?"),
+            P("Gelmesem olmaz mı?", "Do I have to?", Away),
+            K("Olmaz!", "Yes!", Angry),
+            P("Tamam, tamam. Geliyorum.", "Okay, okay. I'm coming.", Scared));
         SceneEnd();
         SetLine(Loc.T("Mindere otur.\nGri kaseti seç.", "Sit on the cushion.\nPick the gray tape."));
         while (true) { PointAt(0, tvSpot, true); yield return null; }
@@ -534,17 +523,17 @@ public class HomeGuide : MonoBehaviour
         {
             yield return SceneBegin(null);
             if (died) yield return Say(
-                P("Buradasın. İyisin.", "You're here. You're okay.", Scared),
-                K("Ben... vuruldum.", "I... got hit.", Scared).Slowly(),
-                P("Evet. Ben de gördüm. Sonra buradaydın.", "Yeah. I saw it. Then you were here."),
-                K("Işıklar?", "The lights?"),
-                P("Yarısı orada kaldı.", "Half of them are still in there.", Sad));
+                K("Ne oldu? Öldüm mü?", "What happened? Did I die?", Scared),
+                P("Bilmiyorum. Vuruldun, sonra bir baktım yataktasın.", "I don't know. You got hit, and then you were just in bed.", Sad),
+                K("Topladığım orb'lar nerede?", "Where are the orbs I got?"),
+                P("Yarısı burada. Gerisi orada kalmış.", "Half of them are here. The rest must still be in there.", Sad),
+                K("Of ya.", "Aw, man.", Sad));
             else yield return Say(
-                K("Ellerim titriyor.", "My hands won't stop shaking.", Scared).Shaking(),
-                P("Otur biraz. Geçer.", "Sit down for a bit. It passes."),
-                K("Sen nereye kayboldun?", "Where did you go?", Angry),
-                P("...Saklandım. Özür dilerim.", "...I hid. I'm sorry.", Sad));
-            yield return Say(P("Silahını sandığa koydum. Başkaları da var orada.", "I put your weapon in the chest. There are others in there."));
+                K("Çıktım! Başardım!", "I made it! I got out!", Smile),
+                P("Gördüm! Bir ara çok korktum ama.", "I saw! You had me really scared for a second.", Smile),
+                K("Sen neredeydin? Hani benimleydin?", "Where were you? I thought you were with me.", Angry),
+                P("Korktum, saklandım. Kusura bakma.", "I got scared and hid. Sorry.", Sad));
+            yield return Say(P("Silahını sandığa koydum. Orada başkaları da var, bir bak istersen.", "I put your gun in the chest. There are more in there if you want to take a look."));
             SceneEnd();
         }
         state.GiveWeapon(ArenaGuide.GiftWeapon); // öğreticisi yarıda kalmış eski kayıt
@@ -556,7 +545,8 @@ public class HomeGuide : MonoBehaviour
     }
 
     // ---- Evi gezdirme: kitaplık (gelişimler), veda, sonra disket ve TV. Gösterilen eşya ilk kullanılana kadar parıldar
-    private const int ToldShelf = 46, ToldTour = 47, UsedShelf = 48, UsedDisk = 49, UsedTv = 50;
+    public const int ToldShelf = 46;
+    private const int ToldTour = 47, UsedShelf = 48, UsedDisk = 49, UsedTv = 50;
 
     private IEnumerator ShelfStep()
     {
@@ -572,9 +562,10 @@ public class HomeGuide : MonoBehaviour
         while (HubPanels.AnyOpen) yield return null;
         yield return SceneBegin(null);
         yield return Say(
-            P("Işıkları buraya verince daha dayanıklı oluyorsun.", "Give the lights to this shelf and you get tougher."),
-            K("Bunlar benim kitaplarım.", "Those are my books."),
-            P("Ben de okuyacaktım. Sayfalar boş.", "I tried to read one. The pages are blank.", Away));
+            P("Bu kitaplara orb verince güçleniyorsun.", "If you give these books orbs, you get stronger."),
+            K("Okumam gerekiyor mu?", "Do I have to read them?"),
+            P("Yok, orb versen yetiyor.", "Nope, just the orbs."),
+            K("Keşke okulda da öyle olsa.", "I wish school worked like that.", Smile));
         SceneEnd();
         state.MarkTold(ToldShelf);
     }
@@ -654,7 +645,7 @@ public class HomeGuide : MonoBehaviour
                 if (!there && body.Room == 1 && !body.Moving && Vector2.Distance(Kid.position, body.Position) < 4f)
                 {
                     there = true;
-                    SetLine(Loc.T("Bende birkaç tane var.\nSen dene.", "I've got a few on me.\nYou try."));
+                    SetLine(Loc.T("Bende biraz orb var, al.\nBirine ver bakalım.", "I've got a few orbs, here.\nTry giving them to one of the doors."));
                 }
                 yield return null;
             }
@@ -666,10 +657,10 @@ public class HomeGuide : MonoBehaviour
             }
             while (given != GivenOrbs);
             state.DoorGift = 0;
-            yield return Remark(K("Işığı içine aldı.", "It took the light."));
-            yield return Remark(P("Bende hiç böyle olmamıştı.", "It never did that for me."));
-            yield return Remark(K("Dolarsa açılır mı?", "Will it open if it's full?"));
-            yield return Remark(P("Öğrenelim.", "Let's find out."));
+            yield return Remark(K("Işığı içine aldı!", "It took the light!"));
+            yield return Remark(P("Ben verince hiçbir şey olmuyordu.", "Nothing ever happened when I tried."));
+            yield return Remark(K("Daha çok istiyor galiba.", "I think it wants more."));
+            yield return Remark(P("Toplarız o zaman.", "Then we'll get more."));
         }
         state.SetGuideStep(Farewell);
     }
@@ -685,10 +676,11 @@ public class HomeGuide : MonoBehaviour
         }
         yield return SceneBegin(null);
         yield return Say(
-            K("Sen ne yapacaksın?", "What are you going to do?"),
-            P("Odanda beklesem olur mu? Televizyonun yanında.", "Can I wait in your room? By the TV.", Away),
-            K("...Bir şeye dokunma.", "...Don't touch anything."),
-            P("Dokunmam.", "I won't.", Smile));
+            K("Ben gidip biraz daha toplayayım.", "I'm going to go get some more."),
+            P("Ben odanda dursam olur mu?", "Is it okay if I stay in your room?", Away),
+            K("Olur ama eşyalarımı karıştırma.", "Sure, but don't go through my stuff.", Angry),
+            P("Ayıcığa baktım sadece.", "I only looked at the bear."),
+            K("Ona hiç dokunma!", "Do not touch the bear!", Scared));
         SceneEnd();
         GameState.Instance.MarkTold(ToldTour);
         Glints();
@@ -743,22 +735,22 @@ public class HomeGuide : MonoBehaviour
     };
     private static int ChatBit(int i) => i < 15 ? ToldChats + i : 36 + i - 15;
 
-    // Renk görevinden dönünce, parça konuşmasından sonra (EnemyColor sırası)
+    // Yenilen boss'u eve bir sonraki gelişte konuşurlar (EnemyColor sırası)
     private const int ToldQuest = 32;
     private static TalkLine[] AfterQuest(int color) => color switch
     {
-        0 => new[] { P("Kalabalık sustu mu?", "Did the crowd go quiet?"), K("Kimse yoktu ki. Tribünler boştu.", "There wasn't one. The seats were empty.", Sad), P("...O hâlâ duyuyordu demek.", "...So he could still hear them.", Sad) },
-        1 => new[] { K("Taşların hepsini tek başına dizmiş.", "She set up all the pieces by herself."), P("Her gece mi?", "Every night?"), K("Bilmiyorum. Hiç tozlanmamışlardı.", "I don't know. There was no dust on them.", Sad) },
-        2 => new[] { P("Bu gece motor sesi yok.", "No engine tonight.", Away), K("Çizgiyi arıyordu.", "He was looking for the line."), P("Bulsa durur muydu sence?", "Think he'd have stopped if he found it?"), K("Durdu zaten.", "He did stop.") },
-        _ => new[] { K("Ona kaç kişi basmıştır?", "How many people stepped on him?", Sad), P("Herkes. Oyun öyle başlıyor.", "Everyone. That's how the game starts.", Away), K("Ben bir daha basmam.", "I won't do it again.", Angry) },
+        0 => new[] { P("Dev yenilince ne yaptı?", "What did the Brawler do when he lost?"), K("Ona kadar saymamı istedi.", "He asked me to count to ten."), P("Saydın mı?", "Did you?"), K("Saydım.", "Yeah.") },
+        1 => new[] { K("Vezir yenilince sevindi sanki.", "I think the Queen was kind of happy when she lost."), P("Yenildiğine mi?", "Happy she lost?"), K("Oyun sonunda bitti diye herhalde.", "Happy it was finally over, I guess.") },
+        2 => new[] { K("Yarışçı durdu.", "The Racer stopped."), P("Kızmadı mı?", "Wasn't he mad?"), K("Yok, motor susunca şaşırdı biraz.", "No. He seemed surprised how quiet it was.") },
+        _ => new[] { P("Mantar'a bastın mı?", "Did you step on the Shroom?"), K("Basmadım.", "No."), P("Ne dedi?", "What did he say?"), K("İnanamadı.", "He couldn't believe it.") },
     };
 
     // Görev yarıda kalınca (GameState.FailedAt)
     private static TalkLine[] FailTalk(int at) => at switch
     {
-        1 => new[] { P("Kapıları öğrendin en azından.", "At least you know the way in now."), K("Bir tanesini.", "One of them.", Angry), P("Bir tane yeter.", "One's enough.") },
-        2 => new[] { P("Az kalmıştı. Gördüm.", "That was close. I saw."), K("Söyleme.", "Don't say it.", Angry), P("Söylemiyorum.", "I'm not saying it.") },
-        _ => new[] { K("Çok güçlü.", "It's too strong.", Sad), P("Vurmadan önce bir an duruyor. Televizyondan belli oluyor.", "It stops for a second before it hits. You can tell from the TV.") },
+        1 => new[] { K("Çok kalabalıklar, yetişemedim.", "There were too many of them. I couldn't keep up.", Sad), P("Orb'larının yarısı duruyor. Silahını geliştirsene.", "You've still got half your orbs. Why don't you upgrade your gun?") },
+        2 => new[] { K("Of, az kalmıştı!", "Ugh, I was so close!", Angry), P("Gördüm, bitiyordu.", "I saw. You almost had it."), K("Bir daha gireceğim.", "I'm going back in.", Angry) },
+        _ => new[] { K("Çok sert vuruyor.", "It hits really hard.", Sad), P("Vurmadan önce bir an duruyor, fark ettin mi?", "It stops for a second before it hits. Did you notice?"), K("Yoo.", "No."), P("Bir dahakine ona bak.", "Watch for that next time.") },
     };
 
     // Bir şey ilk kez yapılınca: eve girişte sayılır, artınca söylenir
@@ -845,10 +837,17 @@ public class HomeGuide : MonoBehaviour
     // Renk kaseti bulununca (EnemyColor sırası)
     private static TalkLine[] Hero(int color) => color switch
     {
-        0 => new[] { K("Üstünde eldiven var.", "There's a glove on it."), P("...Onu hatırlıyorum. Kalabalık bağırırdı adını.", "...I remember him. The crowd used to shout his name.", Sad) },
-        1 => new[] { K("Bu taç ne?", "What's with the crown?"), P("Tek başına kalmış biri.", "Someone who got left alone.", Sad) },
-        2 => new[] { K("Bir araba.", "It's a car."), P("Bazen geceleri motorunu duyuyorum.", "Some nights I can hear the engine.", Away) },
-        _ => new[] { K("Mantar mı bu?", "Is that a mushroom?"), P("Gülme. Sakın gülme.", "Don't laugh. Whatever you do, don't laugh.", Scared) },
+        0 => new[]
+        {
+            K("Kaseti buldum. Üstünde boks eldiveni var.", "I found the tape. It's got a boxing glove on it."),
+            P("Dur, takma hemen! O Dev'in kaseti.", "Wait, don't put it in yet! That's the Brawler's tape.", Scared),
+            K("Dev kim ya?", "Who's the Brawler?"),
+            P("Boksör. Aradığımız parçalardan biri onda, ama öyle isteyince vermiyor. Dövüşüp yenmen lazım.", "He's a boxer. He's got one of the pieces we need, but he won't just hand it over. You'll have to fight him for it."),
+            K("Tamam, yenerim.", "Okay. I'll beat him.", Angry),
+        },
+        1 => new[] { K("Bu kasette taç var.", "This one's got a crown on it."), P("Vezir'in o. Bütün gün satranç oynuyor.", "That's the Queen's. She plays chess all day."), K("Kiminle?", "Who with?"), P("Hiç kimseyi görmedim yanında.", "I've never seen anyone with her.") },
+        2 => new[] { K("Bunda araba var.", "There's a car on this one."), P("Yarışçı'nın kaseti. Onu hiç dururken görmedim.", "That's the Racer's tape. I've never seen him stop."), K("Nasıl konuşacağım onunla?", "How am I supposed to talk to him?"), P("Bilmem, bağırırsın herhalde.", "I don't know. Yell, I guess.") },
+        _ => new[] { K("Mantara bak, ne tatlı.", "Look at the mushroom, it's so cute.", Smile), P("Onun yanında öyle deme, çok alınıyor.", "Don't say that around him. He'll get upset."), K("Niye?", "Why?"), P("Bilmiyorum, her şeye alınıyor.", "I don't know. He gets upset about everything.") },
     };
 
     // Boss yenilip dönülünce, kaçıncı parça olduğuna göre. İlkinde çocuk pilota ad takar
@@ -856,26 +855,46 @@ public class HomeGuide : MonoBehaviour
     {
         1 => new[]
         {
-            K("Sonunda durdu. Bana baktı.", "It just stopped at the end. It looked at me."), P("Kızgın mıydı?", "Was it angry?"),
-            K("Hayır. Yorgundu.", "No. It was tired.", Sad),
-            P("Bu parça... Kapıdaki boşluğa benziyor.", "That piece... It looks like the gap in the door."),
-            K("Kutunda ne var senin? Kasetinin üstünde?", "What's on your box? On your tape?"), P("Ben varım. Arkamda da bir bulut.", "Me. And a cloud behind me."),
-            K("O zaman adın Bulut.", "Then your name's Cloud.", Smile), P("...", "...", Scared), P("Bulut. ... Olur.", "Cloud. ... Yeah. Okay.", Smile).Slowly(),
+            P("Yendin! Gerçekten yendin!", "You won! You actually won!", Smile),
+            K("Ben de inanamıyorum.", "I can't believe it either."),
+            P("Parça bu mu?", "Is that the piece?"),
+            K("Evet. Üç tane daha kaldı.", "Yeah. Three more to go."),
+            P("Ben o kapının açılacağına hiç inanmamıştım.", "I never really thought that door would open.", Away),
+            K("Açacağız. Bu arada sana hep 4812 mi diyeceğim ben?", "We'll open it. Hey, am I supposed to keep calling you 4812?"),
+            P("Adım yok demiştim ya.", "I told you, I don't have a name.", Sad),
+            K("Pilotsun sen. Bulut olsun mu adın?", "Well, you're a pilot. How about Cloud?", Smile),
+            P("Bulut... Olur. Sevdim.", "Cloud... Okay. I like it.", Smile),
         },
         2 => new[]
         {
-            K("Bulut, fotoğraftaki kim?", "Cloud, who's that in the photo?"), P("Hangi fotoğraf?", "What photo?", Away),
-            K("Hangisi olduğunu biliyorsun.", "You know which one.", Angry), P("...Başka zaman. Olur mu?", "...Some other time. All right?", Sad),
+            K("Bulut, koridordaki fotoğrafta bizimkilerin yanında biri var.", "Cloud, there's someone next to my family in the hallway photo."),
+            P("Hangi fotoğrafta?", "Which photo?", Away),
+            K("Kapıların arasındaki. Yüzü görünmüyor.", "The one between the doors. You can't see their face."),
+            P("Bilmem, hiç dikkat etmedim.", "I don't know, I never noticed.", Away),
+            K("Her gün önünden geçiyorsun ama.", "You walk past it every day.", Angry),
+            P("...Sonra konuşsak olur mu?", "...Can we talk about it later?", Sad),
         },
         3 => new[]
         {
-            P("Sana bir şey söyledim, doğru değildi.", "I told you something that wasn't true.", Away), K("Neyi?", "What?"),
-            P("Kapıdaki sesi ben de duydum.", "At the door. I heard it too.", Sad), K("Biliyorum. Elin titriyordu.", "I know. Your hand was shaking."),
+            P("Sana bir şey söyleyeceğim ama kızma.", "I have to tell you something, but don't get mad.", Away),
+            K("Ne oldu?", "What is it?"),
+            P("Kapıdaki ses vardı ya, rüzgâr değildi.", "You know that noise at the door? It wasn't the wind.", Sad),
+            K("Biliyorum.", "I know."),
+            P("Niye bir şey demedin?", "Why didn't you say anything?"),
+            K("Sen de korkmuştun, belli oluyordu.", "You were scared too. I could tell."),
         },
         _ => new[]
         {
-            P("Bu sonuncusu.", "That's the last one."), K("Sen de geleceksin, değil mi?", "You're coming too, right?"),
-            P("Önce açılsın da.", "Let's get it open first.", Away), K("Bulut.", "Cloud.", Sad), P("...Gelmeyi çok isterim.", "...I'd really like to.", Sad).Slowly(),
+            K("Sonuncusu bu.", "This is the last one."),
+            P("...", "...", Away),
+            K("Sevinmedin mi?", "Aren't you happy?"),
+            P("Sevindim. Sonunda evine gideceksin.", "I am. You finally get to go home.", Sad).Slowly(),
+            K("Sen ne yapacaksın?", "What about you?"),
+            P("Ben buraya aitim. O kapıdan çıkabileceğimi sanmıyorum.", "I belong in here. I don't think I can go through that door.", Sad).Slowly(),
+            K("Seni burada tek başına bırakmam.", "I'm not leaving you here by yourself.", Angry),
+            P("Sen gelmeden önce de tek başımaydım.", "I was by myself before you came.", Away).Slowly(),
+            K("O zaman beni tanımıyordun.", "You didn't know me then.", Sad),
+            P("...", "...", Sad),
         },
     };
 
@@ -894,15 +913,11 @@ public class HomeGuide : MonoBehaviour
             GuideTalk.Unnamed = Sealed == 1;
             return AfterWin(Sealed);
         }
-        if (wonColor >= 0)
+        for (int c = 0; c < 4; c++) // yenilen boss'u eve bir sonraki gelişte konuşurlar
         {
-            int color = wonColor;
-            wonColor = -1;
-            if (!state.HasTold(ToldQuest + color))
-            {
-                state.MarkTold(ToldQuest + color);
-                return AfterQuest(color);
-            }
+            if (c == wonColor || !state.IsSealed((EnemyColor)c) || state.HasTold(ToldQuest + c)) continue;
+            state.MarkTold(ToldQuest + c);
+            return AfterQuest(c);
         }
         for (int c = 0; c < 4; c++)
         {
@@ -926,12 +941,14 @@ public class HomeGuide : MonoBehaviour
         yield return SceneBegin(exitLook);
         yield return Knock();
         yield return Say(
-            K("Arkasında sokak yok, değil mi?", "It's not the street back there, is it?", Scared),
-            P("Hayır.", "No.", Sad),
-            K("Sen biliyordun.", "You knew.", Angry),
-            P("Tahmin ediyordum. Söylersem gitmezsin sandım.", "I had a feeling. I thought if I told you, you wouldn't go.", Sad),
-            K("Yine de gideceğim.", "I'm still going.", Angry),
-            P("Biliyorum. Ben buradayım.", "I know. I'll be right here."));
+            K("Yine o ses.", "There's that noise again.", Scared),
+            P("Kapıyı açınca karşına çıkacak.", "It'll be right there when you open the door.", Sad),
+            K("Kim olduğunu biliyor musun?", "Do you know who it is?"),
+            P("Hayır. Ama bütün boss'lar ondan korkuyor.", "No. But all the bosses are scared of it.", Scared),
+            K("Ben de korkuyorum.", "I'm scared too.", Scared),
+            P("İstersen biraz bekleyelim.", "We can wait a while if you want."),
+            K("Yok, eve gitmek istiyorum.", "No. I want to go home.", Angry),
+            P("Tamam. Ben buradayım.", "Okay. I'm right here."));
         SceneEnd();
     }
 
@@ -942,8 +959,10 @@ public class HomeGuide : MonoBehaviour
         body.PlaceAt(1, (Vector2)Kid.position + Vector2.right * 1.7f);
         CrtEffect.Glitch(0.25f);
         Sfx.Play(Sfx.Lib?.dash, 0.6f);
-        yield return Remark(K("Açıldı...", "It opened...", Scared));
-        yield return Remark(P("Açıldı.", "It opened."));
+        yield return Remark(K("Açıldı!", "It opened!"));
+        yield return Remark(P("Vay be, gerçekten açıldı.", "Wow, it actually opened."));
+        yield return Remark(K("Kaset içeride mi?", "Is the tape in there?"));
+        yield return Remark(P("Bir yerdedir, arayalım.", "It's got to be somewhere. Let's look."));
     }
 
     private IEnumerator Hang(bool walkBack)

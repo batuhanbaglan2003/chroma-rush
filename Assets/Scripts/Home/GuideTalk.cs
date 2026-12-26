@@ -133,7 +133,7 @@ public class GuideTalk : MonoBehaviour
         Hide();
         this.line = line;
         kid = line.Kid;
-        if (!kid && line.Text.StartsWith("4812")) toldNumber = true;
+        if (!kid && line.Text.Contains("4812")) toldNumber = true;
         if (line.Text.Contains(Loc.T("Bulut", "Cloud"))) Unnamed = false;
         nameText.text = kid ? Loc.T("Sen", "You") : PilotName;
         // Çocuğun yüzü sağda, yazısı solda

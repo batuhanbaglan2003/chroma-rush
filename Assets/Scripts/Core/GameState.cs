@@ -20,9 +20,7 @@ public class GameState : MonoBehaviour
             {
                 var go = new GameObject("GameState");
                 instance = go.AddComponent<GameState>();
-                instance.data = SaveSystem.Load();
-                long seen = instance.data.lastSeen;
-                instance.DaysAway = seen > 0 ? (float)(DateTime.UtcNow - new DateTime(seen)).TotalDays : 0f;
+                instance.Read();
                 DontDestroyOnLoad(go);
             }
             return instance;
@@ -138,12 +136,21 @@ public class GameState : MonoBehaviour
     }
 
     // Renk görevi (GDD 12.0): TV'ye takılan kasetin rengi (0-3), görev yoksa -1. Bütün düşmanlar o renkte,
-    // yalnız o rengin silahları, üç dalga, sonra o rengin boss'u. Eve dönünce biter.
+    // yalnız o rengin silahları, iki dalga, sonra o rengin boss'u. Eve dönünce biter.
     public int Mission { get; private set; } = -1;
     public void StartMission(EnemyColor color)
     {
         Mission = (int)color;
-        SceneLoader.LoadArena();
+        if (WavesDone < RoundManager.MissionWaves) { SceneLoader.LoadArena(); return; }
+        PendingBoss = Mission;
+        SceneLoader.LoadBoss();
+    }
+    // Görevde geçilen dalgalar kayda yazılır; ölünce ya da çıkınca oradan devam edilir, hepsi bittiyse doğrudan boss
+    public int WavesDone => Mission < 0 ? 0 : data.missionWaves[Mission];
+    public void MarkWaves(int cleared)
+    {
+        data.missionWaves[Mission] = Mathf.Max(WavesDone, cleared);
+        Write(); // Changed yok: turun ortasında oyuncu yeniden kurulmasın
     }
     public void EndMission()
     {
@@ -154,7 +161,7 @@ public class GameState : MonoBehaviour
 
     // Bitmiş kaseti yeniden oynama (GDD 12.0): orb ve ilerleme vermez, rekor yazmaz, renkli mermi sınırsız
     public enum Replay { Boss, Waves, Arcade }
-    // Yalnız görevin üç dalgası oynanıyor (false: sonsuz)
+    // Yalnız görevin iki dalgası oynanıyor (false: sonsuz)
     public bool ReplayWaves { get; private set; }
     public void StartReplay(EnemyColor color, Replay mode)
     {
@@ -306,17 +313,36 @@ public class GameState : MonoBehaviour
         data.selectedWeapon = index;
     }
 
-    // Kaydı siler ve sıfırdan başlar (duraklatma menüsünden).
+    // Ana menüde seçilen kaydı açar (GDD 13). Öbür kayıttan kalan hiçbir şey taşınmaz.
+    public void UseSlot(int slot)
+    {
+        SaveSystem.Slot = slot;
+        Reload();
+    }
+
+    // Açık kaydı siler ve sıfırdan başlar.
     public void ResetProgress()
     {
         SaveSystem.Delete();
+        Reload();
+    }
+
+    private void Read()
+    {
         data = SaveSystem.Load();
+        DaysAway = data.lastSeen > 0 ? (float)(DateTime.UtcNow - new DateTime(data.lastSeen)).TotalDays : 0f;
+    }
+
+    private void Reload()
+    {
+        Read();
+        HubNote = "";
+        DoorGift = 0;
         HasRunResult = Died = Ending = false;
         ArcadeRun = false;
         ReplayWaves = Rematch = false;
         Mission = JustWon = -1;
         CoreReached = FailedAt = 0;
-        DaysAway = 0f;
         Changed?.Invoke();
     }
 

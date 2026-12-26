@@ -91,7 +91,7 @@ public class RunTracker : MonoBehaviour
         StartCoroutine(SwitchToBoss());
     }
 
-    // Yeniden oynanan kasetin üç dalgası bitti: ekran karıncalanır, eve dönülür
+    // Yeniden oynanan kasetin dalgaları bitti: ekran karıncalanır, eve dönülür
     public void FinishReplay()
     {
         if (Ended || player.IsDead) return;

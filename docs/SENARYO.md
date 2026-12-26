@@ -1,5 +1,6 @@
 # Senaryo ve konuşmalar (24 Aralık 2026, ikinci yazım)
 
+> **26 Aralık:** Tanışma, dış kapı, televizyon, ilk dönüş, renkli kapı, kaset, parça ve çıkış konuşmaları yeniden yazıldı; geçerli metin `docs/DIYALOG_YENI.md`. Buradaki eski hâlleri oyunda yok.
 > Kullanıcı onayladı, 24 Aralık'ta oyuna girdi. Oyunda olmayan tek yer: son sahne (12).
 > **Ç** çocuk, **P** pilot. *(Eğik yazı)* harekettir, söylenmez. "..." yazının durakladığı yerdir.
 > İngilizcesi çeviri değildir, aynı duyguyla ayrı yazıldı.

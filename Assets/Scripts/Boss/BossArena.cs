@@ -55,6 +55,17 @@ public class BossArena : MonoBehaviour
         if (ownFace) OwnRoom();
         yield return null; // HUD kendini Start'ta kurar
         player.RefillShields(); // kalkanlar dolu başlar (yükleme sırası yüzünden boş kalıyordu)
+        // Dalgalardan sonra ilk karşılaşma: önce konuşurlar
+        bool talked = boss.Solo && GameState.Instance.Mission >= 0 && BossTalk.Wanted(pick, after: true);
+        if (talked)
+        {
+            var chat = gameObject.AddComponent<BossTalk>();
+            boss.Talking = true;
+            yield return chat.Run(pick, true, boss.transform, 1.6f, player, talk);
+            boss.Talking = false;
+            Destroy(chat);
+            if (over) yield break;
+        }
         if (boss.Solo)
         {
             string hex = ColorUtility.ToHtmlStringRGB(boss.StartColor.ToColor());
@@ -70,7 +81,7 @@ public class BossArena : MonoBehaviour
         if (over) yield break;
         boss.Begin(arenaHalfSize);
         speech = gameObject.AddComponent<BossSpeech>();
-        speech.Begin(boss, pick, talk, player.transform);
+        speech.Begin(boss, pick, talk, player.transform, talked);
     }
 
     // Her boss'un kendi müziği (GDD 15)
@@ -172,8 +183,9 @@ public class BossArena : MonoBehaviour
         StartCoroutine(ReturnAfterDeath());
     }
 
-    // Ölünce (GDD 11.2): "Tekrar dene" ya da "Odaya dön" seçimi; 3 sn seçilmezse odaya dönülür
-    const float ChoiceTime = 3f;
+    // Ölünce (GDD 11.2): "Tekrar dene" ya da "Odaya dön" seçimi, süre yok
+    const float ChoiceGuard = 0.4f; // dövüşten kalan tuş ya da tık seçim sayılmasın
+    public bool Over => over; // ekran açıkken Esc duraklatmaz (PauseMenu)
 
     private IEnumerator ReturnAfterDeath()
     {
@@ -185,19 +197,47 @@ public class BossArena : MonoBehaviour
         Ui.Text(Ui.Rect(panel, "Title", new Vector2(0.5f, 1f), new Vector2(0, -10), new Vector2(200, 18)),
             Loc.En ? $"{boss.DisplayName} won" : $"{boss.DisplayName} kazandı", 12, TMPro.TextAlignmentOptions.Center).fontStyle = TMPro.FontStyles.Bold;
 
+        // "Tekrar dene" seçili gelir; oklar ya da fareyle değişir, seçilene kadar bekler
+        var marks = new UnityEngine.UI.Image[2];
+        int pick = 0;
         bool chosen = false;
-        Ui.Button(panel, "Retry", new Vector2(0.5f, 0f), new Vector2(-52, 14), new Vector2(96, 24),
-            Loc.T("Tekrar dene", "Retry"), 11, () => { chosen = true; SceneLoader.LoadBoss(); });
-        var back = Ui.Button(panel, "Back", new Vector2(0.5f, 0f), new Vector2(52, 14), new Vector2(96, 24),
-            "", 11, () => { chosen = true; BackToHub(); });
-        var backLabel = back.GetComponentInChildren<TMPro.TextMeshProUGUI>();
-
-        for (float t = ChoiceTime; t > 0f && !chosen; t -= Time.deltaTime)
+        void Mark(int to)
         {
-            backLabel.text = Loc.T("Odaya dön", "Back to room") + $" ({Mathf.CeilToInt(t)})";
+            pick = to;
+            for (int i = 0; i < 2; i++)
+            {
+                marks[i].color = i == pick ? Ui.White : new Color(1f, 1f, 1f, 0.08f);
+                marks[i].GetComponentInChildren<TMPro.TextMeshProUGUI>().color = i == pick ? new Color32(0x16, 0x1A, 0x44, 0xFF) : (Color32)Ui.White;
+            }
+        }
+        float shown = Time.time;
+        for (int i = 0; i < 2; i++)
+        {
+            int index = i;
+            var rt = Ui.Rect(panel, i == 0 ? "Retry" : "Back", new Vector2(0.5f, 0f), new Vector2(i == 0 ? -52 : 52, 14), new Vector2(96, 24));
+            marks[i] = Ui.Image(rt, null, Color.white, raycast: true);
+            Ui.Text(Ui.Stretch(rt, "Label"), i == 0 ? Loc.T("Tekrar dene", "Retry") : Loc.T("Odaya dön", "Back to room"), 11, TMPro.TextAlignmentOptions.Center)
+                .textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+            var touch = rt.gameObject.AddComponent<TapeTouch>();
+            touch.Entered = () => { if (pick != index) Mark(index); };
+            touch.Clicked = () => { if (Time.time - shown > ChoiceGuard) { Mark(index); chosen = true; } };
+        }
+        Mark(0);
+        while (!chosen)
+        {
+            var k = UnityEngine.InputSystem.Keyboard.current;
+            if (k != null)
+            {
+                if (k.leftArrowKey.wasPressedThisFrame || k.aKey.wasPressedThisFrame) Mark(0);
+                else if (k.rightArrowKey.wasPressedThisFrame || k.dKey.wasPressedThisFrame) Mark(1);
+                else if (Time.time - shown > ChoiceGuard && (k.enterKey.wasPressedThisFrame && !k.altKey.isPressed || k.numpadEnterKey.wasPressedThisFrame
+                    || k.spaceKey.wasPressedThisFrame || k.eKey.wasPressedThisFrame)) chosen = true;
+            }
             yield return null;
         }
-        if (!chosen) BackToHub();
+        Sfx.Play(Sfx.Lib?.uiClick, 0.6f);
+        if (pick == 0) SceneLoader.LoadBoss();
+        else BackToHub();
     }
 
     private void BackToHub()

@@ -30,10 +30,12 @@ public class HubHud : MonoBehaviour
         var root = (RectTransform)transform;
         // Evde üst şerit yok: TV'li modda cüzdan alt panelde, TV'siz modda kendi kutusunda durur. Şerit yalnız arenada (ArenaHud).
         var tube = TubeLayout.On(gameObject);
-        wallet = new WalletView(root, orbIcon, new Vector2(0.5f, 1), new Vector2(0, -7), 60f, 13f, 9f, orbIcons);
+        wallet = new WalletView(root, orbIcon, new Vector2(1, 1), new Vector2(-8, -7), 48f, 11f, 8f, orbIcons);
         CrtEffect.RegisterPanelItem(wallet.Root, new Vector2(0.5f, 0.5f), Vector2.zero); // 0.69: TV'li modda alt panelde
-        tube.Move(wallet.Root, new Vector2(8, -2));
-        tube.Plate(wallet.Root, new Vector2(0, 0.5f), new Vector2(-10, 0), new Vector2(238, 24));
+        tube.Move(wallet.Root, new Vector2(10, -2)); // arenadakiyle aynı yer: orb'lar sağ üstte, görev yazısı sol üstte
+        tube.Plate(wallet.Root, new Vector2(0, 0.5f), new Vector2(-8, 0), new Vector2(196, 24));
+
+        gameObject.AddComponent<QuestLine>().Build(root, new Vector2(8, -4), new Vector2(-6, -4));
 
         var box = Ui.Rect(root, "NoteGroup", new Vector2(0.5f, 0.5f), new Vector2(0, -50), new Vector2(300, 56));
         noteGroup = box.gameObject.AddComponent<CanvasGroup>();

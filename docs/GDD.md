@@ -52,7 +52,7 @@ Oyunun adı (karar, 26 Aralık 2026): **Chroma Rush**. Eski çalışma adı Dör
 6. **Rehber:** Çakma pilot gelir ve oyunu adım adım öğretir.
 7. **Final:** Dört parça takılır, kapı açılır, son boss yenilir, çocuk gerçek evin kapısından çıkar.
 
-**Konuşma:** Çocuk ve pilot karşılıklı konuşur; bütün sözler `docs/SENARYO.md`. Ara sahnede altta yazı kutusu, konuşanın küçük yüz resmi (pilot solda, çocuk sağda), tuşla ilerler. Oynarken konuşanın başının üstünde küçük balon (en çok iki kısa satır), kendiliğinden söner. Yüzün altı ifadesi vardır (sakin, korkmuş, üzgün, kızgın, gülümser, gözünü kaçırır); yazı noktalamada duraksar, korkulu yazı titrer.
+**Konuşma:** Çocuk ve pilot karşılıklı konuşur; yeni sözler `docs/DIYALOG_YENI.md`, değişmeyenler `docs/SENARYO.md`. Ara sahnede altta yazı kutusu, konuşanın küçük yüz resmi (pilot solda, çocuk sağda), tuşla ilerler. Oynarken konuşanın başının üstünde küçük balon (en çok iki kısa satır), kendiliğinden söner. Yüzün altı ifadesi vardır (sakin, korkmuş, üzgün, kızgın, gülümser, gözünü kaçırır); yazı noktalamada duraksar, korkulu yazı titrer.
 
 **Ölünce (24 Aralık 2026):** sinyal kaybı ve TV'deki sonuçtan sonra çocuk yatağında uyanır, sıçrayıp doğrulur, her seferinde değişen kısa bir söz söyler. Kaçınca arada bir pilotla konuşulur.
 
@@ -483,9 +483,11 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 - **Hasar:** Her aşamada o rengin silahı (1,5 kat) ve **temel silah (Tek Atış, tam hasar)** vurur; diğer renkli silahlar engellenir. Turda o renkte silah yoksa savaş kilitlenmesin diye diğer her şey %50 vurur. Aşama başındaki yazı bunu söyler ("Sadece KIRMIZI silah vurur"). Boss mermisi 24 can, teması ve mayını 36, ışını 40.
 - **Aşama değişimi:** 1,5 sn beyaz parlar ve dokunulmaz olur, sonra yeni rengine geçer. Ekranın ortasında aşamanın rengi yazar.
 - Üstte boss'un can barı, aşama renklerine bölünmüş. İlk aşama (kırmızı) en soldadır: bar bütün olarak soldan sağa azalır.
+- **Boss'larla konuşma (karar, 26 Aralık 2026):** Renk boss'u kasete ilk girişte, dalgalardan önce kendisi gelir, çocukla konuşur ve gider. Dalgalar bitince kendi odasında bir kez daha konuşur, sonra dövüşür. İki konuşma da her boss'ta yalnız bir kez oynar. O sırada oyuncu durur, bar ve görev yazısı gizlenir, boşluk basılı tutulursa geçilir. Dev ses kaydı gibi takılır, Vezir karşılamasını baştan alır, Yarışçı duramaz, Mantar geri çekilir ve kendiliğinden ezilip kabarır. Metin: `docs/DIYALOG_YENI.md`. Kod: `BossTalk`, `BossVisit`.
+- **Açılışta yol gösterme (karar, 26 Aralık 2026):** Evi gezerken ok dış kapıyı gösterir. Kapı denenmeden pilot gelmez.
 - **Boss barları ve balonları (karar, 25 Aralık 2026):** Her boss'un barı kendi oyunundan gelir ve kendi rengindedir (HUD'da renk olmaz kuralının tek istisnası): Dev dikenli dövüş barı, Vezir piyonları tek tek giden satranç suru, Yarışçı damalı bayraklı devir göstergesi, Mantar yavruları solan sap, Çekirdek ortada kendisi ve dört tüp. Yeni giden can kısa süre beyaz kalır. Çekirdek'in tüpleri soldan sağa boşalır: önce kırmızı, sonra mavi, sarı, yeşil. Bar üst şeridin içinde ve ortadadır, boss'un adı yanında yazmaz (açılışta ortada yazar); kamera savaşta boss'a doğru biraz kayar, arena barın altında başlar. Balonları da kendi biçimindedir. Taslak: `docs/mockups/5d/bar/`.
 - **Yenilince:** Beyaz bir patlama, son sahne (12.0), ardından odaya dönüş. Arcade masası açılır.
-- **Yenilirse (0.26):** Ortada küçük bir panel (0.39'dan beri monitör kasalı) çıkar: "Tekrar dene" (aynı boss baştan, Çekirdek ulaşılan renkten başlar) ve "Odaya dön (3)". 3 sn içinde seçilmezse odaya dönülür (geri sayım düğmede yazar). Tüpler dolu ve kapı açık kalır. Renk boss'larında da aynıdır.
+- **Yenilirse (0.26):** Ortada küçük bir panel (0.39'dan beri monitör kasalı) çıkar: "Tekrar dene" (aynı boss baştan, Çekirdek ulaşılan renkten başlar) ve "Odaya dön". "Tekrar dene" seçili gelir, tuşla ya da fareyle seçilir. Süre yoktur, seçilene kadar bekler (26 Aralık 2026: 3 sn'lik sayaç oyuncuyu istemeden eve atıyordu). Tüpler dolu ve kapı açık kalır. Renk boss'larında da aynıdır.
 - Boss'u yenmek kalıcı bir güç vermez.
 
 ### 11.4 Renk boss'ları (0.20)
@@ -553,11 +555,11 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 - **Odalar arası geçiş (karar, 23 Aralık 2026):** Bütün odalar tek sahnede, kapıya doğru yürüyünce ekran kısaca kararır ve öbür oda açılır. Renkli kapı, yanındaki tüp dolunca (500 orb) açılır. Arcade makinesi salonda. Dış kapıda takılan her parça mühürdeki kendi çeyreğinde yanar, dördü tamamsa son boss'a girilir.
 - **Öbür boyutun odasında eşyaların işi (karar, 23 Aralık 2026):** Oyuncak sandığı silahlar, kitaplık gelişimler, çalışma masasındaki disket kaydet ve çık, TV'nin üstündeki dolap biten kasetler, arcade salonda.
 - **Renk odası görevi:** O rengin kaseti takılıp TV'ye girilince görev başlar: bugünkü dalga/raund düzeni, ama **düşmanların hepsi o renkte ve sadece o rengin silahlarıyla savaşılır** (karışık renk yok, odaya özel ek kural yok; kullanıcı kararı). Sonunda o rengin boss'u. Kurallar (karar, 23 Aralık 2026):
-  - **Uzunluk:** 3 dalga (15 raund), sonra boss. Zorluk ve orb değeri 2. dalgadan başlar (2, 3, 4), ekranda 1-3 yazar.
+  - **Uzunluk (karar, 26 Aralık 2026):** 2 dalga (10 raund), sonra boss. Zorluk ve orb değeri 2. dalgadan başlar (2, 3), ekranda 1-2 yazar. Önce 3 dalgaydı; uzun ve zor bulundu, en zor olan son dalga kalktı.
   - **Silahlar:** Temel silah ve o rengin açık bütün silahları (boss'taki gibi, tuşlar 1-4). Dalgalarda renkli mermi orb harcar.
   - **Dalga arası:** Çıkış kapısı yok, 4 sn ara ve yeni harita. Duvarlar hep görevin renginde. Dalga bonusu yalnız o renkten. "Tek renk" özel raundu gelmez, Bukalemun renk değiştirmez.
-  - **Boss'a geçiş:** 3. dalga bitince yerdeki orb'lar oyuncuya gelir, eldekilerin hepsi cüzdana yazılır, ekran karıncalanır, boss'un odası açılır.
-  - **Ölünce:** Dalgalarda orb'ların yarısı kalır, görev baştan başlar. Boss'ta "Tekrar dene" yalnız boss'u yeniden başlatır; eve dönülürse görev baştan başlar.
+  - **Boss'a geçiş:** 2. dalga bitince yerdeki orb'lar oyuncuya gelir, eldekilerin hepsi cüzdana yazılır, ekran karıncalanır, boss'un odası açılır.
+  - **Ölünce (karar, 26 Aralık 2026):** Orb'ların yarısı kalır. Geçilen dalga bir daha oynanmaz: görev kaldığı dalgadan, iki dalga da bittiyse doğrudan boss'tan başlar. Kayda yazılır; ölünce, eve dönünce ya da oyun kapanınca kaybolmaz. Yarım kalan dalga baştan oynanır.
   - Görev, normal turun en iyi raund rekoruna sayılmaz.
 - **Parça (0.78, eski "anahtar"):** Renk boss'u yenilince o rengin parçası alınır ve dış kapıdaki yuvasına takılır. Dördü takılınca dış kapı, yani son boss açılır. Akış (karar, 23 Aralık 2026):
   - **Kaset dolaba:** Eve dönünce görevin kaseti konsoldan çıkar, ışık izi bırakarak camlı dolaptaki gözüne girer. Kendiliğinden olur (yaklaşık 3 sn, çocuk yürüyemez), yalnız boss'un ilk yenilişinde. Oyunun kendi kaseti konsola döner.
@@ -566,7 +568,7 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 - **Son sahne (karar, 25 Aralık 2026):** Taslağı `docs/mockups/5d/final/son_sahne.png`, sözleri `docs/SENARYO.md` 12. Eşikte sessiz veda, evin önü, geceye dönen ışık, kutudan çıkan tozlu kaset, listede 4812, el sallayan Bulut, geri çekilen kamera. Çekirdek her yenildiğinde oynar, duraklatma menüsünden geçilir. Bitince öbür boyutun evine dönülür, arcade açılır.
 - **Tekrar oynama (karar, 23 Aralık 2026):** Boss'u yenilmiş rengin kaseti TV'de seçilince görev yeniden başlamaz, ekran kanal gibi üç oyuna döner; sağa sola basınca kısa bir karıncalanmayla geçilir, Esc kasetlere döner. Dolap yalnız biten kasetleri gösterir.
   - **Boss:** Doğrudan o rengin boss'u. Kazanınca eve dönülür, ölünce "Tekrar dene" ya da ev.
-  - **Dalgalar:** Görevin üç dalgası (aynı zorluk), sonra eve.
+  - **Dalgalar:** Görevin iki dalgası (aynı zorluk), sonra eve.
   - **Arcade:** O renkte sonsuz dalga, ölünce eve. Zorluk görevdeki gibi 2. dalgadan başlar. Final boss yenilene kadar kilitli (11.3).
   - Üçünde de o rengin bütün silahları kullanılır, renkli mermi sınırsızdır. Orb, ilerleme ve rekor yoktur; dolap ve parça sahnesi tekrar oynamaz.
 - **Evi gezdirme (karar, 25 Aralık 2026):** İlk turdan sonra Bulut kapılardan önce kitaplığı (gelişimler), vedadan sonra disketi (kayıt ve çıkış) ve televizyonu gösterir; oyuncu beklemek zorunda değildir. Gösterilen eşya ilk kullanılana kadar arada bir parıldar.
@@ -586,6 +588,7 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 
 ## 13. Arayüz
 
+- **Görev yazısı (karar, 26 Aralık 2026):** Sol üstte tek satır, o an ne yapılacağını söyler: "Kırmızı kapıyı doldur 85/500", "Kaseti konsola tak", "Dalgaları geç 1/2", "Dev'i yen". Açılışta, evde, turda, görevde ve boss'ta aynı yerdedir, iş bitince kendi değişir. Ara sahnede, menülerde ve arcade'de görünmez. Kural ve sayıyı bu yazı söyler, karakterler söylemez.
 - **Arena HUD:**
   - Üstte 30 piksel, koyu, altında ince çizgi olan bir şerit; üst HUD'un hepsi (can, kalkan, raund, orb'lar) bu şeridin dikey ortasında durur. Odada da aynı şerit var. Şerit tam opaktır ve camın tepesine kadar örter: parlak duvarlar yazının arkasından görünmez (0.73).
   - Ekran moduna göre yerleşim (14.7): **TV'li** modda can, atılma ve silahlar kasanın alt panelindedir; **Tüp** (TV'siz) modunda şerit yoktur, her parça bombenin kavisi içinde kendi opak koyu kutusunda durur (0.70, 0.73).
@@ -610,6 +613,7 @@ Dört renk boss'u ve final boss Çekirdek vardır (0.20). Sayılar taslaktır, o
 - **Menü stili:** Arenadaki duvarlar gibi: koyu gövde, ince renkli kenar. Düğmeler de bu stilde.
 - **Gelişim ekranı (karar, 24 Aralık 2026):** Kitaplığın rafı. Her gelişim rafta bir eşya: Can ilk yardım kutusu, Hız ayakkabı, Çekim mıknatıs, Atılma kaykay, Kalkan dört renkli oyuncak kalkan. Altlarındaki kâğıtta ad, seviye kutucukları ve fiyat; en altta seçilenin şimdiki ve sonraki değeri ile cüzdan. Üstüne gelince seçilir, tıklayınca (klavyede yön ve E) alınır, eşya rafta zıplar.
 - **Silah ekranı (karar, 24 Aralık 2026):** Sandığın içi. Dört renk sütununda bütün silahlar tek ekranda, dipte Tek Atış. Tura alınanda pirinç etiket, kilitlide koyu gölge ve fiyat. Sağdaki kâğıtta seçili silahın canlı ateş gösterimi, adı, açıklaması, Hasar, Hız ve Verim geliştirmeleri ve "AÇ" ya da "TURA AL" düğmesi. Fare ya da yön tuşlarıyla gezilir. Fiyat yetmiyorsa soluk yazar.
+- **Üç kayıt yeri (karar, 26 Aralık 2026):** "Devam et" ve "Yeni oyun" masaya üç kayıt kaseti getirir (taslak `docs/mockups/5d/kayit/`). Kasetin resmi dış kapıdır: takılan parçalar mühürde yanar, oyun bitince kapı açıktır; altında oynanan süre yazar. Devam ederken boş yerler koyudur ve seçilmez, son oynanan kayıt seçili gelir. Yeni oyunda ilk boş yer seçili gelir; dolu yere başlanırsa önce sorulur, "Hayır" seçilidir. "Geri" kâğıdı ya da Esc ana menüye döner. Eski tek kayıt 1. yerdedir. Ses, dil ve ekran ayarları üçünde ortaktır.
 - **Ana menü (karar, 25 Aralık 2026):** Oyun burada açılır. Masada dört kaset: Devam et, Yeni oyun, Ayarlar, Çıkış (tarayıcıda çıkış yok). Seçilen kalkar; basılınca çocuğun eli uzanıp kaseti tutar, konsola takar, ışık yanar, oyun açılır (el yalnız takarken görünür). Kayıt yoksa "Devam et" soluktur. Kayıt varken yeni oyun önce sorar, "Hayır" seçili gelir. Ayarlar duraklatma menüsünün satırlarını açar. Evdeki duraklatma menüsünde "Ana menü" satırı vardır. Çizim: `menu_kaset.py`. Menü hep TV'siz (camlı) görünümde açılır: TV kasası ve F8 burada yok, masa sığmıyor (26 Aralık 2026).
 - **İmleç (karar, 25 Aralık 2026):** Savaşta ortası noktalı artı, eldeki silahın renginde (Tek Atış'ta krem). Menülerde ok, tıklanabilir yerde el. Çizim: `ikon_oyun.py`.
 - **Masaüstü ikonu (karar, 25 Aralık 2026):** Ekranında beyaz çocuğun yüzü olan televizyon.

@@ -14,6 +14,7 @@ public class BossSpeech : MonoBehaviour
     private FinalBoss boss;
     private GuideTalk voice, cloud;
     private int id;
+    private bool greeted;
 
     private struct Script { public TalkLine intro, retry, first, second, rage, won, lost; }
 
@@ -78,8 +79,9 @@ public class BossSpeech : MonoBehaviour
     };
 
     // who: 0-3 renk boss'u (EnemyColor), 4 Çekirdek. cloudTalk: Bulut'un kutusu
-    public void Begin(FinalBoss speaker, int who, GuideTalk cloudTalk, Transform player)
+    public void Begin(FinalBoss speaker, int who, GuideTalk cloudTalk, Transform player, bool talked)
     {
+        greeted = talked;
         boss = speaker;
         id = who;
         cloud = cloudTalk;
@@ -105,7 +107,7 @@ public class BossSpeech : MonoBehaviour
     {
         var s = Lines;
         yield return new WaitForSeconds(0.4f);
-        Say(Retried ? s.retry : s.intro, id);
+        if (!greeted) Say(Retried ? s.retry : s.intro, id); // az önce konuştularsa giriş sözü yok
         yield return Below(0, 0.85f, 0.65f, s.first, id);
         yield return Below(0, 0.65f, 0.5f, s.second, id);
         yield return Below(0, 0.5f, 0f, s.rage, id, cut: true);

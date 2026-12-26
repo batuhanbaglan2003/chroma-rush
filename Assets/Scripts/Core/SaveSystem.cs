@@ -32,6 +32,7 @@ public class SaveData
     public bool[] placedPieces = new bool[4]; // boss'tan alınıp dış kapıya takılan parçalar (GDD 12.0)
     public bool[] cassettes = new bool[4]; // evde bulunan renk kasetleri (5d)
     public bool[] insertedCassettes = new bool[4]; // odaya taşınıp konsola takılanlar (HomeInsert)
+    public int[] missionWaves = new int[4]; // renk görevinde geçilen dalga: bir daha oynanmaz (GDD 12.0)
     public int introStep;      // açılış (HomeCargo): kargo geldi, paket taşınıyor, kaset takıldı, bitti
     public int guideStep;      // rehber pilotun evdeki öğreticisi (HomeGuide): kaçıncı adımda
     public int told;           // pilotun bir kez söyledikleri: 0-3 renk kasetleri, 4 dış kapı (HomeGuide)
@@ -43,6 +44,9 @@ public class SaveData
 
     // Sadece eski (sürüm 1) kayıttan aktarmak için. Yeni kayıtta hep 0.
     public int xp;
+
+    // Oynanmış kayıt mı, boş yer mi (ana menü)
+    public bool Started => introStep > 0 || guideStep > 0 || bestRound > 0;
 
     static bool[] NewUnlocked()
     {
@@ -109,6 +113,7 @@ public class SaveData
         sealedTubes = Fit(sealedTubes, 4);
         cassettes = Fit(cassettes, 4);
         placedPieces = Fit(placedPieces, 4);
+        missionWaves = Fit(missionWaves, 4);
         // Sürüm 3: parça boss yenilince kendiliğinden takılıydı
         if (version < 4)
         {
@@ -224,19 +229,33 @@ public class SaveData
     }
 }
 
-// PlayerPrefs içinde tek bir JSON anahtarı (WebGL'de tarayıcının IndexedDB'sine yazılır).
+// Üç kayıt yeri (GDD 16), her biri PlayerPrefs içinde bir JSON anahtarı (WebGL'de tarayıcının IndexedDB'sine yazılır).
 public static class SaveSystem
 {
-    public const string Key = "dorttup_save";
+    public const int Slots = 3;
+    public const string Key = "dorttup_save"; // ilk yer: tek kayıt varken de buradaydı
+    const string SlotKey = "dorttup_slot";
 
-    public static SaveData Load()
+    // Açık olan kayıt yeri (0-2). Ses, dil ve ekran ayarları yerlere bağlı değildir.
+    public static int Slot
+    {
+        get => Mathf.Clamp(PlayerPrefs.GetInt(SlotKey, 0), 0, Slots - 1);
+        set { PlayerPrefs.SetInt(SlotKey, value); PlayerPrefs.Save(); }
+    }
+
+    static string KeyOf(int slot) => slot == 0 ? Key : Key + "_" + (slot + 1);
+
+    public static SaveData Load() => Load(Slot);
+
+    public static SaveData Load(int slot)
     {
         SaveData data = null;
-        if (PlayerPrefs.HasKey(Key))
+        string key = KeyOf(slot);
+        if (PlayerPrefs.HasKey(key))
         {
             try
             {
-                string json = PlayerPrefs.GetString(Key);
+                string json = PlayerPrefs.GetString(key);
                 data = JsonUtility.FromJson<SaveData>(json);
                 // Sürüm alanı olmayan çok eski kayıt da sürüm 1 sayılır
                 if (data != null && !json.Contains("\"version\"")) data.version = 1;
@@ -250,13 +269,13 @@ public static class SaveSystem
 
     public static void Save(SaveData data)
     {
-        PlayerPrefs.SetString(Key, JsonUtility.ToJson(data));
+        PlayerPrefs.SetString(KeyOf(Slot), JsonUtility.ToJson(data));
         PlayerPrefs.Save();
     }
 
     public static void Delete()
     {
-        PlayerPrefs.DeleteKey(Key);
+        PlayerPrefs.DeleteKey(KeyOf(Slot));
         PlayerPrefs.Save();
     }
 }

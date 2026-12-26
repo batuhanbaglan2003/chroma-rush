@@ -7,22 +7,27 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // Ana menü (GDD 13): masada dört kaset. Seçilen kalkar, basılınca konsola takılır ve oyun açılır.
-// Çizimler Resources/Menu*.png (menu_kaset.py), 480x270; arayüz tuvali 640x360 olduğu için kök 4/3 büyütülür.
+// Devam et ve Yeni oyun üç kayıt kasetini açar: resmi dış kapıdır, takılan parçalar yanar, altında oynanan süre yazar.
+// Çizimler Resources/Menu*.png (menu_kaset.py, kayit_taslak.py), 480x270; arayüz tuvali 640x360 olduğu için kök 4/3 büyütülür.
 public class MainMenu : MonoBehaviour
 {
     private enum Kind { Continue, New, Settings, Exit }
     const int TapeW = 104, TapeH = 112;
-    const float Gap = 112f, RowY = 66f, Lift = 8f, SlotX = 240f, ConsoleY = 186f;
+    const float Gap = 112f, SlotGap = 122f, RowY = 66f, Lift = 8f, SlotX = 240f, ConsoleY = 186f;
     const float ReachTime = 0.26f, GripTime = 0.1f, FlyTime = 0.42f, DropTime = 0.2f, LeaveTime = 0.28f, Peek = 62f; // takılınca yuvadan görünen kısım
+
+    const int SlotFrames = 18, OpenDoor = 16, EmptySlot = 17; // MenuSlots: 0-15 takılı parçalar (bit bit), kapı açık, boş
+    const float SlideTime = 0.16f;
 
     private sealed class Tape
     {
         public Kind kind;
+        public int slot = -1; // kayıt kaseti (0-2)
         public RectTransform rt;
         public RawImage art, shadow;
-        public TextMeshProUGUI label;
+        public TextMeshProUGUI label, number;
         public float x, lift;
-        public bool dead; // kayıt yokken "Devam et"
+        public bool dead; // seçilemez: kayıt yokken "Devam et", devam ederken boş yer
     }
 
     public static MainMenu Current { get; private set; }
@@ -35,14 +40,9 @@ public class MainMenu : MonoBehaviour
     private bool busy;
     private PauseMenu settings;
 
-    private static bool HasSave
-    {
-        get
-        {
-            var d = GameState.Instance.Data;
-            return d.introStep > 0 || d.guideStep > 0 || d.bestRound > 0;
-        }
-    }
+    private readonly SaveData[] saves = new SaveData[SaveSystem.Slots];
+    private bool picking; // üç kayıt kaseti açık
+    private bool HasSave => System.Array.Exists(saves, s => s.Started);
 
     private void Awake() => Current = this;
     private void OnDestroy() { if (Current == this) Current = null; }
@@ -50,6 +50,7 @@ public class MainMenu : MonoBehaviour
     private void Start()
     {
         settings = FindAnyObjectByType<PauseMenu>();
+        for (int i = 0; i < saves.Length; i++) saves[i] = SaveSystem.Load(i);
         root = Ui.Rect(transform, "Table", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(480f, 270f));
         root.localScale = Vector3.one * (4f / 3f);
         Picture(root, "MenuTable", 0f, 0f, 480f, 270f);
@@ -62,16 +63,76 @@ public class MainMenu : MonoBehaviour
         front.uvRect = new Rect(0.5f, 0f, 0.5f, 1f);
         led = Ui.Image(Place(root, "Led", 149f, ConsoleY + 51f, 7f, 6f), null, Color.clear);
 
+        ShowMain(HasSave ? Kind.Continue : Kind.New);
+        if (ReopenSettings) { selected = 2; StartCoroutine(Reopen()); }
+        ReopenSettings = false;
+        Settle();
+    }
+
+    private void ShowMain(Kind first)
+    {
+        Clear();
         var kinds = new List<Kind> { Kind.Continue, Kind.New, Kind.Settings };
 #if !UNITY_WEBGL || UNITY_EDITOR
         kinds.Add(Kind.Exit); // tarayıcıdaki oyun kendini kapatamaz
 #endif
         for (int i = 0; i < kinds.Count; i++) AddTape(kinds[i], 240f + (i - (kinds.Count - 1) / 2f) * Gap - TapeW / 2f);
         tapes[0].dead = !HasSave;
-        selected = HasSave ? 0 : 1;
-        if (ReopenSettings) { selected = 2; StartCoroutine(Reopen()); }
-        ReopenSettings = false;
-        foreach (var t in tapes) t.lift = t == tapes[selected] ? 1f : 0f;
+        selected = kinds.IndexOf(first);
+    }
+
+    // Üç kayıt kaseti. Devam ederken son oynanan, yeni oyunda ilk boş yer seçili gelir
+    private void ShowSlots(Kind kind)
+    {
+        Clear();
+        picking = true;
+        for (int i = 0; i < saves.Length; i++) AddTape(kind, 240f + (i - 1) * SlotGap - TapeW / 2f, i);
+        bool fresh = kind == Kind.New;
+        selected = SaveSystem.Slot;
+        if (saves[selected].Started == fresh)
+        {
+            int other = System.Array.FindIndex(saves, s => s.Started != fresh);
+            if (other >= 0) selected = other;
+        }
+        var back = Picture(tapeLayer, "MenuBack", 9f, 112f, 44f, 18f);
+        back.raycastTarget = true;
+        var text = Ui.Text(Place(back.transform, "Label", 13f, 0f, 28f, 15f), Loc.T("Geri", "Back"), 11, TextAlignmentOptions.Center, Ink);
+        text.textWrappingMode = TextWrappingModes.NoWrap;
+        back.gameObject.AddComponent<TapeTouch>().Clicked = () => { if (Ready) Back(); };
+    }
+
+    private void Clear()
+    {
+        picking = false;
+        tapes.Clear();
+        foreach (Transform child in tapeLayer) Destroy(child.gameObject);
+    }
+
+    private void Back()
+    {
+        var from = tapes[0].kind;
+        Sfx.Play(Sfx.Lib?.uiClick, 0.6f);
+        StartCoroutine(Slide(() => ShowMain(from), -1f));
+    }
+
+    // Masadaki kasetler bir yana kayar, yenileri öbür yandan gelir
+    private IEnumerator Slide(System.Action show, float side)
+    {
+        busy = true;
+        for (float k = 0f; k < 1f; k += Time.unscaledDeltaTime / SlideTime)
+        {
+            tapeLayer.anchoredPosition = new Vector2(Mathf.Round(-480f * side * k * k), 0f);
+            yield return null;
+        }
+        show();
+        Settle();
+        for (float k = 1f; k > 0f; k -= Time.unscaledDeltaTime / SlideTime)
+        {
+            tapeLayer.anchoredPosition = new Vector2(Mathf.Round(480f * side * k * k), 0f);
+            yield return null;
+        }
+        tapeLayer.anchoredPosition = Vector2.zero;
+        busy = false;
     }
 
     private IEnumerator Reopen()
@@ -98,24 +159,46 @@ public class MainMenu : MonoBehaviour
         return image;
     }
 
-    private void AddTape(Kind kind, float x)
+    static readonly Color Ink = new Color32(0x2C, 0x24, 0x30, 0xFF);
+
+    private void AddTape(Kind kind, float x, int slot = -1)
     {
-        var t = new Tape { kind = kind, x = x };
-        var uv = new Rect((int)kind / 4f, 0f, 0.25f, 1f);
-        t.shadow = Picture(tapeLayer, "MenuTapes", x, RowY, TapeW, TapeH);
+        var t = new Tape { kind = kind, x = x, slot = slot };
+        var save = slot < 0 ? null : saves[slot];
+        t.dead = save != null && !save.Started && kind == Kind.Continue;
+        string art = save == null ? "MenuTapes" : "MenuSlots";
+        var uv = save == null ? new Rect((int)kind / 4f, 0f, 0.25f, 1f) : new Rect(FrameOf(save) / (float)SlotFrames, 0f, 1f / SlotFrames, 1f);
+        t.shadow = Picture(tapeLayer, art, x, RowY, TapeW, TapeH);
         t.shadow.uvRect = uv;
         t.shadow.color = new Color(0f, 0f, 0f, 0.35f);
-        t.art = Picture(tapeLayer, "MenuTapes", x, RowY, TapeW, TapeH);
+        t.art = Picture(tapeLayer, art, x, RowY, TapeW, TapeH);
         t.art.uvRect = uv;
         t.art.raycastTarget = true;
         t.rt = t.art.rectTransform;
-        t.label = Ui.Text(Place(t.rt, "Label", 15f, 63f, 74f, 18f), Name(kind), 11, TextAlignmentOptions.Center, new Color32(0x2C, 0x24, 0x30, 0xFF));
+        t.label = Ui.Text(Place(t.rt, "Label", 15f, 63f, 74f, 18f), save == null ? Name(kind) : SlotText(save, kind), 11, TextAlignmentOptions.Center, Ink);
         t.label.textWrappingMode = TextWrappingModes.NoWrap;
+        if (save != null) t.number = Ui.Text(Place(t.rt, "Number", 20f, 23f, 11f, 12f), (slot + 1).ToString(), 11, TextAlignmentOptions.Center, Ink);
         int index = tapes.Count;
         var touch = t.art.gameObject.AddComponent<TapeTouch>();
         touch.Entered = () => { if (Ready && Time.timeSinceLevelLoad > 0.4f) Select(index); }; // sahne açılırken duran fare de "kıpırdadı" sayılıyor
-        touch.Clicked = () => { if (Ready) { Select(index); Choose(); } };
+        touch.Clicked = () => { if (Ready && !t.dead) { Select(index); Choose(); } };
         tapes.Add(t);
+    }
+
+    private static int FrameOf(SaveData save)
+    {
+        if (!save.Started) return EmptySlot;
+        if (save.bossDefeated) return OpenDoor;
+        int bits = 0;
+        for (int i = 0; i < 4; i++) if (save.placedPieces[i]) bits |= 1 << i;
+        return bits;
+    }
+
+    private static string SlotText(SaveData save, Kind kind)
+    {
+        if (!save.Started) return kind == Kind.New ? Name(kind) : Loc.T("Boş", "Empty");
+        int minutes = (int)(save.playTime / 60f);
+        return Loc.T($"{minutes / 60} sa {minutes % 60} dk", $"{minutes / 60}h {minutes % 60}m");
     }
 
     private static string Name(Kind kind) => kind switch
@@ -142,25 +225,33 @@ public class MainMenu : MonoBehaviour
         else if (kb != null && Ready)
         {
             int dx = (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame ? 1 : 0) - (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame ? 1 : 0);
-            if (dx != 0)
+            if (picking && kb.escapeKey.wasPressedThisFrame) Back();
+            else if (dx != 0)
             {
-                int next = (selected + dx + tapes.Count) % tapes.Count;
-                if (tapes[next].dead) next = (next + dx + tapes.Count) % tapes.Count;
+                int next = selected;
+                do next = (next + dx + tapes.Count) % tapes.Count; while (tapes[next].dead);
                 Select(next);
             }
             else if (kb.enterKey.wasPressedThisFrame && !kb.altKey.isPressed || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.eKey.wasPressedThisFrame) Choose();
         }
 
-        if (busy) return;
+        if (!busy) Arrange(Time.unscaledDeltaTime * 7f);
+    }
+
+    private void Settle() => Arrange(1f);
+
+    private void Arrange(float step)
+    {
         for (int i = 0; i < tapes.Count; i++)
         {
             var t = tapes[i];
-            t.lift = Mathf.MoveTowards(t.lift, i == selected ? 1f : 0f, Time.unscaledDeltaTime * 7f);
+            t.lift = Mathf.MoveTowards(t.lift, i == selected ? 1f : 0f, step);
             float up = Mathf.Round(Lift * Mathf.SmoothStep(0f, 1f, t.lift));
             Put(t, t.x, RowY - up, 6f + up);
             float b = t.dead ? 0.45f : Mathf.Lerp(0.82f, 1f, t.lift);
             t.art.color = new Color(b, b, b, 1f);
-            t.label.alpha = t.dead ? 0.45f : 1f;
+            t.label.alpha = !t.dead ? 1f : t.slot < 0 ? 0.45f : 0.8f;
+            if (t.number != null) t.number.alpha = t.label.alpha;
         }
     }
 
@@ -172,18 +263,23 @@ public class MainMenu : MonoBehaviour
 
     private void Choose()
     {
-        switch (tapes[selected].kind)
+        var t = tapes[selected];
+        switch (t.kind)
         {
+            case Kind.Continue or Kind.New when t.slot < 0:
+                Sfx.Play(Sfx.Lib?.uiClick, 0.6f);
+                StartCoroutine(Slide(() => ShowSlots(t.kind), 1f));
+                break;
             case Kind.Settings:
                 Sfx.Play(Sfx.Lib?.uiClick, 0.6f);
                 settings.Open();
                 break;
-            case Kind.New when HasSave:
+            case Kind.New when saves[t.slot].Started:
                 Sfx.Play(Sfx.Lib?.uiClick, 0.6f);
-                Ask();
+                Ask(t.slot + 1);
                 break;
             default:
-                StartCoroutine(Insert(tapes[selected]));
+                StartCoroutine(Insert(t));
                 break;
         }
     }
@@ -251,6 +347,7 @@ public class MainMenu : MonoBehaviour
         TvFeel.SwitchChannel();
         Sfx.Play(Sfx.Lib?.tvOn, 0.7f);
         yield return new WaitForSecondsRealtime(0.7f);
+        GameState.Instance.UseSlot(t.slot);
         if (t.kind == Kind.New) GameState.Instance.ResetProgress();
         SceneLoader.LoadHome();
     }
@@ -264,11 +361,11 @@ public class MainMenu : MonoBehaviour
         hand.Pose(new Vector2(over.x + TapeW - 4f, y + grip), new Vector2(over.x, y), elbow, false);
     }
 
-    // ---- Kayıt varken yeni oyun: önce sorulur, "Hayır" seçili gelir
+    // ---- Dolu yere yeni oyun: önce sorulur, "Hayır" seçili gelir
     private bool yes;
     private Image[] marks;
 
-    private void Ask()
+    private void Ask(int number)
     {
         yes = false;
         ask = Ui.Stretch(transform, "Ask");
@@ -276,7 +373,7 @@ public class MainMenu : MonoBehaviour
         var panel = Ui.Rect(ask, "Panel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(250f, 92f));
         Ui.Border(Ui.Image(panel, null, new Color32(0x26, 0x2E, 0x86, 0xF6), raycast: true), Ui.White);
         Ui.Text(Ui.Rect(panel, "Text", new Vector2(0.5f, 1f), new Vector2(0f, -12f), new Vector2(236f, 34f)),
-            Loc.T("Eski kaydın silinecek.\nBaştan başlansın mı?", "Your old save will be erased.\nStart over?"), 11, TextAlignmentOptions.Center);
+            Loc.T($"{number}. kayıt silinecek.\nBaştan başlansın mı?", $"Save {number} will be erased.\nStart over?"), 11, TextAlignmentOptions.Center);
         marks = new Image[2];
         for (int i = 0; i < 2; i++)
         {
@@ -313,7 +410,7 @@ public class MainMenu : MonoBehaviour
 
     // Soru açıkken Esc onu kapatır, ayarları açmaz (PauseMenu bakar)
     public bool Asking => ask != null || closedFrame == Time.frameCount;
-    public bool Locked => busy || Asking;
+    public bool Locked => busy || picking || Asking; // kayıt kasetlerinde Esc geri döner
     private int closedFrame = -1;
 
     private void Answer(bool on)

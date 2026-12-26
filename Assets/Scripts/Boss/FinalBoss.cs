@@ -86,6 +86,9 @@ public class FinalBoss : Enemy
     public int Phase { get; private set; }
     public bool Transitioning { get; protected set; }
     public bool Started { get; private set; }
+    // Dövüşten önceki konuşma sürüyor (BossTalk); duramayan boss o sırada da hareket eder
+    private bool talking;
+    public bool Talking { get => talking; set { talking = value; moveVelocity = Vector2.zero; } }
 
     // Bütün savaşın kalan canı (0-1): biten aşamalar boş, sonrakiler dolu
     public float TotalHealthRatio => (PhaseTotal - 1 - Phase + HealthRatio) / PhaseTotal;
@@ -257,7 +260,7 @@ public class FinalBoss : Enemy
     // ---------- Hareket ----------
 
     // Buz Tüfeği'nin yavaşlatması boss'u etkilemez: hız doğrudan saldırılardan gelir
-    protected override void Move() => body.linearVelocity = Started && !halted ? moveVelocity : Vector2.zero;
+    protected override void Move() => body.linearVelocity = (Started || Talking) && !halted ? moveVelocity : Vector2.zero;
 
     protected override void OnUpdate()
     {

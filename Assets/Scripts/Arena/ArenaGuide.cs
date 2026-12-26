@@ -92,7 +92,7 @@ public class ArenaGuide : MonoBehaviour
         while (Going && !Clear) yield return null;
 
         // Orb: hepsi söndüyse yeni düşman gelir
-        Say(Loc.T("Işıklarını düşürdüler.\nAl, sönmeden!", "They dropped their lights.\nGrab them before they fade!"));
+        Say(Loc.T("Orb düşürdüler,\nkaybolmadan al!", "They dropped orbs! Grab them\nbefore they're gone!"));
         for (float t = 0f; Going && (t < 2.2f || Ammo == 0 || orbs.OnGround > 0 || !Clear); t += Time.deltaTime)
         {
             if (Ammo == 0 && orbs.OnGround == 0 && Clear) Spawn(RunnerType, 1);
@@ -107,8 +107,8 @@ public class ArenaGuide : MonoBehaviour
         {
             bool red = weapons.Weapon.colored;
             string want = red ? Loc.T("Kırmızı olana\nkırmızıyla vur!", "Hit the red ones\nwith red!")
-                : Ammo > 0 ? Loc.T("Bunu al. Bende\nişe yaramadı. 2'ye bas.", "Take this. It never\nworked for me. Press 2.")
-                : Loc.T("Işığın bitti.\nBiraz daha topla.", "You're out of light.\nGrab some more.");
+                : Ammo > 0 ? Loc.T("Al bunu, kırmızı silah!\n2'ye bas!", "Here, take the red gun!\nPress 2!")
+                : Loc.T("Kırmızı orb'un bitti,\nbiraz daha topla!", "You're out of red orbs!\nGet some more!");
             if (want != line && (matched < 2 || !taught)) Say(want);
             if (red) taught = true;
             if (matched < 2 && Clear && (red || (Ammo == 0 && orbs.OnGround == 0))) Spawn(RunnerType, 2);
@@ -149,7 +149,7 @@ public class ArenaGuide : MonoBehaviour
         if (skipped || GameState.Instance.Data.guideStep >= HomeGuide.Done || RoundManager.Current.WavesCleared != 1) yield break;
         Vector2 spot = FreeSpot(ExitPortal.Current.transform.position, 1.9f);
         Appear(FreeSpot(Kid, 2f));
-        talk.ShowBalloon(Loc.T("Kapı! Çıkarsan\nışıklar sende kalır.", "A way out! Leave now\nand you keep the lights."));
+        talk.ShowBalloon(Loc.T("Çıkış açıldı! Buradan\neve dönebilirsin!", "The exit's open! You can\ngo home through here!"));
         while (ExitPortal.Current != null && !tracker.Ended)
         {
             if (talk.BalloonOpen) { Follow(); yield return null; continue; } // önce oyuncunun yanında söyler, sonra kapıya koşar

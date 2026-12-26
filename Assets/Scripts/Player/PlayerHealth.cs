@@ -42,6 +42,13 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     // Final boss yenildikten sonra ortalıkta kalan mermi ya da mayın vurmasın.
     public bool Invulnerable { get; set; }
 
+    // Konuşma sürerken oyuncu durur: yürümez, ateş etmez
+    public void Hold(bool on)
+    {
+        if (dead) return;
+        foreach (var c in controls) c.enabled = !on;
+    }
+
     // Can sıfırlanınca bir kez haber verir. Turu RunTracker bitirir.
     public event Action Died;
 

@@ -111,6 +111,7 @@ public class ArenaHud : MonoBehaviour
         }
 
         BuildRoundCounter(root);
+        gameObject.AddComponent<QuestLine>().Build(root, new Vector2(8, -4), new Vector2(-6, -29));
         exitText = Ui.Text(Ui.Rect(root, "Exit", new Vector2(0.5f, 1f), new Vector2(0, -48), new Vector2(200, 16)),
             "", 12, TextAlignmentOptions.Center, ExitColor);
         exitText.fontStyle = FontStyles.Bold;

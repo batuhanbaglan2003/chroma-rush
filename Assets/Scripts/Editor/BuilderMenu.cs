@@ -11,7 +11,7 @@ public static partial class PrototypeBuilder
     public static void BuildMenu()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-        foreach (var name in new[] { "MenuTable", "MenuConsole", "MenuTapes", "MenuTitle", "MenuHand" }) PixelTexture("Assets/Resources/" + name + ".png");
+        foreach (var name in new[] { "MenuTable", "MenuConsole", "MenuTapes", "MenuTitle", "MenuHand", "MenuSlots", "MenuBack" }) PixelTexture("Assets/Resources/" + name + ".png");
         var previous = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
         UnityEngine.SceneManagement.SceneManager.SetActiveScene(scene);

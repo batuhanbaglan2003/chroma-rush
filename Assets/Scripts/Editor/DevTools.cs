@@ -94,6 +94,7 @@ public static class DevTools
         if (EditorApplication.isPlaying) { Debug.LogWarning("[DevTools] Önce Play'den çık."); return; }
         if (!PlayerPrefs.HasKey(BackupKey))
             PlayerPrefs.SetString(BackupKey, PlayerPrefs.GetString(SaveSystem.Key, ""));
+        SaveSystem.Slot = 0; // yedek hep ilk kayıt yerinden
         SaveSystem.Delete();
         PlayerPrefs.Save();
         Debug.Log("[DevTools] Gerçek kayıt yedeklendi, taze kayıtla başlanacak.");
@@ -104,6 +105,7 @@ public static class DevTools
     {
         if (EditorApplication.isPlaying) { Debug.LogWarning("[DevTools] Önce Play'den çık."); return; }
         if (!PlayerPrefs.HasKey(BackupKey)) { Debug.LogWarning("[DevTools] Yedek yok."); return; }
+        SaveSystem.Slot = 0;
         string json = PlayerPrefs.GetString(BackupKey);
         if (string.IsNullOrEmpty(json)) PlayerPrefs.DeleteKey(SaveSystem.Key);
         else PlayerPrefs.SetString(SaveSystem.Key, json);

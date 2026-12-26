@@ -25898,6 +25898,98 @@ Tilemap:
     e31: 0
     e32: 0
     e33: 1
+--- !u!1 &237252552
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 237252554}
+  - component: {fileID: 237252553}
+  m_Layer: 0
+  m_Name: Body
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!212 &237252553
+SpriteRenderer:
+  serializedVersion: 3
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 237252552}
+  m_Enabled: 0
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 5
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 1, y: 1}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 0
+  m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
+--- !u!4 &237252554
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 237252552}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 538862035}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &264136080
 GameObject:
   m_ObjectHideFlags: 0
@@ -26183,6 +26275,79 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &538862033
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 538862035}
+  - component: {fileID: 538862034}
+  m_Layer: 0
+  m_Name: BossVisit
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &538862034
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 538862033}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2cab0992b8f54a14284959bba5faeda5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossVisit
+  talk: {fileID: 537105027}
+  player: {fileID: 883287153}
+  body: {fileID: 237252553}
+  brawler:
+  - {fileID: 3812271920185599679, guid: 67ce24fb0db529f44a3e968ecb0a254a, type: 3}
+  - {fileID: 4264627586495384344, guid: 67ce24fb0db529f44a3e968ecb0a254a, type: 3}
+  - {fileID: -7718907609598077296, guid: 67ce24fb0db529f44a3e968ecb0a254a, type: 3}
+  - {fileID: 2157988330359721833, guid: 67ce24fb0db529f44a3e968ecb0a254a, type: 3}
+  - {fileID: 3329623271995217637, guid: 67ce24fb0db529f44a3e968ecb0a254a, type: 3}
+  - {fileID: 5406451542758089740, guid: 67ce24fb0db529f44a3e968ecb0a254a, type: 3}
+  queen:
+  - {fileID: 2040211222845399916, guid: 2f3fb65eed2aa514e85a38e6b64c7e4e, type: 3}
+  - {fileID: -962046473699274704, guid: 2f3fb65eed2aa514e85a38e6b64c7e4e, type: 3}
+  - {fileID: 606700917821850411, guid: 2f3fb65eed2aa514e85a38e6b64c7e4e, type: 3}
+  - {fileID: 8308747272528249115, guid: 2f3fb65eed2aa514e85a38e6b64c7e4e, type: 3}
+  racer:
+  - {fileID: 6299653749095066710, guid: 771520a7da0917d42a06def741aa14f1, type: 3}
+  - {fileID: -4750524144635996038, guid: 771520a7da0917d42a06def741aa14f1, type: 3}
+  - {fileID: 2924049670425491625, guid: 771520a7da0917d42a06def741aa14f1, type: 3}
+  - {fileID: -5880303184161610362, guid: 771520a7da0917d42a06def741aa14f1, type: 3}
+  - {fileID: -53932709604753347, guid: 771520a7da0917d42a06def741aa14f1, type: 3}
+  - {fileID: -8796041949210472392, guid: 771520a7da0917d42a06def741aa14f1, type: 3}
+  - {fileID: 3904536500172677497, guid: 771520a7da0917d42a06def741aa14f1, type: 3}
+  - {fileID: 4277548665986352204, guid: 771520a7da0917d42a06def741aa14f1, type: 3}
+  shroom:
+  - {fileID: -4040645791661058306, guid: ec16f09d12206a94d86740f0243ac1a2, type: 3}
+  - {fileID: -3844635062100631767, guid: ec16f09d12206a94d86740f0243ac1a2, type: 3}
+  - {fileID: -1690560387351428455, guid: ec16f09d12206a94d86740f0243ac1a2, type: 3}
+--- !u!4 &538862035
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 538862033}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 237252554}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &605985598
 GameObject:
   m_ObjectHideFlags: 0
@@ -29922,7 +30087,7 @@ Camera:
     serializedVersion: 2
     x: 0
     y: 0
-    width: 0.9997889
+    width: 0.9997845
     height: 1
   near clip plane: 0.3
   far clip plane: 1000
@@ -30277,3 +30442,4 @@ SceneRoots:
   - {fileID: 1250402234}
   - {fileID: 1065584191}
   - {fileID: 1869536937}
+  - {fileID: 538862035}

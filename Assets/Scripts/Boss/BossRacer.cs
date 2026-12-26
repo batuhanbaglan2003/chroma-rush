@@ -44,6 +44,7 @@ public class BossRacer : FinalBoss
 
     // Gidiş yönü (birim vektör). Çizim gelince 8 yönlü kare seçimi buna bağlanacak.
     public Vector2 Heading { get; private set; } = Vector2.down;
+    static readonly Vector2 TalkRing = new Vector2(0f, 1f);
     private float speed;
     private int turn;
 
@@ -373,6 +374,7 @@ public class BossRacer : FinalBoss
     protected override void OnUpdate()
     {
         base.OnUpdate();
+        if (Talking) DriveToward(TalkRing + 3.5f * new Vector2(Mathf.Cos(Time.time * 2.4f), Mathf.Sin(Time.time * 2.4f)), 8f); // konuşurken de duramaz, döner durur
         Ghost();
         if (trailSegs.Count == 0) return;
         float dt = Time.deltaTime;

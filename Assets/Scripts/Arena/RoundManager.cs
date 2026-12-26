@@ -44,9 +44,9 @@ public class RoundManager : MonoBehaviour
     private bool LastRound => RoundInWave == RoundsInWave;
     public int WavesCleared { get; private set; }
 
-    // Renk görevi (GDD 12.0): üç dalga, 2. dalganın zorluğundan başlar, sonra o rengin boss'u.
+    // Renk görevi (GDD 12.0): iki dalga (10 raund), 2. dalganın zorluğundan başlar, sonra o rengin boss'u.
     // Zorluk Wave'e bakar, ekranda 1'den sayan WaveShown yazar.
-    public const int MissionWaves = 3;
+    public const int MissionWaves = 2;
     const int MissionFirstWave = 2;
     private bool mission;
     public int WaveShown => mission ? Wave - MissionFirstWave + 1 : Wave;
@@ -104,13 +104,14 @@ public class RoundManager : MonoBehaviour
 #if UNITY_EDITOR
         first = Mathf.Max(1, editorStartRound);
 #endif
-        if (mission) first += (MissionFirstWave - 1) * RoundsPerWave;
+        if (mission) first += (MissionFirstWave - 1 + (tracker.Arcade ? 0 : GameState.Instance.WavesDone)) * RoundsPerWave;
         if (ArenaGuide.Current != null && ArenaGuide.Current.Wanted)
         {
             firstTour = true;
             yield return null;
             yield return ArenaGuide.Current.Lesson(); // pilotun alıştırması, raund daha başlamadı
         }
+        if (mission && BossVisit.Wanted) yield return BossVisit.Current.Play(); // boss ilk girişte önce kendisi gelir
         Round = first;
         WavesCleared = WaveShown - 1;
         yield return null; // HUD olaylara abone olsun
@@ -180,6 +181,7 @@ public class RoundManager : MonoBehaviour
                 Announce(WaveDoneTitle(), Loc.En ? $"Wave bonus: +{bonus}" : $"Dalga bonusu: +{bonus}");
                 Sfx.Play(Sfx.Lib?.tubeFull);
                 bool last = WavesCleared >= MissionWaves;
+                GameState.Instance.MarkWaves(WavesCleared);
                 if (last) orbs.AttractAll(); // arena kapanıyor, yerde orb kalmasın
                 yield return Wait(arcadeWaveBreak);
                 if (tracker.Ended) yield break;
@@ -207,7 +209,7 @@ public class RoundManager : MonoBehaviour
     private Coroutine guardianSpawn;
     private bool skipWave;
 #if UNITY_EDITOR
-    // Test (yalnız Editor, yalnız renk görevi): K o dalgayı bitirir, boss'a gelmek için 15 raund oynamak gerekmesin
+    // Test (yalnız Editor, yalnız renk görevi): K o dalgayı bitirir, boss'a gelmek için 10 raund oynamak gerekmesin
     private void SkipWaveForTest()
     {
         var k = UnityEngine.InputSystem.Keyboard.current;

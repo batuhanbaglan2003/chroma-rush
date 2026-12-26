@@ -23,6 +23,17 @@ Durumu güncel tut: `[ ]` yapılacak, `[~]` devam ediyor, `[x]` bitti.
 - Yeni fikirler aşamayı bozmasın: `docs/GDD.md` sonundaki "Belki sonra" bölümüne yazılır.
 - Geçmiş notlar: docs/arsiv/PLAN_GECMIS.md
 
+## 26 Aralık: anlaşılırlık ve diyalog planı (onaylı)
+
+| Adım | İş | Durum |
+|---|---|---|
+| 1 | Görev yazısı (GDD 13) | [x] kullanıcı oynayacak |
+| 2 | Dört boss'un konuşmaları (`docs/DIYALOG_YENI.md`) | [x] metin onaylandı |
+| 3 | Çocukla pilotun sahneleri baştan | [x] metin onaylandı |
+| 4 | Metinleri ve boss'ların gelip gitmesini oyuna koyma, Windows sürümü | [x] kullanıcı oynayacak |
+| 5 | Üç kayıt yeri (GDD 13) | [x] kullanıcı oynayacak |
+| 6 | Boss'tan önceki dalgalar 3 yerine 2 (10 raund); geçilen dalga bir daha oynanmaz | [x] kullanıcı oynayacak |
+
 ## 24 Aralık test notları: yeni paketler (sıra onaylı)
 Sıra: tek seferde tek paket. Görsel işlerde önce taslak, onay, sonra kod. Paket bitince kullanıcı oynar, sonra commit.
 

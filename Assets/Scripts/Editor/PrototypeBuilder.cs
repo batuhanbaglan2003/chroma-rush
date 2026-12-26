@@ -275,6 +275,23 @@ public static partial class PrototypeBuilder
         var talk = CreateLayer(canvas, "GuideTalk").gameObject.AddComponent<GuideTalk>();
         SetTalkFaces(talk);
         SetRefs(guide, ("talk", talk), ("body", body), ("spawner", spawner), ("orbs", orbs), ("tracker", tracker), ("player", player));
+        BuildBossVisit(talk, player.GetComponent<PlayerHealth>());
+    }
+
+    // Kasete ilk girişte dalgalardan önce gelen boss (BossVisit)
+    static void BuildBossVisit(GuideTalk talk, PlayerHealth player)
+    {
+        var visit = new GameObject("BossVisit").AddComponent<BossVisit>();
+        var sr = new GameObject("Body").AddComponent<SpriteRenderer>();
+        sr.transform.SetParent(visit.transform, false);
+        sr.sharedMaterial = UnlitMaterial;
+        sr.sortingOrder = 5;
+        sr.enabled = false;
+        SetSprites(visit, "brawler", TagFrames("BossBrawler", "Body", 16f, "idle", "walk"));
+        SetSprites(visit, "queen", TagFrames("BossQueen", "Body", 16f, "idle", "vanish"));
+        SetSprites(visit, "racer", TagFrames("BossRacer", "Body", 16f, "drive"));
+        SetSprites(visit, "shroom", TagFrames("BossShroom", "Body", 16f, "idle", "crouch"));
+        SetRefs(visit, ("talk", talk), ("player", player), ("body", sr));
     }
 
     // ---------- Prefab'lar ----------

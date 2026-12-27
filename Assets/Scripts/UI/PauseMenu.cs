@@ -48,6 +48,19 @@ public class PauseMenu : MonoBehaviour
         else SetPaused(!GamePause.IsPaused);
     }
 
+    // Savaşta başka pencereye geçilince oyun durur (GDD 13). Editor'de değil: Game penceresinden her çıkışta açılırdı
+    private void OnApplicationFocus(bool focused)
+    {
+        if (!focused && !Application.isEditor) PauseFight();
+    }
+
+    public void PauseFight()
+    {
+        if (root == null || GamePause.IsPaused || SceneSkip.On) return;
+        bool fighting = BossArena.Current != null ? !BossArena.Current.Over : RunTracker.Current != null && !RunTracker.Current.Ended;
+        if (fighting) SetPaused(true);
+    }
+
     // Ana menünün ayarları
     private int openedFrame = -1;
     public static int ClosedFrame { get; private set; } = -1;

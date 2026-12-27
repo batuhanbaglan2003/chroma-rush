@@ -60,7 +60,7 @@ public class HomeEnding : MonoBehaviour
     // Bitiş ekranından eve
     public static void Leave()
     {
-        GameState.Instance.Ending = false;
+        GameState.Instance.EndingDone();
         ScreenWave.Hide();
         ScreenFade.To(Night, 0f, 1.2f);
         SceneLoader.LoadHome();

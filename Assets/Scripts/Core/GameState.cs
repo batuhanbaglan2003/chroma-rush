@@ -50,7 +50,7 @@ public class GameState : MonoBehaviour
     // Oyun açılırken son oynayıştan bu yana geçen gün (HomeGuide okur ve siler)
     public float DaysAway { get; set; }
 
-    // Son boss yenildi, son sahne oynuyor (HomeFarewell, HomeEnding). Kaydedilmez
+    // Son boss yenildi, son sahne oynuyor (HomeFarewell, HomeEnding). Yarıda kapanırsa SaveData.endingPending hatırlar
     public bool Ending { get; set; }
 
     // Arcade masasından girilen tur (GDD 11.3): sınırsız mermi, orb yok, rekor ayrı. Tur bitince kapanır.
@@ -243,7 +243,14 @@ public class GameState : MonoBehaviour
     // Final boss yenilince (GDD 11.2). Kalıcı güç vermez, sadece arcade masasını açar.
     public void DefeatBoss()
     {
-        data.bossDefeated = true;
+        data.bossDefeated = data.endingPending = true;
+        Commit();
+    }
+
+    // Son sahne ve bitiş ekranı bitti
+    public void EndingDone()
+    {
+        Ending = data.endingPending = false;
         Commit();
     }
 
@@ -355,6 +362,7 @@ public class GameState : MonoBehaviour
     {
         SaveSystem.Slot = slot;
         Reload();
+        Ending = data.endingPending;
     }
 
     // Açık kaydı siler ve sıfırdan başlar.
@@ -380,6 +388,7 @@ public class GameState : MonoBehaviour
         ReplayWaves = Rematch = false;
         Mission = JustWon = -1;
         CoreReached = FailedAt = 0;
+        Array.Clear(BossLosses, 0, BossLosses.Length);
         Changed?.Invoke();
     }
 

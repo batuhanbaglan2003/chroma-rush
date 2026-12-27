@@ -40,6 +40,7 @@ public class SaveData
     public long lastSeen;      // son kaydın zamanı (UTC, DateTime.Ticks): uzun aradan sonra Bulut sorar
     public bool metCore;       // son boss'la karşılaşma sahnesi oynadı (BossTalk), bir daha oynamaz
     public bool bossDefeated;  // final boss yenildi mi (GDD 11.2): arcade masası açılır
+    public bool endingPending; // final boss yenildi ama son sahne daha bitmedi: oyun kapanırsa açılışta baştan oynar
     public float playTime;     // toplam oynama süresi, saniye (bitiş ekranı için)
     public int arcadeBestRound; // arcade rekoru: ulaşılan en yüksek raund (GDD 11.3)
 

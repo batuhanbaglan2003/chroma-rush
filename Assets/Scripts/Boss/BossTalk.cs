@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 using static TalkLine;
 
 // Renk boss'larıyla çocuğun iki konuşması (docs/DIYALOG_YENI.md): biri kasetin dalgalarından önce (BossVisit), biri dalgalar bitince (BossArena).
-// İkisi de bir kez oynar. O sırada oyuncu durur; söz başın üstünde balondur, tuş geçirir, basılmazsa kendiliğinden ilerler.
+// Çekirdek'le karşılaşma da buradan oynar (color 4, tek konuşma). Hepsi bir kez oynar. O sırada oyuncu durur; söz başın üstünde balondur, tuş geçirir, basılmazsa kendiliğinden ilerler.
 public class BossTalk : MonoBehaviour
 {
     private const float Lead = 0.7f, Gap = 0.15f;
@@ -21,6 +21,9 @@ public class BossTalk : MonoBehaviour
     public static bool Wanted(int color, bool after) => color >= 0 && color < 4 && !GameState.Instance.IsSealed((EnemyColor)color)
         && !GameState.Instance.HasTold((after ? ToldAfter : ToldBefore)[color]);
 
+    public const int CoreLast = 9; // gülümsemesinin düştüğü söz
+    public static bool CoreWanted => !GameState.Instance.Data.metCore && !GameState.Instance.Data.bossDefeated && GameState.Instance.CoreReached == 0;
+
     // speaker: balonun izlediği boss, height: başının yüksekliği
     // enter: boss'un gelişi (konuşma ondan sonra başlar), leave: son sözden sonra gidişi
     public IEnumerator Run(int color, bool after, Transform speaker, float height, PlayerHealth player, GuideTalk talk, Func<IEnumerator> enter = null, Func<IEnumerator> leave = null)
@@ -33,9 +36,10 @@ public class BossTalk : MonoBehaviour
         GuideTalk boss = talk.Twin("BossTalk", speaker, player.transform, height), kid = talk.Twin("KidTalk", speaker, player.transform, height);
         var lib = Sfx.Lib;
         boss.Boss = color;
-        boss.BossColor = ((EnemyColor)color).ToColor();
-        boss.Voice = lib == null ? null : color switch { 0 => lib.talkBrawler, 1 => lib.talkQueen, 2 => lib.talkRacer, _ => lib.talkShroom };
-        foreach (var line in after ? After(color) : Before(color))
+        bool core = color == GameState.CoreBoss;
+        boss.BossColor = (core ? EnemyColor.Red : (EnemyColor)color).ToColor();
+        boss.Voice = lib == null ? null : color switch { 0 => lib.talkBrawler, 1 => lib.talkQueen, 2 => lib.talkRacer, 3 => lib.talkShroom, _ => lib.talkCore };
+        foreach (var line in core ? Core : after ? After(color) : Before(color))
         {
             Line++;
             BossSpeaks = !line.Kid;
@@ -58,7 +62,8 @@ public class BossTalk : MonoBehaviour
         if (leave != null) yield return leave();
         Destroy(boss.gameObject);
         Destroy(kid.gameObject);
-        GameState.Instance.MarkTold((after ? ToldAfter : ToldBefore)[color]);
+        if (core) GameState.Instance.MeetCore();
+        else GameState.Instance.MarkTold((after ? ToldAfter : ToldBefore)[color]);
         player.Hold(false);
         Busy = false;
     }
@@ -116,6 +121,21 @@ public class BossTalk : MonoBehaviour
             K("Ben sadece parçayı istiyorum.", "I just want the piece."),
             P("Bak, sen de bir şey istiyorsun!", "See? You want something too!"),
         },
+    };
+
+    // Son boss (CoreLast: son söz)
+    private static TalkLine[] Core => new[]
+    {
+        K("Burası bizim sokak değil.", "This isn't our street."),
+        P("Hoş geldin! Kaseti beğendin mi?", "Welcome! Did you like the tape?"),
+        K("Kaseti sen mi gönderdin?", "You sent me that tape?"),
+        P("Evet! Evini de ben yaptım. Odan aynı olmuş, değil mi?", "I did! I made your house, too. Your room looks just right, doesn't it?"),
+        K("Annem yok ama.", "My mom's not there, though."),
+        P("Onu yapamadım.", "I couldn't make her."),
+        K("Kapıyı aç. Eve gitmek istiyorum.", "Open the door. I want to go home."),
+        P("Daha yeni geldin. Eskiden başka çocuklar da oynardı. Sonra kapatıp gittiler.", "You just got here. Other kids used to play, too. Then they turned me off and left."),
+        K("Ben de gideceğim. Annem bekliyor.", "I'm leaving too. My mom's waiting."),
+        P("Beni yenmeden gidemezsin. Beni de daha kimse yenmedi.", "Not until you beat me. And nobody ever has."),
     };
 
     private static TalkLine[] After(int color) => color switch

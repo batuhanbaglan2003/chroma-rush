@@ -50,7 +50,6 @@ public class BossSpeech : MonoBehaviour
         },
         _ => new Script
         {
-            intro = P("Hoş geldin! Kaseti beğendin mi?", "Welcome! Did you like the tape?"),
             retry = GameState.Instance.BossLosses[Core] switch
             {
                 0 or 1 => P("Geri geldin! Biliyordum.", "You came back! I knew it."),
@@ -101,7 +100,7 @@ public class BossSpeech : MonoBehaviour
         voice.ShowBalloon(line);
     }
 
-    private bool Retried => GameState.Instance.BossLosses[id] > 0 || (id == Core && GameState.Instance.Rematch);
+    private bool Retried => GameState.Instance.BossLosses[id] > 0;
 
     private IEnumerator Fight()
     {
@@ -117,12 +116,7 @@ public class BossSpeech : MonoBehaviour
     {
         var s = Lines;
         yield return new WaitForSeconds(Announce);
-        Say(Retried ? s.retry : s.intro, Core);
-        if (!Retried)
-        {
-            yield return Quiet();
-            Say(P("Senin için seçtim. Evini bile hazırladım.", "I picked it just for you. I even got your house ready."), Core);
-        }
+        if (!greeted) Say(s.retry, Core); // ilk seferde karşılaşma sahnesinde konuştular (BossTalk)
         yield return Below(0, 0.7f, 0f, Mask(0), 0);
         for (int p = 1; p < 4; p++)
         {

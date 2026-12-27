@@ -159,7 +159,8 @@ public class GameState : MonoBehaviour
         ArcadeRun = false;
     }
 
-    // Bitmiş kaseti yeniden oynama (GDD 12.0): orb ve ilerleme vermez, rekor yazmaz, renkli mermi sınırsız
+    // Bitmiş kaseti yeniden oynama (GDD 12.0). Dalgalar görevin aynısıdır: orb düşer, mermi sayılıdır, sonunda boss değil ev.
+    // Boss ve arcade'de orb yoktur, mermi sınırsızdır. Hiçbiri ilerleme ve rekor yazmaz
     public enum Replay { Boss, Waves, Arcade }
     // Yalnız görevin iki dalgası oynanıyor (false: sonsuz)
     public bool ReplayWaves { get; private set; }
@@ -168,7 +169,7 @@ public class GameState : MonoBehaviour
         if (!IsSealed(color)) return;
         Mission = (int)color;
         ReplayWaves = mode == Replay.Waves;
-        ArcadeRun = mode != Replay.Boss;
+        ArcadeRun = mode == Replay.Arcade;
         if (mode == Replay.Boss)
         {
             PendingBoss = Mission;
@@ -201,7 +202,7 @@ public class GameState : MonoBehaviour
             lastRunHand[i] = inHand;
             data.wallet[i] += kept;
         }
-        FailedAt = Mission < 0 || escaped ? 0 : wavesCleared <= 0 ? 1 : wavesCleared >= RoundManager.MissionWaves - 1 ? 2 : 0;
+        FailedAt = Mission < 0 || ReplayWaves || escaped ? 0 : wavesCleared <= 0 ? 1 : wavesCleared >= RoundManager.MissionWaves - 1 ? 2 : 0;
         if (Mission < 0) data.bestRound = Mathf.Max(data.bestRound, round); // görev 2. dalgadan başlar, rekora sayılmaz
         HasRunResult = true;
         Commit();
@@ -230,6 +231,12 @@ public class GameState : MonoBehaviour
     private void Update()
     {
         if (!GamePause.IsPaused && Application.isFocused && UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex != 0) data.playTime += Time.unscaledDeltaTime;
+    }
+
+    public void MeetCore()
+    {
+        data.metCore = true;
+        Write();
     }
 
     // Final boss yenilince (GDD 11.2). Kalıcı güç vermez, sadece arcade masasını açar.

@@ -10,11 +10,12 @@ public partial class BossCore
 {
     const int IslandCols = 4, IslandRows = 2;
     const float IslandGapX = 7.6f, IslandGapY = 8f, IslandRadius = 2.7f;
-    const float FloodWarn = 2.6f, DrainTime = 0.8f, AcidTick = 0.5f, SinkDelay = 1f, SinkTime = 0.5f, RiseTime = 0.6f;
-    const float LeapRise = 0.35f, LeapFollow = 0.75f, LeapLock = 0.5f, LandRadius = 2.6f, FallOpen = 4f, DrainOpen = 2f;
-    const float Drift0 = 0.8f, DriftHalf = 1.25f, DriftWrap = IslandCols * IslandGapX / 2f, DriftFade = 1.8f; // akıntı (birim/sn), adanın sardığı kenar
+    const float FloodWarn = 2.6f, DrainTime = 0.8f, AcidTick = 0.8f, AcidGrace = 0.6f, SinkDelay = 1.6f, SinkTime = 0.5f, RiseTime = 0.6f;
+    const float LeapRise = 0.35f, LeapFollow = 0.75f, LeapLock = 0.8f, LandRadius = 2.3f, LeapRest = 0.8f, FallOpen = 4f, DrainOpen = 2f;
+    const float Drift0 = 0.5f, DriftHalf = 0.85f, DriftWrap = IslandCols * IslandGapX / 2f, DriftFade = 1.8f; // akıntı (birim/sn), adanın sardığı kenar
     const float MushTime = 2.7f, MushRadius = 2.4f, MushHealth = 220f;
-    const int Leaps = 6, LandRing = 8, SpitVolleys = 3, MushRing = 10;
+    const int Leaps = 5, LandRing = 6, SpitVolleys = 3, MushRing = 8;
+    const int AcidBurn = 8; // asit burada geniş, başka yerdekinden az yakar
 
     private sealed class Island
     {
@@ -50,9 +51,9 @@ public partial class BossCore
                 CurrentAttack = "leap";
                 CrackIsland();
             }
-            else yield return new WaitForSeconds(0.45f);
+            else yield return new WaitForSeconds(LeapRest);
             var under = IslandAt(PlayerPos, IslandRadius + 0.2f);
-            if (under != null && i < leaps - 1) StartCoroutine(Mushroom(under));
+            if (Half && under != null && i < leaps - 1) StartCoroutine(Mushroom(under));
         }
         CurrentAttack = "drain";
         yield return Drain();
@@ -127,10 +128,13 @@ public partial class BossCore
         acid.color = Fade(ColorType.ToColor(), acidAlpha);
         foreach (var i in islands) Place(i);
         Flow = flooded && IslandAt(PlayerPos, IslandRadius + 0.2f) != null ? Vector2.right * current : Vector2.zero;
+        // Adadan adaya koşarken kısa süre yakmaz
+        if (!flooded) return;
+        if (IslandAt(PlayerPos, IslandRadius + 0.2f) != null) { acidTick = Mathf.Max(acidTick, AcidGrace); return; }
         acidTick -= Time.deltaTime;
-        if (!flooded || acidTick > 0f || IslandAt(PlayerPos, IslandRadius + 0.2f) != null) return;
+        if (acidTick > 0f) return;
         acidTick = AcidTick;
-        HurtPlayer(PlayerHealth.AcidHp, PlayerPos + Vector2.down);
+        HurtPlayer(AcidBurn, PlayerPos + Vector2.down);
     }
 
     private Island IslandAt(Vector2 p, float within)
@@ -330,12 +334,12 @@ public partial class BossCore
         Drop(ring);
         Teleport(spot + Vector2.up * 1.8f); // sarkan kabloları yere değer
         sprite.color = c;
-        Impact(spot, LandRadius, c, PlayerHealth.BossContactHp);
+        Impact(spot, LandRadius, c);
         CameraShake.Shake(0.25f, 0.3f);
         Airborne = false;
         float a = Random.Range(0f, 360f);
-        int n = Half ? LandRing + 4 : LandRing;
-        for (int k = 0; k < n; k++) ShootFrom(spot, a + k * 360f / n, 4.5f);
+        int n = Half ? LandRing + 2 : LandRing;
+        for (int k = 0; k < n; k++) ShootFrom(spot, a + k * 360f / n, 4f);
         var island = IslandAt(spot, 3.4f);
         if (island == null || island.sinking) yield break;
         if (island.cracks != null) Shatter(island);

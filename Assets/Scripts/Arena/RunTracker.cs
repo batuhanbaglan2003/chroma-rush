@@ -91,13 +91,13 @@ public class RunTracker : MonoBehaviour
         StartCoroutine(SwitchToBoss());
     }
 
-    // Yeniden oynanan kasetin dalgaları bitti: ekran karıncalanır, eve dönülür
+    // Yeniden oynanan kasetin dalgaları bitti: orb'ların hepsi cüzdana gider, ekran karıncalanır, eve dönülür
     public void FinishReplay()
     {
         if (Ended || player.IsDead) return;
         Ended = true;
         player.Invulnerable = true;
-        GameState.Instance.EndArcade(RoundReached);
+        GameState.Instance.AddRunResult(this, escaped: true, RoundReached, WavesCleared);
         StartCoroutine(SwitchToHome());
     }
 

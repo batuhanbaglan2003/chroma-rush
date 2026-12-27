@@ -304,4 +304,19 @@
 | Çocuk: Yok, eve gitmek istiyorum. | No. I want to go home. |
 | Bulut: Tamam. Ben buradayım. | Okay. I'm right here. |
 
+## 11. Son boss'la karşılaşma *(27 Aralık, oyunda. Kapının arkası sokak değil, kırmızı oda. Ortada ekranı kapalı konsol.)*
+
+| Türkçe | English |
+|---|---|
+| Çocuk: Burası bizim sokak değil. | This isn't our street. |
+| Çekirdek: Hoş geldin! Kaseti beğendin mi? | Welcome! Did you like the tape? |
+| Çocuk: Kaseti sen mi gönderdin? | You sent me that tape? |
+| Çekirdek: Evet! Evini de ben yaptım. Odan aynı olmuş, değil mi? | I did! I made your house, too. Your room looks just right, doesn't it? |
+| Çocuk: Annem yok ama. | My mom's not there, though. |
+| Çekirdek: Onu yapamadım. | I couldn't make her. |
+| Çocuk: Kapıyı aç. Eve gitmek istiyorum. | Open the door. I want to go home. |
+| Çekirdek: Daha yeni geldin. Eskiden başka çocuklar da oynardı. Sonra kapatıp gittiler. | You just got here. Other kids used to play, too. Then they turned me off and left. |
+| Çocuk: Ben de gideceğim. Annem bekliyor. | I'm leaving too. My mom's waiting. |
+| Çekirdek: *(gülümsemesi düşer)* Beni yenmeden gidemezsin. Beni de daha kimse yenmedi. | Not until you beat me. And nobody ever has. |
+
 **Değişmeyenler:** boss'ların savaştaki sözleri, son sahne, arenada bağırılanlar, evde arada söylenen kısa laflar.

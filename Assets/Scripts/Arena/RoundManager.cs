@@ -104,7 +104,7 @@ public class RoundManager : MonoBehaviour
 #if UNITY_EDITOR
         first = Mathf.Max(1, editorStartRound);
 #endif
-        if (mission) first += (MissionFirstWave - 1 + (tracker.Arcade ? 0 : GameState.Instance.WavesDone)) * RoundsPerWave;
+        if (mission) first += (MissionFirstWave - 1 + (tracker.Arcade || replayWaves ? 0 : GameState.Instance.WavesDone)) * RoundsPerWave;
         if (ArenaGuide.Current != null && ArenaGuide.Current.Wanted)
         {
             firstTour = true;
@@ -115,7 +115,7 @@ public class RoundManager : MonoBehaviour
         Round = first;
         WavesCleared = WaveShown - 1;
         yield return null; // HUD olaylara abone olsun
-        Announce(WaveTitle(), tracker.Arcade && !replayWaves ? "Arcade" : "");
+        Announce(WaveTitle(), tracker.Arcade ? "Arcade" : mission ? OwnGuns((EnemyColor)GameState.Instance.Mission) : "");
 
         while (!tracker.Ended)
         {
@@ -168,7 +168,6 @@ public class RoundManager : MonoBehaviour
                 Sfx.Play(Sfx.Lib?.tubeFull);
                 yield return Wait(arcadeWaveBreak);
                 if (tracker.Ended) yield break;
-                if (replayWaves && WavesCleared >= MissionWaves) { tracker.FinishReplay(); yield break; }
                 Round++;
                 NextMap();
                 continue;
@@ -185,6 +184,7 @@ public class RoundManager : MonoBehaviour
                 if (last) orbs.AttractAll(); // arena kapanıyor, yerde orb kalmasın
                 yield return Wait(arcadeWaveBreak);
                 if (tracker.Ended) yield break;
+                if (last && replayWaves) { tracker.FinishReplay(); yield break; }
                 if (last) { tracker.FinishMission(); yield break; }
                 Round++;
                 NextMap();
@@ -316,6 +316,13 @@ public class RoundManager : MonoBehaviour
         _ => "",
     };
 
+    // Renk kasetinde yalnız o rengin silahları ve temel silah vardır
+    private static string OwnGuns(EnemyColor c)
+    {
+        string name = BossArena.ColorName(c).ToLower(Loc.En ? System.Globalization.CultureInfo.InvariantCulture : new System.Globalization.CultureInfo("tr-TR"));
+        return Loc.En ? $"Only {name} and white weapons in this tape" : $"Bu kasette yalnız {name} ve beyaz silahlar var";
+    }
+
     // Her dalga yeni bir haritada (GDD 9.1)
     private void NextMap()
     {
@@ -323,7 +330,7 @@ public class RoundManager : MonoBehaviour
         if (layout != null) layout.Change(Wave);
         if (AudioManager.Instance != null) AudioManager.Instance.NextArenaMusic(Wave);
         string map = layout != null ? ArenaLayout.NameOf(layout.Current) : "";
-        Announce(WaveTitle(), replayWaves ? map : tracker.Arcade ? $"Arcade · {map}" : Loc.T("Orb değeri: ", "Orb value: ") + OrbValue + (map != "" ? " · " + map : ""));
+        Announce(WaveTitle(), tracker.Arcade ? $"Arcade · {map}" : Loc.T("Orb değeri: ", "Orb value: ") + OrbValue + (map != "" ? " · " + map : ""));
     }
 
     const float StrayGuardianChance = 0.2f, StrayGuardianHealth = 0.6f, StrayGuardianDelay = 6f;

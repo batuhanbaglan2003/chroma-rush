@@ -75,6 +75,16 @@ public class WeaponController : MonoBehaviour
 
     public IReadOnlyList<Slot> Slots => slots;
     public int CurrentIndex => current;
+
+    // Çekirdek'te o an hiç işlemeyen silah (kendi rengindeki silah varken öbür renkler)
+    public bool Useless(WeaponData w)
+    {
+        int rule = FinalBoss.Current != null ? FinalBoss.Current.RuleColor : -1;
+        if (rule < 0 || w == null || !w.colored || (int)w.color == rule) return false;
+        foreach (var s in slots)
+            if (s.weapon != null && s.weapon.colored && (int)s.weapon.color == rule) return true;
+        return false;
+    }
     public WeaponData Weapon => slots.Count > 0 ? slots[current].weapon : weapon;
 
     private void Awake()

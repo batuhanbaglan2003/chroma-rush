@@ -9,7 +9,7 @@
 
 - **Kaset:** Göndereni yazmayan bir kutuyla gelir. Kurye ondan kurtulmak için kapıya bırakıp kaçar.
 - **Konsolun içi:** Eski oyunlar ve kahramanları burada yaşar.
-- **Çekirdek:** Konsolun son boss'u. Hiç yenilmemiştir ve oyunun bitmesine izin vermez. Yeni bir rakip bulmak için kaseti gönderir, geleni içeri çeker ve kapıyı kilitler.
+- **Çekirdek:** Konsolun son boss'u. Eskiden onunla oynayan çocuklar kapatıp gitmiştir. Hiç yenilmemiştir ve oyunun bitmesine izin vermez. Yeni bir rakip bulmak için kaseti gönderir, geleni içeri çeker ve kapıyı kilitler.
 - **Ev:** Oyunun başlangıç yeri, çocuğun kendi evi gibi kurulmuştur. Aynı ev, aynı odalar; yalnız gece, kimse yok, yerde kablolar var ve dış kapı kilitli.
 - **Dört parça:** Dış kapının kilidi. Çekirdek onları dört bozuk oyunun kahramanına vermiştir.
 - **Neden savaşıyoruz:** Dört parçayı alıp kapıyı açmak ve eve dönmek için.
@@ -463,8 +463,7 @@ Undertale'in çiçeğinden alınan şey yalnız fikir: önce dost görünmesi, s
 
 | An | Türkçe | English |
 |---|---|---|
-| Giriş, güler yüzlü | Hoş geldin! Kaseti beğendin mi? | Welcome! Did you like the tape? |
-| Giriş, ikinci söz | Senin için seçtim. Evini bile hazırladım. | I picked it just for you. I even got your house ready. |
+| Giriş | Artık savaştan önceki sahnede konuşur: `docs/DIYALOG_YENI.md` 11 | |
 | Kırmızı, Dev'in sesi | Duyuyor musun? Kimse senin için bağırmıyor. | Hear that? No one's cheering for you. |
 | Maviye geçince, Vezir'in sesi | Sıra sende. Hep sende olacak. | Your move. It will always be your move. |
 | Sarıya geçince, Yarışçı'nın sesi | Eve mi koşuyorsun? Burası yuvarlak. | Running home? It's a circle in here. |

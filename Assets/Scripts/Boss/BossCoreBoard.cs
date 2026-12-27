@@ -294,6 +294,7 @@ public partial class BossCore
         var art = Piece(4);
         var king = CoreTarget.On(art, gameObject.layer, 1f, KingHealth);
         var glow = Marker(false, gold, 1.5f);
+        DamageNumbers.Say(CellCenter(at) + Vector2.up * 2.2f, Loc.T("ŞAHI VUR!", "HIT THE KING!"), gold, 1.4f);
         Sfx.Play(Sfx.Lib?.tubeFull, 0.6f);
         float rook = 0.8f, beat = 0f;
         bool row = true;

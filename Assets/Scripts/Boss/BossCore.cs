@@ -12,7 +12,7 @@ public partial class BossCore : FinalBoss
 {
     const float HitRadius = 2.2f, Px = 1f / 16f;
     static readonly Vector2 Home = new Vector2(0f, 1.5f);
-    const int FaceBlank = 4, FaceOwn = 5, FaceShock = 6; // CoreBody kareleri; 0-3 renklerin kendisi
+    const int FaceBlank = 4, FaceOwn = 5, FaceShock = 6, FaceOff = 7, FaceGrim = 8; // CoreBody kareleri; 0-3 renklerin kendisi
 
     // Yumruk: el üstünde dolaşır, son anda kilitlenir ve iner
     const float PunchFollow = 0.75f, PunchLock = 0.35f, PunchFall = 0.1f, PunchRadius = 1.9f, PunchLift = 3.6f, PunchRest = 0.3f, StuckOpen = 2.4f;
@@ -73,6 +73,7 @@ public partial class BossCore : FinalBoss
 
     protected override IEnumerator PhaseLoop()
     {
+        met = -1;
         yield return Glide(Home);
         turn = 0;
         if (Phase == Own)
@@ -80,9 +81,12 @@ public partial class BossCore : FinalBoss
             yield return OwnLoop();
             yield break;
         }
+        // Yeni renkte hemen saldırmaz: önce kuralı okunsun. Geçişte başlayan koruma da burada biter
+        yield return new WaitForSeconds(PhaseCalm);
+        Guard(false);
         if (ColorType == EnemyColor.Red)
         {
-            ShowHands();
+            if (!handsOut) ShowHands();
             yield return new WaitForSeconds(0.6f);
         }
         while (true)
@@ -95,6 +99,76 @@ public partial class BossCore : FinalBoss
                 default: yield return GreenRound(); break;
             }
         }
+    }
+
+    const float PhaseCalm = 1.3f;
+    private bool guarding;
+
+    // Renk değişirken oyuncu vurulmaz: ekranda eski renkten hiçbir şey kalmaz
+    private void Guard(bool on)
+    {
+        if (guarding == on || playerHealth == null) return;
+        guarding = on;
+        playerHealth.Invulnerable = on;
+    }
+
+    private IEnumerator Shift()
+    {
+        Guard(true);
+        EnemyBulletPool.Instance?.Clear();
+        yield return base.Transition();
+    }
+
+    // ---------- Oyuncuya söylenenler (görev yazısı, silah kutuları) ----------
+
+    public override int RuleColor => !Started || Transitioning || Phase == Own ? -1 : (int)ColorType;
+
+    public override string Cue
+    {
+        get
+        {
+            if (!Started || Transitioning) return "";
+            if (lastStand) return lastReady ? Loc.T("Son bir atış", "One last shot") : "";
+            if (IsOpen) return Loc.T("Savunması düştü, şimdi vur!", "Its guard is down, hit it now!");
+            if (Phase == Own) return Loc.T("Her silah vurur", "Every weapon hurts it");
+            if (CurrentAttack == "king") return Loc.T("Şahı vur, savunması düşsün", "Hit the king to break its guard");
+            if (flooded && CurrentAttack == "leap") return Loc.T("Onu çatlak adaya indir", "Lure it to the cracked island");
+            string own = BossArena.ColorName(ColorType);
+            return PlayerHasColor(ColorType) ? Loc.En ? $"Use {own} or WHITE weapons" : $"{own} ya da BEYAZ silah kullan" : Loc.T("Her silah yarım vurur", "Every weapon hits at half");
+        }
+    }
+
+    // ---------- Karşılaşma (BossArena) ----------
+
+    private int met = -1; // sahnedeki yüz, sahne yoksa -1
+
+    public void ScreenOff() => met = FaceOff;
+
+    // Çocuk ilk sözünü söyleyince ekran yanar, son sözde gülümsemesi düşer
+    public IEnumerator Meet(BossTalk chat)
+    {
+        while (chat != null && chat.Line < 1) yield return null;
+        Sfx.Play(Sfx.Lib?.tvStatic, 0.35f);
+        for (int i = 0; i < 3; i++)
+        {
+            met = 0;
+            yield return new WaitForSeconds(0.08f);
+            met = FaceOff;
+            yield return new WaitForSeconds(0.06f);
+        }
+        met = 0;
+        while (chat != null && chat.Line < BossTalk.CoreLast) yield return null;
+        met = FaceGrim;
+    }
+
+    // Son sözden sonra elleri çıkar
+    public IEnumerator Reach()
+    {
+        met = FaceGrim;
+        ShowHands();
+        CameraShake.Shake(0.15f, 0.3f);
+        Sfx.Play(Sfx.Lib?.dash, 0.6f);
+        yield return new WaitForSeconds(0.8f);
     }
 
     // Renk bitti: takılan el, açık kalma ve çağrılan her şey kalkar
@@ -136,6 +210,7 @@ public partial class BossCore : FinalBoss
     protected override void OnDestroy()
     {
         base.OnDestroy();
+        if (openGlow != null) Destroy(openGlow.gameObject);
         foreach (var h in hands)
         {
             if (h == null) continue;
@@ -147,9 +222,9 @@ public partial class BossCore : FinalBoss
 
     private IEnumerator Glide(Vector2 goal)
     {
-        for (float t = 0f; t < 2f && Vector2.Distance(body.position, goal) > 0.15f; t += Time.deltaTime)
+        for (float t = 0f; t < 3f && Vector2.Distance(body.position, goal) > 0.15f; t += Time.deltaTime)
         {
-            moveVelocity = Vector2.ClampMagnitude((goal - body.position) * 6f, 14f);
+            moveVelocity = Vector2.ClampMagnitude((goal - body.position) * 6f, 9f);
             yield return null;
         }
         moveVelocity = Vector2.zero;
@@ -549,14 +624,36 @@ public partial class BossCore : FinalBoss
         float white = Mathf.InverseLerp(0.55f, 1f, Mathf.Min(state.r, Mathf.Min(state.g, state.b)));
         float b = IsOpen && white <= 0f ? 0.86f + 0.14f * Mathf.Sin(Time.time * 9f) : 1f + 0.7f * white;
         view.color = new Color(b, b, b, state.a);
-        float bob = halted ? 0f : Mathf.Sin(Time.time * (IsOpen ? 5f : 2.4f)) * 0.12f;
+        float bob = halted || met == FaceOff ? 0f : Mathf.Sin(Time.time * (IsOpen ? 5f : 2.4f)) * 0.12f;
         view.transform.position = transform.position + Vector3.up * Mathf.Round(bob / Px) * Px;
 
         foreach (var h in hands) if (h != null) DrawHand(h);
+        DrawOpen();
+    }
+
+    // Savunması düşükken altında altın bir ışık yanar (kaçan şahınki gibi: altın olan vurulur)
+    private SpriteRenderer openGlow;
+    static readonly Color Gold = new Color(1f, 0.8f, 0.35f);
+
+    private void DrawOpen()
+    {
+        bool on = IsOpen && IsAlive && !halted;
+        if (on && openGlow == null && ArenaFx.Instance != null)
+        {
+            openGlow = ArenaFx.Instance.MakeMarker(false, Gold, 1f, 1);
+            openGlow.enabled = false; // ilk seferde de yazı çıksın
+        }
+        if (openGlow == null) return;
+        if (on && !openGlow.enabled) DamageNumbers.Say(body.position + Vector2.down * 4.7f, Loc.T("ŞİMDİ VUR!", "HIT IT NOW!"), Gold, 1.4f);
+        openGlow.enabled = on;
+        openGlow.transform.position = view.transform.position;
+        openGlow.transform.localScale = Vector3.one * 2f * (3.5f + 0.2f * Mathf.Sin(Time.time * 8f));
+        openGlow.color = Fade(Gold, 0.2f + 0.06f * Mathf.Sin(Time.time * 8f));
     }
 
     private int Face()
     {
+        if (met >= 0) return met;
         if (!IsAlive || Phase == Own) return FaceOwn;
         if (mask >= 0) return mask;
         if (Transitioning) return Mathf.FloorToInt(Time.time * 9f) % 2 == 0 ? Phase : Phase + 1;

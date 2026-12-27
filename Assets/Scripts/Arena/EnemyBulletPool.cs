@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Pool;
 
@@ -10,6 +11,7 @@ public class EnemyBulletPool : MonoBehaviour
     public static EnemyBulletPool Instance { get; private set; }
 
     private ObjectPool<Bullet> pool;
+    private readonly HashSet<Bullet> flying = new HashSet<Bullet>();
 
     private void Awake()
     {
@@ -30,8 +32,21 @@ public class EnemyBulletPool : MonoBehaviour
     public Bullet Fire(Vector2 position, Vector2 direction, float speed, float damage, EnemyColor color, BulletArt art)
     {
         Bullet b = pool.Get();
-        b.Launch(position, direction, speed, damage, pool.Release);
+        b.Launch(position, direction, speed, damage, Return);
+        flying.Add(b);
         b.Dress(color, art);
         return b;
+    }
+
+    private void Return(Bullet b)
+    {
+        flying.Remove(b);
+        pool.Release(b);
+    }
+
+    // Havadaki bütün düşman mermileri kalkar (Çekirdek renk değiştirince)
+    public void Clear()
+    {
+        foreach (var b in new List<Bullet>(flying)) b.Remove();
     }
 }

@@ -38,6 +38,7 @@ public class SaveData
     public int told;           // pilotun bir kez söyledikleri: 0-3 renk kasetleri, 4 dış kapı (HomeGuide)
     public int toldMore;       // aynı şeyin 32'den sonraki bitleri
     public long lastSeen;      // son kaydın zamanı (UTC, DateTime.Ticks): uzun aradan sonra Bulut sorar
+    public bool metCore;       // son boss'la karşılaşma sahnesi oynadı (BossTalk), bir daha oynamaz
     public bool bossDefeated;  // final boss yenildi mi (GDD 11.2): arcade masası açılır
     public float playTime;     // toplam oynama süresi, saniye (bitiş ekranı için)
     public int arcadeBestRound; // arcade rekoru: ulaşılan en yüksek raund (GDD 11.3)

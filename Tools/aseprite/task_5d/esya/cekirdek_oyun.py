@@ -1,5 +1,6 @@
 # Çekirdek'in oyundaki çizimleri (cekirdek_yuz.py'deki gövde, yüz ve ellerden) -> Assets/Resources
-#  CoreBody.png:   7 kare 120x120: kırmızı, mavi, sarı, yeşil, yeşil (gülüşü düşmüş), kendi yüzü, kırmızı (şaşkın: eli takıldı)
+#  CoreBody.png:   9 kare 120x120: kırmızı, mavi, sarı, yeşil, yeşil (gülüşü düşmüş), kendi yüzü, kırmızı (şaşkın: eli takıldı),
+#                    karşılaşma sahnesi: ekranı kapalı, kırmızı (gülüşü düşmüş)
 #  CoreHands.png:  6 kare 88x88: aşağı vuran yumruk, sol açık el, sağ açık el; sonra aynıları renksiz (son aşama)
 #  CoreChess.png:  5 kare 48x48: kale, at, piyon, vezir, şah
 #  CoreTile.png:   18 kare 32x32: iki çatlak, sonra 16 çukur (kare no - 2 = sağlam komşular: 1 üst, 2 sağ, 4 alt, 8 sol)
@@ -10,7 +11,7 @@
 # Kullanım: python cekirdek_oyun.py [önizleme.png]
 import math, os, random, struct, sys, zlib
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
-from cekirdek_yuz import AC, KOYU, METAL, O, S, X, YUZ, el, govde, ramp
+from cekirdek_yuz import AC, KOYU, METAL, O, S, X, YUZ, el, govde, mix, ramp
 def png(path, w, h, px):
     raw = b''.join(b'\0' + b''.join(bytes(px.get((x, y), (0, 0, 0, 0))) for x in range(w)) for y in range(h))
     ch = lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d))
@@ -108,8 +109,15 @@ def yol():
 def parca(k): # dış kapının dört parçası (donus.py'deki çizim), geri sarmayı bunlar durdurur
     from donus import C, loose, tv2
     tv2.W, tv2.H = 32, 32; c = C(); c.d = {}; loose(c, 16, 16, k); return {q: v if isinstance(v, str) else '%02X%02X%02X' % tuple(int(z) for z in v[:3]) for q, v in c.d.items()}
+def kapali(): # ekranı ve tüpleri sönük
+    r = {q: mix(v, '0A0C18', .5) for q, v in govde('sunucu', 'r', 0).items()}
+    for y in range(-18, 19):
+        for x in range(-28, 29):
+            if (abs(x) / 27.5) ** 5 + (abs(y) / 17.5) ** 5 <= 1: r[52 + x, 54 + y] = X('0B0C14') if y % 3 else X('0E1019')
+    for i in range(7): r[29 + i, 41 + (6 - i) // 2] = X('2A2D3A') # cam parlaması
+    return r
 halka = S(); halka.kap([(3.5, 3.5, 2.6)], KOYU)
-P = [serit('CoreBody', 120, [govde(a, k, n) for a, k, n in YUZ] + [govde('telasli', 'r', 0)], 8, 2),
+P = [serit('CoreBody', 120, [govde(a, k, n) for a, k, n in YUZ] + [govde('telasli', 'r', 0), kapali(), govde('dusmus', 'r', 0)], 8, 2),
      serit('CoreHands', 88, [el('yumruk', 'r', ters=1), el('acik', 'r'), el('acik', 'r', sag=1), el('yumruk', 'w', ters=1), el('acik', 'w'), el('acik', 'w', sag=1)], 12, 12),
      serit('CoreChess', 48, [kale(), at(), piyon(), vezir(), sah()], 0, 1), serit('CoreLink', 8, [halka.bitir()], 0, 0),
      serit('CoreCars', 72, [araba('y'), araba('w')], 0, 0), serit('CoreRoad', 72, yol(), 0, 0), serit('CorePieces', 32, [parca(k) for k in 'rbyg'], 0, 0),

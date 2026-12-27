@@ -171,6 +171,7 @@ public class TvPanelHud : MonoBehaviour
     }
 
     private Image[] slotStrip;
+    private CanvasGroup[] slotFade; // Çekirdek'te o an işlemeyen silah soluk durur
     // Normal turda beş yuva sabittir (1 temel silah, 2-5 renkler): o renkte silah yoksa yuva yalnız orb'u gösterir.
     // Görevde, boss'ta ve arcade'de eldeki silahlar sırayla dizilir. -1: silahsız yuva
     private bool FixedSlots => run != null && !run.Arcade && GameState.Instance.Mission < 0;
@@ -191,6 +192,7 @@ public class TvPanelHud : MonoBehaviour
         bool showAmmo = run != null && !run.Arcade;
         slotFrame = new Image[n]; slotBack = new Image[n]; slotAmmo = new TextMeshProUGUI[n];
         slotStrip = new Image[n];
+        slotFade = new CanvasGroup[n];
         float w = 54f, gap = 4f, start = (298f - (n * w + (n - 1) * gap)) * 0.5f, h = 35f;
         for (int i = 0; i < n; i++)
         {
@@ -198,6 +200,7 @@ public class TvPanelHud : MonoBehaviour
             Color tone = slot != null ? slot.weapon.DisplayColor : ((EnemyColor)(i - 1)).ToColor();
             var s = Box(slotRoot, "Slot" + i, start + i * (w + gap), 3, w, h);
             slotFrame[i] = Ui.Image(s, null, Frame);
+            slotFade[i] = s.gameObject.AddComponent<CanvasGroup>();
             var back = Ui.Stretch(s, "Back");
             back.offsetMin = new Vector2(1, 1); back.offsetMax = new Vector2(-1, -1);
             slotBack[i] = Ui.Image(back, null, Off);
@@ -339,6 +342,7 @@ public class TvPanelHud : MonoBehaviour
             }
             var slot = weapons.Slots[slotWeapon[i]];
             bool sel = slotWeapon[i] == cur;
+            slotFade[i].alpha = weapons.Useless(slot.weapon) ? 0.25f : 1f;
             // Kullanıcı isteği: seçili kutu silahın rengine bürünür (çerçeve ve şerit tam, zemin koyu tonu)
             Color wc = slot.weapon.DisplayColor;
             wc.a = 1f;

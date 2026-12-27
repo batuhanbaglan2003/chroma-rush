@@ -32,7 +32,7 @@ public partial class BossCore
         lastStand = lastReady = false;
     }
 
-    protected override IEnumerator Transition() => Phase == Own - 1 ? Rewind() : base.Transition();
+    protected override IEnumerator Transition() => Phase == Own - 1 ? Rewind() : Shift();
 
     // ---------- Geri sarma ----------
 

@@ -202,7 +202,7 @@ public class HomeSeat : Interactable
             name = ColorName(ColorOf(selected)) + Loc.T(" kaset", " tape");
             go = Loc.T("E: seç", "E: pick");
         }
-        else name = ColorName(ColorOf(selected)) + (can ? Loc.T(" görev", " mission") : Loc.T(" kaset", " tape"));
+        else name = ColorName(ColorOf(selected)) + (can ? Loc.T(" görev: yalnız ", " mission: only ") + ColorName(ColorOf(selected)).ToLowerInvariant() + Loc.T(" ve beyaz silah", " and white weapons") : Loc.T(" kaset", " tape"));
         string keys = Loc.T("A D: değiştir   ", "A D: change   ") + (can ? go : Loc.T("Kilitli", "Locked"));
         if (ArcadeOpen && !onArcade) keys += Loc.T("   S: arcade", "   S: arcade");
         return name + "\n" + keys;

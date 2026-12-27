@@ -187,7 +187,9 @@ public class FinalBoss : Enemy
     {
         if (!Started || Transitioning || airborne) return 0f;
         if (colorBonus || Enemy.BaseWeaponHit) return amount; // temel silah her boss'a tam vurur
-        return PlayerHasColor(ColorType) ? 0f : amount * OffColorMultiplier;
+        if (!PlayerHasColor(ColorType)) return amount * OffColorMultiplier;
+        WrongWeapon?.Invoke(this);
+        return 0f;
     }
 
     // Oyuncunun turda bu renkte silahı var mı (yoksa diğer silahlar %50 vurur)
@@ -199,6 +201,13 @@ public class FinalBoss : Enemy
             if (s.weapon != null && s.weapon.colored && s.weapon.color == c) return true;
         return false;
     }
+
+    // Yalnız bir rengin silahı işliyorsa o renk (0-3), her silah işliyorsa -1 (HUD öbür silahları soldurur)
+    public virtual int RuleColor => -1;
+    // Savaşın o anda oyuncudan istediği (görev yazısı); boşsa "yen" yazar
+    public virtual string Cue => "";
+    // İşlemeyen silahla vuruldu (DamageNumbers yazar)
+    public static event Action<FinalBoss> WrongWeapon;
 
     // Son aşama değilse ölmez: yeni renge geçer
     protected override bool SurviveLethalHit()

@@ -53,7 +53,7 @@ public class QuestLine : MonoBehaviour
         return HomeCargo.Playing ? Opening() : HomeGuide.Current != null ? AtHome(state) : "";
     }
 
-    private static string BeatBoss(FinalBoss boss) => !boss.Solo ? Loc.T("Çekirdek'i yen", "Beat the Core") : boss.StartColor switch
+    private static string BeatBoss(FinalBoss boss) => boss.Cue != "" ? boss.Cue : !boss.Solo ? Loc.T("Çekirdek'i yen", "Beat the Core") : boss.StartColor switch
     {
         EnemyColor.Red => Loc.T("Dev'i yen", "Beat the Brawler"),
         EnemyColor.Blue => Loc.T("Vezir'i yen", "Beat the Queen"),
@@ -65,7 +65,7 @@ public class QuestLine : MonoBehaviour
     {
         var run = RunTracker.Current;
         if (run == null || run.Ended || ArenaGuide.Current != null && ArenaGuide.Current.Teaching) return "";
-        if (state.Mission >= 0 && (!run.Arcade || state.ReplayWaves))
+        if (state.Mission >= 0 && !run.Arcade)
             return Loc.T("Dalgaları geç ", "Clear the waves ") + $"{RoundManager.Current.WavesCleared}/{RoundManager.MissionWaves}";
         if (run.Arcade) return "";
         return ExitPortal.Current != null ? Loc.T("Kapıdan çık ya da devam et", "Take the exit or keep going") : Loc.T("Orb topla", "Collect orbs");

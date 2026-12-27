@@ -16,6 +16,7 @@ public class DamageNumbers : MonoBehaviour
         public float age;
         public bool alive;
         public Color color;
+        public float life;
     }
 
     private RectTransform root;
@@ -37,9 +38,43 @@ public class DamageNumbers : MonoBehaviour
             entries[i].text = t;
         }
         Enemy.Damaged += OnDamaged;
+        FinalBoss.WrongWeapon += OnWrongWeapon;
+        current = this;
     }
 
-    private void OnDestroy() => Enemy.Damaged -= OnDamaged;
+    private void OnDestroy()
+    {
+        Enemy.Damaged -= OnDamaged;
+        FinalBoss.WrongWeapon -= OnWrongWeapon;
+        if (current == this) current = null;
+    }
+
+    private static DamageNumbers current;
+    private float warned = -9f;
+
+    // Dünyada bir noktanın üstünde kısa yazı ("ŞİMDİ VUR!")
+    public static void Say(Vector2 world, string text, Color color, float life)
+    {
+        if (current == null || current.root == null) return;
+        ref Entry e = ref current.entries[current.next];
+        current.next = (current.next + 1) % Max;
+        e.world = world;
+        e.age = 0f;
+        e.life = life;
+        e.alive = true;
+        e.text.text = text;
+        e.color = color;
+        e.text.fontStyle = FontStyles.Bold;
+        e.text.enabled = true;
+    }
+
+    // İşlemeyen silahla vurunca hangisinin işlediği yazar; seri silah ekranı doldurmasın diye arada bir
+    private void OnWrongWeapon(FinalBoss boss)
+    {
+        if (Time.time - warned < 1.2f) return;
+        warned = Time.time;
+        Say((Vector2)boss.transform.position + Vector2.down * 4.7f, BossArena.RuleText(boss.ColorType), Ui.White, 1.1f);
+    }
 
     private void OnDamaged(Enemy enemy, float amount, bool colorBonus)
     {
@@ -49,6 +84,7 @@ public class DamageNumbers : MonoBehaviour
         next = (next + 1) % Max;
         e.world = position + new Vector2(Random.Range(-0.3f, 0.3f), 0.5f);
         e.age = 0f;
+        e.life = Life;
         e.alive = true;
         e.text.text = Mathf.Max(1, Mathf.RoundToInt(amount)).ToString();
         // Renk bonusuyla vurulan düşmanın sayısı onun renginde ve kalın yazar
@@ -69,14 +105,14 @@ public class DamageNumbers : MonoBehaviour
             if (!e.alive) continue;
 
             e.age += Time.deltaTime;
-            if (e.age >= Life)
+            if (e.age >= e.life)
             {
                 e.alive = false;
                 e.text.enabled = false;
                 continue;
             }
 
-            float k = e.age / Life;
+            float k = e.age / e.life;
             Vector2 world = e.world + Vector2.up * Rise * (1f - (1f - k) * (1f - k));
             // 0.71: arayüz görüntüyle aynı camda büküldüğü için dünya noktası doğrudan tuvale çevrilir, sayı düşmanın tam üstünde kalır
             RectTransformUtility.ScreenPointToLocalPointInRectangle(root, cam.WorldToScreenPoint(world), canvas.worldCamera, out Vector2 local);

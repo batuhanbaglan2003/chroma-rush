@@ -188,7 +188,7 @@ public class WeaponCards : MonoBehaviour
             Vector2 pos = new Vector2(k * Spacing, selected ? 6f : -Mathf.Abs(k) * Drop);
             float angle = selected ? 0f : -k * Tilt;
             float scale = selected ? 1.2f : 0.85f;
-            float alpha = selected ? 1f : 0.5f;
+            float alpha = weapons.Useless(weapons.Slots[c.slotIndex].weapon) ? 0.2f : selected ? 1f : 0.5f;
 
             c.rt.anchoredPosition = Vector2.Lerp(c.rt.anchoredPosition, pos, t);
             c.rt.localRotation = Quaternion.Slerp(c.rt.localRotation, Quaternion.Euler(0, 0, angle), t);

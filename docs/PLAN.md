@@ -48,6 +48,8 @@ Sıra: tek seferde tek paket. Görsel işlerde önce taslak, onay, sonra kod. Pa
 | 7. Yeni silah seti | Her renge bir silah daha (17 Aralık notu 8) | 19 | [~] 24 Aralık'ta oyuna kondu (Dolan Top, Seken Disk, Elektrik Küresi, Yapışkan Bomba), kullanıcı denemesi bekliyor |
 | 8. Ses | Efektler, sonra müzik (aşama 6) | 20 | [~] savaş ve menü sesleri 25 Aralık'ta oyunda, kullanıcı denemesi bekliyor. Müzik 25 Aralık'ta oyunda: ev, Arena 1 ve her boss'a ayrı tema; kullanıcı denemesi bekliyor. Ev ve hikâye sesleri de 25 Aralık'ta oyunda, kullanıcı denemesi bekliyor |
 
+**27 Aralık, oyunda (kullanıcı deneyecek):** son boss'la karşılaşma sahnesi; Çekirdek'te hangi silahın ve ne zaman vurduğunun gösterilmesi; mavi geçişte haksız hasarın kalkması; yeşil aşamanın yumuşaması; dalga tekrarının görev gibi olması.
+
 Sonra: denge turu (5c, 5. parça), tekrar oynama konuşması (J), arkadaş testi, yayın.
 
 Maddeler (kullanıcının sözlerinden özet) ve kodda bulunan nedenler:

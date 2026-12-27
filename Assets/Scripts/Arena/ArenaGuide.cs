@@ -283,7 +283,7 @@ public class ArenaGuide : MonoBehaviour
             else if (spawner.Guardian != null) Shout(0);
             else if (counts && far > 1 && rounds.Wave > far) Shout(5);
             else if (broke) Shout(7);
-            else if (state.Mission >= 0 && !tracker.Arcade && rounds.WavesCleared == RoundManager.MissionWaves - 1) Shout(9);
+            else if (state.Mission >= 0 && !tracker.Arcade && !state.ReplayWaves && rounds.WavesCleared == RoundManager.MissionWaves - 1) Shout(9);
             else if (many) Shout(6);
             else if (left > LeftTime) Shout(8);
             else if (calm > CalmTime) Shout(2);

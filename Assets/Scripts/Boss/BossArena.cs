@@ -48,7 +48,9 @@ public class BossArena : MonoBehaviour
         if (!boss.Solo) boss.StartPhase = GameState.Instance.CoreReached;
         boss.PhaseStarted += OnPhaseStarted;
         boss.Spawn(bossStart, boss.StartColor, player.transform, _ => OnBossDefeated());
-        if (AudioManager.Instance != null && Sfx.Lib != null) AudioManager.Instance.PlayMusic(Theme(Sfx.Lib));
+        var meeting = !boss.Solo && BossTalk.CoreWanted ? boss as BossCore : null; // son boss'la ilk karşılaşma: müzik konuşmadan sonra girer
+        if (meeting != null) meeting.ScreenOff();
+        else if (AudioManager.Instance != null && Sfx.Lib != null) AudioManager.Instance.PlayMusic(Theme(Sfx.Lib));
         WallNeon.Instance?.SetRoom(boss.Solo ? pick : (int)boss.StartColor); // boss'un kendi odası; Çekirdek kasetleri oynatır, oda renkle değişir
         WallNeon.Instance?.SetColor(boss.StartColor, withFlash: false); // duvarlar baştan boss'un renginde
         bool ownFace = !boss.Solo && boss.StartPhase == OwnFace;
@@ -66,12 +68,22 @@ public class BossArena : MonoBehaviour
             Destroy(chat);
             if (over) yield break;
         }
+        if (meeting != null)
+        {
+            var chat = gameObject.AddComponent<BossTalk>();
+            StartCoroutine(meeting.Meet(chat));
+            yield return chat.Run(GameState.CoreBoss, false, boss.transform, 3.2f, player, talk, leave: meeting.Reach);
+            Destroy(chat);
+            if (AudioManager.Instance != null && Sfx.Lib != null) AudioManager.Instance.PlayMusic(Theme(Sfx.Lib));
+            talked = true;
+            if (over) yield break;
+        }
         if (boss.Solo)
         {
             string hex = ColorUtility.ToHtmlStringRGB(boss.StartColor.ToColor());
             string rule = FinalBoss.PlayerHasColor(boss.StartColor)
                 ? RuleText(boss.StartColor)
-                : Loc.T("Bu renkte silahın yok: Tek Atış vurur", "No weapon of this color: Single Shot hurts it");
+                : Loc.T("Bu renkte silahın yok: beyaz silah vurur", "No weapon of this color: the white weapon hurts it");
             hud.Announce($"<color=#{hex}>{boss.DisplayName}</color>", rule);
         }
         else if (ownFace) hud.Announce(boss.DisplayName, AnyWeapon);
@@ -135,8 +147,8 @@ public class BossArena : MonoBehaviour
     }
 
     // Bu renkteki silah ve temel silah vurur (turda o renkte silah yoksa diğerleri %50)
-    private static string RuleText(EnemyColor color) => FinalBoss.PlayerHasColor(color)
-        ? (Loc.En ? $"{ColorName(color)} weapons and Single Shot hurt it" : $"{ColorName(color)} silah ve Tek Atış vurur")
+    public static string RuleText(EnemyColor color) => FinalBoss.PlayerHasColor(color)
+        ? (Loc.En ? $"Only {ColorName(color)} and WHITE weapons hurt it" : $"Yalnız {ColorName(color)} ve BEYAZ silah vurur")
         : Loc.T("Bu renkte silahın yok: her şey %50 vurur", "No weapon of this color: everything deals 50%");
 
     public static string ColorName(EnemyColor c) => c switch

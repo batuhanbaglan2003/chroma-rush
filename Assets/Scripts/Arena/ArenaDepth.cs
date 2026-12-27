@@ -187,4 +187,13 @@ public class ArenaDepth : MonoBehaviour
             if (at.x > r.xMin - 0.5f && at.x < r.xMax + 0.5f && at.y > r.yMax && at.y < r.yMax + Rise + PlayerFoot + 0.1f) return BehindOrder;
         return normal;
     }
+
+    // Gövdesi gerçekten duvarın arkasında mı; yalnız köşesine değiyorsa karartılmaz
+    public static bool PlayerCovered(Vector2 at)
+    {
+        if (Instance == null) return false;
+        foreach (var (r, _) in Instance.layout.BlockParts)
+            if (at.x > r.xMin && at.x < r.xMax && at.y > r.yMax && at.y < r.yMax + Rise + PlayerFoot + 0.1f) return true;
+        return false;
+    }
 }

@@ -1,43 +1,62 @@
-# Dört Tüp
+# Chroma Rush
 
-> Çalışma adı. (Oyunun gerçek adı henüz yok.)
+![Chroma Rush instruction booklet: the four bosses standing in the child's room](docs/yayin/gorseller/kilavuz/kapak.png)
 
-Dalga dalga zorlaşan bir arenada renkli orb toplayan, bu orb'ları hem mermi hem para olarak kullanan ve dört renk tüpünü doldurarak final boss'un kapısını açan, nişancı bir arena oyunu.
+An old TV, a box left at the door, and four monsters that won't let you go home. A top-down pixel art shooter where your ammo is also your money.
 
-- **Tür:** Top-down arena shooter, ölümler arası kalıcı gelişim (roguelite)
-- **Motor:** Unity 6, Universal 2D (URP), pixel art
-- **Platform:** Tarayıcı (WebGL)
-- **Kontrol:** Klavye ve fare
+<p align="center"><img src="docs/yayin/gorseller/itch/televizyon.gif" alt="Gameplay on an old TV"></p>
 
-<!-- Oynanıştan kısa bir GIF: ![oynanış](docs/oynanis.gif) -->
+![How to play and controls](docs/yayin/gorseller/kilavuz/sayfa_1.png)
 
-## Nasıl Oynanır
+![Match the colors and the four bosses](docs/yayin/gorseller/kilavuz/sayfa_2.png)
 
-Amaç: arenaya gir, düşmanları öldürüp orb topla, hayatta kal. Topladığın orb'ları odadaki dört tüpe yükle; dördü de dolunca boss kapısı açılır, final boss'u yen.
+![Back cover: 15 arena layouts, arcade mode after the ending. Made with Unity 6 and C#. English and Turkish.](docs/yayin/gorseller/kilavuz/arka.png)
 
-1. **Oda (hub):** Silah standında silah aç ve geliştir, tura götüreceğin silahları seç. Gelişim standında can, hız, atılma, çekim ve kalkan al. Sonra portala gir.
-2. **Arena:** 5 raund bir dalgadır. Raundlar ilerledikçe düşmanlar çoğalır ve güçlenir. Renkli silahların orb harcar; renkli silah kendi rengindeki düşmana 1,5 kat hasar verir.
-3. **Dalga sonu:** Her dalganın son raundunda bir Bekçi çıkar. Dalga bitince çıkış kapısı açılır: çık ya da daha büyük orb'lar için devam et.
-4. **Tur sonu:** Kapıdan çıkarsan elindeki bütün orb'lar, ölürsen %30'u cüzdana gider.
-5. **Boss:** Cüzdandaki orb'larla ya güçlen ya da tüplere yükle. Dört tüp de 1500'e dolunca boss kapısı açılır; final boss yenilince arcade masası da açılır.
+<details>
+<summary>The booklet as plain text</summary>
 
-### Kontroller
+- **Explore the house.** It looks just like yours, except for the four colored cables running out of the TV. Each one leads to a locked door.
+- **Go into the TV.** Survive the waves, then leave with everything you collected or stay for bigger orbs. If you die, you lose half.
+- **Match the colors.** Red weapons hit red enemies harder. The same goes for blue, yellow and green.
+- **Open the doors.** Behind each one is a cartridge with its own boss: a wrestler, a chess queen, a race car and a mushroom.
+- **Get out.** Beat all four and the front door opens.
 
-| Tuş | Ne yapar |
+There are 17 weapons to unlock and upgrade, 15 arena layouts, and an arcade mode after the ending. The game is in English and Turkish.
+
+| Key | Action |
 |---|---|
-| W A S D | Hareket |
-| Fare | Nişan alma |
-| Sol tık (basılı tut) | Ateş |
-| Space / sağ tık | Atılma (dash) |
-| 1 2 3 4 5 / fare tekerleği | Silah geçişi: 1 temel, 2 kırmızı, 3 mavi, 4 sarı, 5 yeşil |
-| E | Portal, boss kapısı, standlar, çıkış masası ve arcade masasıyla etkileşim |
-| E (tüpün önünde, basılı tut) | Cüzdandan o tüpe orb yükleme |
-| Esc | Duraklatma / açık paneli kapatma |
+| W A S D | Move |
+| Mouse | Aim |
+| Left click (hold) | Shoot |
+| Space / right click | Dash |
+| 1-5 / mouse wheel | Switch weapon |
+| E | Interact |
+| Esc | Pause |
 
-## Ben Ne Yaptım
+</details>
 
-<!-- Kod, çizim, ses: hangi kısmı sen yaptın, ne öğrendin -->
+<details>
+<summary>Open the project</summary>
 
-## itch.io
+Unity 6 (6000.6.6f1), Universal 2D (URP), C#. Open the folder in Unity Hub to run the project.
 
-<!-- https://KULLANICIADI.itch.io/OYUN -->
+</details>
+
+<details>
+<summary>Türkçe</summary>
+
+Eski bir televizyon, kapıya bırakılmış bir kutu ve eve dönmene izin vermeyen dört canavar.
+
+Chroma Rush, yukarıdan görünen pixel art bir nişancı oyunu. Bozuk bir konsolun içinde dalga dalga gelen düşmanlarla savaşır, renkli orb toplarsın. Orb hem mermin hem paran: attığın her mermi, sonra alamayacağın bir şey demek.
+
+- **Evi gez.** Kendi evinin aynısı, ama televizyondan dört renkli kablo çıkıyor. Her biri kilitli bir kapıya gidiyor.
+- **Televizyona gir.** Dalgaları atlat, sonra topladıklarınla çık ya da daha büyük orb'lar için kal. Ölürsen yarısını kaybedersin.
+- **Renkleri eşleştir.** Kırmızı silah kırmızı düşmana daha çok vurur. Mavi, sarı ve yeşil için de öyle.
+- **Kapıları aç.** Her birinin arkasında kendi boss'u olan bir kaset var: bir güreşçi, bir satranç veziri, bir yarış arabası ve bir mantar.
+- **Eve dön.** Dördünü de yenince dış kapı açılır.
+
+17 silah, 15 arena düzeni ve oyun bitince açılan arcade modu var. Oyun Türkçe ve İngilizce.
+
+**Tuşlar:** WASD hareket, fare nişan, sol tık ateş, Space veya sağ tık atılma, 1-5 silah değiştirme, E etkileşim, Esc duraklatma.
+
+</details>

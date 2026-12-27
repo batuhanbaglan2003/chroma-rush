@@ -147,7 +147,7 @@ public class PlayerSprite : MonoBehaviour
         if (normalOrder < 0) normalOrder = body.sortingOrder;
         // Yüksek duvarın arkasındayken duvarın altında kalır; çok parlak olduğundan ayrıca kararır, siluet gibi görünür
         body.sortingOrder = ArenaDepth.PlayerOrder(transform.position, normalOrder);
-        bool behind = body.sortingOrder != normalOrder;
+        bool behind = ArenaDepth.PlayerCovered(transform.position);
         body.color = behind ? BehindTint : Color.white;
         body.sprite = bodyFrames[frame];
         body.flipX = flip;

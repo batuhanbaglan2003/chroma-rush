@@ -12,7 +12,7 @@ public partial class BossCore : FinalBoss
 {
     const float HitRadius = 2.2f, Px = 1f / 16f;
     static readonly Vector2 Home = new Vector2(0f, 1.5f);
-    const int FaceBlank = 4, FaceOwn = 5, FaceShock = 6, FaceOff = 7, FaceGrim = 8; // CoreBody kareleri; 0-3 renklerin kendisi
+    const int FaceBlank = 4, FaceOwn = 5, FaceShock = 6, FaceOff = 7, FaceGrim = 8, FaceHurt = 9, FaceWorried = 14, FaceSmug = 15, FaceBlink = 16; // CoreBody kareleri; 0-3 renklerin kendisi, FaceHurt + renk, son üçü mavinin
 
     // Yumruk: el üstünde dolaşır, son anda kilitlenir ve iner
     const float PunchFollow = 0.75f, PunchLock = 0.35f, PunchFall = 0.1f, PunchRadius = 1.9f, PunchLift = 3.6f, PunchRest = 0.3f, StuckOpen = 2.4f;
@@ -580,6 +580,7 @@ public partial class BossCore : FinalBoss
     private float taken, takenAt;
     protected override float ModifyDamage(float amount, Vector2 hitDirection, bool colorBonus)
     {
+        guardHit = IsOpen || lastReady ? -10f : Time.time;
         if (Phase == Own) amount = !Started || Airborne || (lastStand && !lastReady) ? 0f : amount; // kendi yüzünde bütün silahlar vurur
         else amount = base.ModifyDamage(amount, hitDirection, colorBonus);
         if (lastReady) return amount;
@@ -651,13 +652,25 @@ public partial class BossCore : FinalBoss
         openGlow.color = Fade(Gold, 0.2f + 0.06f * Mathf.Sin(Time.time * 8f));
     }
 
+    private const float HurtShow = 0.2f, SmugShow = 0.7f;
+    private float guardHit = -10f; // savunmadayken son vuruş
+
     private int Face()
     {
         if (met >= 0) return met;
-        if (!IsAlive || Phase == Own) return FaceOwn;
+        bool hurt = Time.time - HitTime < HurtShow;
+        if (!IsAlive || Phase == Own) return IsAlive && hurt ? FaceHurt + Own : FaceOwn;
         if (mask >= 0) return mask;
         if (Transitioning) return Mathf.FloorToInt(Time.time * 9f) % 2 == 0 ? Phase : Phase + 1;
+        // Savunması düşükken vurulunca canı yanar; savunmadayken vurulan mavi umursamaz, gülümser
+        if (IsOpen && hurt) return FaceHurt + Phase;
         if (shocked) return FaceShock;
+        if (ColorType == EnemyColor.Blue)
+        {
+            if (IsOpen) return FaceWorried;
+            if (Time.time - guardHit < SmugShow) return FaceSmug;
+            return Time.time % 2.8f < 0.13f ? FaceBlink : Phase;
+        }
         return ColorType == EnemyColor.Green && (Half || IsOpen) ? FaceBlank : Phase;
     }
 

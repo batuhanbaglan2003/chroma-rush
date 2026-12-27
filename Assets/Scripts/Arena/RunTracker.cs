@@ -18,7 +18,7 @@ public class RunTracker : MonoBehaviour
     // Eldeki orb sayısı değişince (HUD ve silah kartları için)
     public event System.Action<EnemyColor> CountChanged;
 
-    // Arcade turu (GDD 11.3): renkli mermi sınırsız, orb sayılmaz, cüzdana bir şey gitmez.
+    // Arcade turu (GDD 11.3): renkli mermi sınırsız, orb'lar yarı değerinde ama ölünce de hepsi kalır.
     public bool Arcade { get; private set; }
 
     private void Awake()
@@ -45,7 +45,7 @@ public class RunTracker : MonoBehaviour
         if (Ended) return;
         Ended = true;
         GameState.Instance.Died = true;
-        if (Arcade) GameState.Instance.EndArcade(RoundReached);
+        if (Arcade) GameState.Instance.EndArcade(RoundReached, this);
         else GameState.Instance.AddRunResult(this, escaped: false, RoundReached, WavesCleared);
         StartCoroutine(DeathThenHub());
     }
@@ -64,7 +64,7 @@ public class RunTracker : MonoBehaviour
     {
         if (Ended) return;
         Ended = true;
-        if (Arcade) GameState.Instance.EndArcade(RoundReached);
+        if (Arcade) GameState.Instance.EndArcade(RoundReached, this);
         else GameState.Instance.AddRunResult(this, escaped: false, RoundReached, WavesCleared);
         SceneLoader.LoadHome();
     }
@@ -158,7 +158,7 @@ public class RunTracker : MonoBehaviour
     // amount: toplanan orb'un değeri (GDD 9.3) ya da dalga bonusu
     public void Add(EnemyColor color, int amount = 1)
     {
-        if (Ended || amount <= 0 || Arcade) return; // tur bittikten sonra toplanan orb sayılmaz
+        if (Ended || amount <= 0) return; // tur bittikten sonra toplanan orb sayılmaz
         counts[(int)color] += amount;
         CountChanged?.Invoke(color);
     }

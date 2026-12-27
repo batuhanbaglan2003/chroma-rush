@@ -101,14 +101,7 @@ public class ArenaHud : MonoBehaviour
         BuildDashGauge(root);
         player.ShieldsChanged += RefreshShields;
         RefreshShields();
-        if (tracker != null && !tracker.Arcade) BuildOrbCounters(root);
-        else if (tracker != null) // arcade: orb sayaçlarının yerinde rekor
-        {
-            var arcade = Ui.Rect(root, "Arcade", new Vector2(1, 1), new Vector2(-10, -7), new Vector2(300, 16));
-            Ui.Text(arcade, "ARCADE", 10, TextAlignmentOptions.Right, SoftText).textWrappingMode = TMPro.TextWrappingModes.NoWrap;
-            tube.Move(arcade, new Vector2(0, -2));
-            tube.Plate(root, new Vector2(1, 1), new Vector2(-2, -5), new Vector2(54, 24));
-        }
+        if (tracker != null) BuildOrbCounters(root);
 
         BuildRoundCounter(root);
         gameObject.AddComponent<QuestLine>().Build(root, new Vector2(8, -4), new Vector2(-6, -29));
@@ -116,8 +109,8 @@ public class ArenaHud : MonoBehaviour
             "", 12, TextAlignmentOptions.Center, ExitColor);
         exitText.fontStyle = FontStyles.Bold;
         exitText.enabled = false;
-        // Renk serisi (GDD 0.49): eski kombo sayacının yerini aldı, her rengin sayacının altında; arcade'de yok
-        // Kombo her yerde: normal tur ve arcade'de renk serisi (arcade'de ödülsüz), boss'ta boss'a vuruş kombosu (StreakView)
+        // Renk serisi (GDD 0.49): eski kombo sayacının yerini aldı, her rengin sayacının altında
+        // Kombo her yerde: normal tur ve arcade'de renk serisi, boss'ta boss'a vuruş kombosu (StreakView)
         {
             gameObject.AddComponent<StreakView>().Build(root, comboFont);
             // Seri basamak atlayınca o rengin orb sayacı bir an parlar: ödülün nereye gittiği belli olsun

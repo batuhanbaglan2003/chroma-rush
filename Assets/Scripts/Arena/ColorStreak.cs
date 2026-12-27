@@ -6,8 +6,7 @@ using UnityEngine;
 // o rengin orb'larını x1,25/x1,5/x2 yapar. Canından hasar alınca dördü birden sıfırlanır (kalkanın emdiği vuruş saymaz).
 // Sönme ortak: herhangi bir öldürme sayacı yeniler; 5 sn hiç öldürme olmazsa hepsi bir basamak düşer.
 // Ekranda düşman yokken (dalga arası, düşmanlar yoldayken) sayaç bekler.
-// Arcade'de ve boss sahnesinde sayılır ve kombo yazısı çıkar ama orb düşmediği için çarpan yok
-// (boss'ta RoundManager yok; ArenaHud ekler).
+// Boss sahnesinde sayılır ve kombo yazısı çıkar ama orb düşmediği için çarpan yok (orada RoundManager yok; ArenaHud ekler).
 public class ColorStreak : MonoBehaviour
 {
     public static readonly int[] Thresholds = { 0, 8, 20, 40 };
@@ -17,9 +16,9 @@ public class ColorStreak : MonoBehaviour
     public static ColorStreak Instance { get; private set; }
 
     // Bu renkteki düşmanın düşürdüğü orb çarpanı; seri yoksa 1
-    public static float Multiplier(EnemyColor c) => Instance != null && Instance.enabled && !Instance.arcade ? Multipliers[Instance.levels[(int)c]] : 1f;
+    public static float Multiplier(EnemyColor c) => Instance != null && Instance.enabled && !Instance.unpaid ? Multipliers[Instance.levels[(int)c]] : 1f;
 
-    private bool arcade;
+    private bool unpaid;
 
     private readonly int[] counts = new int[4], levels = new int[4];
     private float timer; // ortak sönme sayacı
@@ -42,8 +41,7 @@ public class ColorStreak : MonoBehaviour
     private void Awake()
     {
         Instance = this;
-        // Ödülsüz: arcade ya da raund yöneticisi olmayan sahne (boss)
-        arcade = (GameState.Instance != null && GameState.Instance.ArcadeRun) || RoundManager.Current == null;
+        unpaid = RoundManager.Current == null; // boss
     }
 
     private void Start()

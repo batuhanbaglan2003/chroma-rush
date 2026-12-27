@@ -69,7 +69,7 @@ public class HomeGuide : MonoBehaviour
         var state = GameState.Instance;
         died = state.Died && state.Data.guideStep != Meet;
         state.Died = false;
-        returned = state.HasRunResult;
+        returned = state.HasRunResult && !state.LastRunArcade && !state.LastRunBoss;
         fullTubes = FullTubes;
         Busy = died || state.Data.guideStep == Meet;
         Exploring = false;

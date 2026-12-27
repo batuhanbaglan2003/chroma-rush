@@ -1,6 +1,7 @@
 # Çekirdek'in oyundaki çizimleri (cekirdek_yuz.py'deki gövde, yüz ve ellerden) -> Assets/Resources
-#  CoreBody.png:   9 kare 120x120: kırmızı, mavi, sarı, yeşil, yeşil (gülüşü düşmüş), kendi yüzü, kırmızı (şaşkın: eli takıldı),
-#                    karşılaşma sahnesi: ekranı kapalı, kırmızı (gülüşü düşmüş)
+#  CoreBody.png:   17 kare 120x120: kırmızı, mavi, sarı, yeşil, yeşil (gülüşü düşmüş), kendi yüzü, kırmızı (şaşkın: eli takıldı),
+#                    karşılaşma sahnesi: ekranı kapalı, kırmızı (gülüşü düşmüş); vurulunca (beş yüz);
+#                    mavi: savunması düşük, savunmadayken alaycı, göz kırpar
 #  CoreHands.png:  6 kare 88x88: aşağı vuran yumruk, sol açık el, sağ açık el; sonra aynıları renksiz (son aşama)
 #  CoreChess.png:  5 kare 48x48: kale, at, piyon, vezir, şah
 #  CoreTile.png:   18 kare 32x32: iki çatlak, sonra 16 çukur (kare no - 2 = sağlam komşular: 1 üst, 2 sağ, 4 alt, 8 sol)
@@ -117,7 +118,9 @@ def kapali(): # ekranı ve tüpleri sönük
     for i in range(7): r[29 + i, 41 + (6 - i) // 2] = X('2A2D3A') # cam parlaması
     return r
 halka = S(); halka.kap([(3.5, 3.5, 2.6)], KOYU)
-P = [serit('CoreBody', 120, [govde(a, k, n) for a, k, n in YUZ] + [govde('telasli', 'r', 0), kapali(), govde('dusmus', 'r', 0)], 8, 2),
+P = [serit('CoreBody', 120, [govde(a, k, n) for a, k, n in YUZ] + [govde('telasli', 'r', 0), kapali(), govde('dusmus', 'r', 0)]
+        + [govde('aci_kibar' if k == 'b' else 'aci_kendi' if k == 'w' else 'aci', k, n) for n, k in enumerate('rbygw')]
+        + [govde(a, 'b', 1) for a in ('kibar_acik', 'kibar_alay', 'kibar_kirp')], 8, 2),
      serit('CoreHands', 88, [el('yumruk', 'r', ters=1), el('acik', 'r'), el('acik', 'r', sag=1), el('yumruk', 'w', ters=1), el('acik', 'w'), el('acik', 'w', sag=1)], 12, 12),
      serit('CoreChess', 48, [kale(), at(), piyon(), vezir(), sah()], 0, 1), serit('CoreLink', 8, [halka.bitir()], 0, 0),
      serit('CoreCars', 72, [araba('y'), araba('w')], 0, 0), serit('CoreRoad', 72, yol(), 0, 0), serit('CorePieces', 32, [parca(k) for k in 'rbyg'], 0, 0),

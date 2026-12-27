@@ -55,7 +55,7 @@ public class RoundManager : MonoBehaviour
     public bool GuardianHere => spawner != null && (spawner.Guardian != null || spawner.MiniBoss != null);
 
     // Bir düşmanın düşürdüğü orb'un değeri (GDD 9.3)
-    public int OrbValue => OrbValueOf(Wave);
+    public int OrbValue => tracker != null && tracker.Arcade ? (OrbValueOf(Wave) + 1) / 2 : OrbValueOf(Wave); // arcade'de mermi bedava: yarısı
 
     // Şu anki özel raund (yoksa None). Özel raundda düşmanlar 1,5 kat orb düşürür.
     public SpecialRound Special { get; private set; }
@@ -157,14 +157,16 @@ public class RoundManager : MonoBehaviour
                 continue;
             }
 
-            // Dalga bitti: bonus, büyük yazı, çıkış kapısı. Arcade'de bonus ve kapı yok, kısa ara (GDD 11.3)
+            // Dalga bitti: bonus, büyük yazı, çıkış kapısı. Arcade'de kapı yok, kısa ara (GDD 11.3)
             WavesCleared = WaveShown;
             skipWave = false;
             WaveCleared?.Invoke();
             int healPct = Mathf.RoundToInt(PlayerHealth.WaveHeal * 100f); // 0.67: dalga sonu can yüzdesi 0 ise arayüzde gösterilmez
+            int bonus = bonusPerValue * OrbValue;
             if (tracker.Arcade)
             {
-                Announce(WaveDoneTitle(), healPct > 0 ? Loc.T($"Can +%{healPct}", $"Health +{healPct}%") : "");
+                for (int i = 0; i < 4; i++) if (!mission || i == GameState.Instance.Mission) tracker.Add((EnemyColor)i, bonus);
+                Announce(WaveDoneTitle(), mission ? Loc.T($"Dalga bonusu: +{bonus}", $"Wave bonus: +{bonus}") : Loc.T($"Dalga bonusu: her renkten +{bonus}", $"Wave bonus: +{bonus} of each color"));
                 Sfx.Play(Sfx.Lib?.tubeFull);
                 yield return Wait(arcadeWaveBreak);
                 if (tracker.Ended) yield break;
@@ -172,7 +174,6 @@ public class RoundManager : MonoBehaviour
                 NextMap();
                 continue;
             }
-            int bonus = bonusPerValue * OrbValue;
             if (mission)
             {
                 // Görevde çıkış kapısı yok: kısa ara, yeni harita; son dalgadan sonra boss'un odası

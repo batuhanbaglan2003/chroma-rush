@@ -290,6 +290,7 @@ public class BossArena : MonoBehaviour
             CameraShake.Shake(0.35f, 0.3f);
             endScreen.Flash();
             BossFall.Play(boss.BodySprite, (int)boss.StartColor, boss.StartColor.ToColor(), -1f);
+            if (GameState.Instance.IsSealed(boss.StartColor)) GameState.Instance.RewardRematch((int)boss.StartColor); // yeniden yenildi
             GameState.Instance.SealTube(boss.StartColor);
             yield return new WaitForSeconds(4.2f);
             SceneLoader.LoadHome();
@@ -311,6 +312,7 @@ public class BossArena : MonoBehaviour
         // Yeniden savaş: bitiş sahnesi oynamaz, doğruca eve
         if (GameState.Instance.Rematch)
         {
+            GameState.Instance.RewardRematch(-1);
             yield return new WaitForSeconds(2.5f);
             SceneLoader.LoadHome();
             yield break;

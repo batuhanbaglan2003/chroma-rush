@@ -88,6 +88,31 @@ def yuz(ad, g):
         for s in (-1, 1):
             [p(s * 7 + i, -2 + j, 'W') for i in (-1, 0, 1) for j in range(4)]; cizgi(s * 7 - 3, -4 + (s > 0) * 0, s * 7 + 3, -4, 1, 'L'); p(s * 7 - s * 0 - 1, 4, 'M'); p(s * 7 + 1, 4, 'M')
         cizgi(-2, 8, 2, 8, 1); p(-3, 9); p(3, 9)
+    if ad in ('aci', 'aci_kibar', 'aci_kendi'): # vurulunca: sımsıkı kapalı gözler, sıkılmış dişler
+        b = .6 if ad == 'aci_kendi' else 1
+        for s in (-1, 1): cizgi(s * 18 * b, -8 * b, s * 8 * b, -3, 3 if b == 1 else 1); cizgi(s * 8 * b, -3, s * 18 * b, 2 * b, 3 if b == 1 else 1)
+        if b < 1: cizgi(-5, 8, 5, 8, 1); [p(x, 7) for x in (-4, -1, 2, 5)]
+        else:
+            for x in range(-12, 13):
+                for y in range(6, 14): p(x, y, 'L' if y in (6, 13) or abs(x) == 12 else 'D' if x % 5 == 0 or y == 10 else 'W')
+            for s in (-1, 1): cizgi(s * 8, -10, s * 17, -14, 2)
+        if ad == 'aci_kibar': yay(21, 8, 5, 5, 0, 360, 1, 'W') # gözlüğü fırlar
+    if ad == 'kibar_acik': # savunması düştü: gözleri açılır, gözlüğü kayar, ağzı titrer, ter
+        for s in (-1, 1): elips(s * 12, -5, 6, 7); elips(s * 12, -4, 2, 3, 'D')
+        cizgi(-19, -13, -8, -16, 2); cizgi(8, -16, 19, -13, 2)
+        yay(17, 7, 7, 6, 0, 360, 1, 'W')
+        for x in range(-9, 8): y = 8 + (1 if x // 3 % 2 else -1); p(x, y); p(x, y + 1)
+        [p(-23 + a, -6 + b, 'W') for a, b in ((0, 0), (0, 1), (-1, 2), (0, 2), (1, 2), (-1, 3), (0, 3), (1, 3), (0, 4))]
+    if ad == 'kibar_alay': # savunmadayken vurulunca umursamaz: gözleri kapalı, kaşı havada, sırıtır
+        for s in (-1, 1): yay(s * 12, -2, 6, 4, 0, 180, 2)
+        cizgi(-18, -9, -7, -8, 2); cizgi(6, -13, 18, -16, 2)
+        yay(12, -1, 9, 8, 0, 360, 1, 'W'); [p(21 + (i > 3), 2 + i, 'M' if i % 2 else 'W') for i in range(10)]
+        yay(0, 5, 10, 6, 0, 180, 2); cizgi(9, 4, 12, 3, 2)
+    if ad == 'kibar_kirp': # göz kırpma
+        for s in (-1, 1): cizgi(s * 12 - 5, -1, s * 12 + 5, -1, 2)
+        cizgi(-18, -9, -7, -8, 2); cizgi(6, -11, 18, -13, 2)
+        yay(12, -1, 9, 8, 0, 360, 1, 'W'); [p(21 + (i > 3), 2 + i, 'M' if i % 2 else 'W') for i in range(10)]
+        cizgi(-8, 8, 5, 8, 2); cizgi(5, 7, 9, 5, 2)
     return d
 YUZ = (('sunucu', 'r', 0), ('kibar', 'b', 1), ('telasli', 'y', 2), ('zorlama', 'g', 3), ('dusmus', 'g', 3), ('kendi', 'w', 4))
 def govde(ad, k, asama, seed=3): # 104x112, ayak yok: kablolarla asılı

@@ -160,7 +160,7 @@ public class GameState : MonoBehaviour
     }
 
     // Bitmiş kaseti yeniden oynama (GDD 12.0). Dalgalar görevin aynısıdır: orb düşer, mermi sayılıdır, sonunda boss değil ev.
-    // Boss ve arcade'de orb yoktur, mermi sınırsızdır. Hiçbiri ilerleme ve rekor yazmaz
+    // Boss ve arcade'de mermi sınırsızdır; arcade'de orb yarı değerindedir, boss yenilince toplu orb verir. Hiçbiri ilerleme ve rekor yazmaz
     public enum Replay { Boss, Waves, Arcade }
     // Yalnız görevin iki dalgası oynanıyor (false: sonsuz)
     public bool ReplayWaves { get; private set; }
@@ -191,6 +191,7 @@ public class GameState : MonoBehaviour
     // round: turun ulaştığı raund, wavesCleared: tamamlanan dalga (tur özeti ve en iyi rekor için)
     public void AddRunResult(RunTracker run, bool escaped, int round = 0, int wavesCleared = 0)
     {
+        LastRunArcade = LastRunBoss = false;
         LastRunEscaped = escaped;
         LastRunWavesCleared = wavesCleared;
         LastRunMission = Mission >= 0 && escaped;
@@ -254,16 +255,45 @@ public class GameState : MonoBehaviour
     }
 
     // Arcade turu bitince (ölünce ya da duraklatma menüsünden): rekor yazılır, odada not gösterilir.
-    public void EndArcade(int round)
+    // Toplanan orb'ların hepsi cüzdana gider: arcade zaten ölünce biter, orb'lar orada yarı değerindedir.
+    public void EndArcade(int round, RunTracker run)
     {
         if (!ArcadeRun) return;
         ArcadeRun = false;
+        GiveOrbs(run.Get, boss: false);
         if (Mission >= 0) return; // kaseti yeniden oynama rekora sayılmaz
         bool record = round > data.arcadeBestRound;
         if (record) data.arcadeBestRound = round;
         HubNote = "Arcade: " + WaveRoundText(round);
         Commit();
     }
+
+    // Yeniden yenilen boss'un ödülü: kendi renginden, Çekirdek'te her renkten. İlk yenişte verilmez (onun ödülü parçadır)
+    private const int BossOrbs = 100, CoreOrbs = 50;
+    public void RewardRematch(int color) => GiveOrbs(c => color < 0 ? CoreOrbs : (int)c == color ? BossOrbs : 0, boss: true);
+
+    // Orb'lar cüzdana yazılır, evde televizyondaki kasetlere dolup cüzdana uçar (RunSummary)
+    private void GiveOrbs(Func<EnemyColor, int> amount, bool boss)
+    {
+        int total = 0;
+        for (int i = 0; i < 4; i++)
+        {
+            int n = amount((EnemyColor)i);
+            lastRunKept[i] = lastRunHand[i] = n;
+            data.wallet[i] += n;
+            total += n;
+        }
+        if (total == 0) return;
+        LastRunEscaped = true;
+        LastRunMission = false;
+        LastRunArcade = !boss;
+        LastRunBoss = boss;
+        HasRunResult = true;
+        Commit();
+    }
+    // Sonuç arcade'den ya da boss tekrarından mı (televizyondaki başlık için)
+    public bool LastRunArcade { get; private set; }
+    public bool LastRunBoss { get; private set; }
 
     // "2. dalga, 7. raund" / "wave 2, round 7"
     public static string WaveRoundText(int round) => Loc.En ? $"wave {RoundManager.WaveOf(round)}, round {round}" : $"{RoundManager.WaveOf(round)}. dalga, {round}. raund";

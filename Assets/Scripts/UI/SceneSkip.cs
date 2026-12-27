@@ -26,7 +26,7 @@ public class SceneSkip : MonoBehaviour
         DontDestroyOnLoad(new GameObject("SceneSkip").AddComponent<SceneSkip>().gameObject);
     }
 
-    private static bool Playing => HomeEnding.Playing || HomePull.Playing || BossTalk.Busy
+    private static bool Playing => (HomeEnding.Playing && !FinishScreen.IsOpen) || HomePull.Playing || BossTalk.Busy
         || (!RunSummary.Busy && !HubPanels.AnyOpen && (HomeCargo.Busy || HomeReturn.Busy || HomeGuide.Busy));
 
     private void Awake()

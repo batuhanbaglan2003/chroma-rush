@@ -39,7 +39,6 @@ public class OrbSpawner : MonoBehaviour
 
     private void OnEnemyDied(Enemy enemy)
     {
-        if (tracker.Arcade) return; // arcade'de orb düşmez (GDD 11.3)
         // Bekçi 20 orb saçar (GDD 8.1). Sürü 3 tanede 1 orb düşürür.
         // Bekçi baskınında her Bekçi 8 orb; özel raundda düşmanlar 1,5 kat orb düşürür (GDD 0.43)
         var special = RoundManager.Current != null ? RoundManager.Current.Special : SpecialRound.None;

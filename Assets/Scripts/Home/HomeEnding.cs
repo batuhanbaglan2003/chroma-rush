@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.Rendering.Universal;
 
 // Son sahne (SENARYO 12), gerçek ev: annesi içeri çağırır, gece olur. Kutunun dibinden tozlu bir kaset daha çıkar;
-// binlerce oyunun arasında adı yazmayan 4812'de Bulut bekler. Bitince öbür boyutun evine dönülür. Başı HomeFarewell'de.
+// binlerce oyunun arasında adı yazmayan 4812'de Bulut bekler. Bitince bitiş ekranı (FinishScreen) gelir, oradan öbür boyutun evine dönülür. Başı HomeFarewell'de.
 [DefaultExecutionOrder(200)] // HomeRoom ve HomeCargo'dan sonra
 public class HomeEnding : MonoBehaviour
 {
@@ -48,8 +48,17 @@ public class HomeEnding : MonoBehaviour
         for (float t = 0f; t < time; t += Step) yield return null;
     }
 
-    // Bitince ya da duraklatma menüsünden geçilince
+    // Bitince ya da geçilince: sahne olduğu yerde durur, bitiş ekranı gelir
     public static void Finish()
+    {
+        if (FinishScreen.IsOpen) return;
+        foreach (var scene in new MonoBehaviour[] { FindAnyObjectByType<HomeEnding>(), FindAnyObjectByType<HomeFarewell>() })
+            if (scene != null) scene.StopAllCoroutines();
+        FinishScreen.Show();
+    }
+
+    // Bitiş ekranından eve
+    public static void Leave()
     {
         GameState.Instance.Ending = false;
         ScreenWave.Hide();

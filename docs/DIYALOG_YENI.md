@@ -319,4 +319,12 @@
 | Çocuk: Ben de gideceğim. Annem bekliyor. | I'm leaving too. My mom's waiting. |
 | Çekirdek: *(gülümsemesi düşer)* Beni yenmeden gidemezsin. Beni de daha kimse yenmedi. | Not until you beat me. And nobody ever has. |
 
+## 12. Bitiş ekranı *(27 Aralık, oyunda. Televizyondaki Bulut söyler.)*
+
+| Türkçe | English |
+|---|---|
+| Başardın! Çekirdek'i senden önce kimse yenememişti. | You did it! Nobody ever beat the Core before you. |
+| Salondaki arcade makinesi de açıldı. | The arcade machine in the living room is unlocked now, too. |
+| Orada dalgalar hiç bitmiyor. Gel, bir tur at! | The waves in there never end. Come and play a round! |
+
 **Değişmeyenler:** boss'ların savaştaki sözleri, son sahne, arenada bağırılanlar, evde arada söylenen kısa laflar.

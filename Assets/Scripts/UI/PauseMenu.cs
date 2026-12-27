@@ -40,6 +40,7 @@ public class PauseMenu : MonoBehaviour
         if (ExitScreen.IsOpen || ExitScreen.ClosedFrame == Time.frameCount) return;
         if (MainMenu.Current != null && MainMenu.Current.Locked) return;
         if (BossArena.Current != null && BossArena.Current.Over && !GamePause.IsPaused) return;
+        if (FinishScreen.IsOpen) return;
         if (HomeSeat.IsSeated) return; // TV başında Esc minderden kaldırır
 
         if (treeUI != null && WeaponTreeUI.IsOpen) treeUI.Close();

@@ -75,7 +75,7 @@ public class RunSummary : MonoBehaviour
         cam.Focus(screen.transform.position, screenHeight * 1.35f, FocusTime);
         yield return new WaitForSeconds(FocusTime * 0.6f);
         Build();
-        title.sprite = titles[(escaped ? won ? 2 : 0 : 1) + (Loc.En ? 3 : 0)];
+        title.sprite = titles[(escaped ? won || state.LastRunBoss ? 2 : 0 : 1) + (Loc.En ? 3 : 0)];
         title.enabled = false;
         screen.SetActive(true);
         yield return Snow(0.18f, 1f);
@@ -128,7 +128,7 @@ public class RunSummary : MonoBehaviour
 
         if (escaped)
         {
-            title.enabled = true;
+            title.enabled = !state.LastRunArcade; // arcade'den kaçılmaz, yalnız orb'lar görünür
             Sfx.Play(Sfx.Lib?.tubeFull, 0.6f);
             yield return Sparks(hand);
             yield return Hold(1.3f);

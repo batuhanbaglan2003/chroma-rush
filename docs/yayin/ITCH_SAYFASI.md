@@ -7,7 +7,7 @@
 | Short description | An old TV, a box left at the door, and four monsters that won't let you go home. |
 | Kind of project | HTML (tarayıcıda oynanır); yanında Windows dosyası da eklenebilir |
 | Release status | Released |
-| Pricing | No payments |
+| Pricing | $0 or donate (önerilen 2 $) |
 | Embed | 960 x 540, tam ekran düğmesi açık |
 | Genre | Shooter |
 | Tags | pixel-art, top-down-shooter, roguelite, boss-battle, retro, crt, singleplayer |

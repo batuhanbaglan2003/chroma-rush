@@ -42,6 +42,7 @@ public class HomeHouse : MonoBehaviour
     public static HomeHouse Current { get; private set; }
     public int Room => current;
     public bool Passing => passing;
+    public int RoomCount => rooms.Length;
     public Vector2 Center(int room) => rooms[room].center;
     public Vector2 HalfSize(int room) => rooms[room].halfSize;
 
@@ -56,6 +57,7 @@ public class HomeHouse : MonoBehaviour
     private void Start()
     {
         fade.gameObject.SetActive(false);
+        new GameObject("Depth").AddComponent<HomeDepth>().Setup(this, child.transform);
     }
 
     // Kapıdan geçmeden odaya yerleştirir (açılış)

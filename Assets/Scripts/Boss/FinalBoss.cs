@@ -572,6 +572,12 @@ public class FinalBoss : Enemy
         return sr;
     }
 
+    // Yerdeki gölgesi (BossDepth): hangi çizimin, ayağı ne kadar aşağıda, ne kadar geniş
+    public virtual SpriteRenderer ShadowBody => sprite;
+    public virtual float ShadowFoot => 1.4f;
+    public virtual float ShadowSize => 2.2f;
+    public float SizeRatio => transform.localScale.y / BaseSize.y;
+
     // Boss'un çiziminin yerine geçer (şapkasız Mantar); BossSprite bakar
     public Sprite ArtOverride { get; protected set; }
 

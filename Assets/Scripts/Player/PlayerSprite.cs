@@ -29,6 +29,8 @@ public class PlayerSprite : MonoBehaviour
     private bool flip;
     private float timer;
     private int lastState = -1;
+    private int normalOrder = -1;
+    static readonly Color BehindTint = new Color(0.45f, 0.48f, 0.6f, 1f);
     private bool playingDeath;
     private float hurtTime = -10f;
     private PlayerHealth health;
@@ -43,7 +45,11 @@ public class PlayerSprite : MonoBehaviour
         playingDeath = true;
         deathTimer = 0f;
         if (gun != null) gun.enabled = false;
-        if (body != null) body.sortingOrder += 20; // kalabalığın altında kalmasın
+        if (body != null)
+        {
+            body.sortingOrder += 20; // kalabalığın altında kalmasın
+            body.color = Color.white;
+        }
         if (scarf != null)
             scarf.color = weapons != null && weapons.Weapon != null ? weapons.Weapon.DisplayColor : Color.white;
         ApplyDeathFrame(0);
@@ -138,6 +144,11 @@ public class PlayerSprite : MonoBehaviour
                 frame = 24 + dir * 2 + (int)((Time.time - weapons.LastFireTime) / ShootFrameTime) % 2;
         }
 
+        if (normalOrder < 0) normalOrder = body.sortingOrder;
+        // Yüksek duvarın arkasındayken duvarın altında kalır; çok parlak olduğundan ayrıca kararır, siluet gibi görünür
+        body.sortingOrder = ArenaDepth.PlayerOrder(transform.position, normalOrder);
+        bool behind = body.sortingOrder != normalOrder;
+        body.color = behind ? BehindTint : Color.white;
         body.sprite = bodyFrames[frame];
         body.flipX = flip;
         if (scarf != null)
@@ -145,6 +156,7 @@ public class PlayerSprite : MonoBehaviour
             scarf.sprite = scarfFrames != null && frame < scarfFrames.Length ? scarfFrames[frame] : null;
             scarf.flipX = flip;
             scarf.color = weapons != null && weapons.Weapon != null ? weapons.Weapon.DisplayColor : Color.white;
+            if (behind) scarf.color *= BehindTint;
             scarf.sortingOrder = body.sortingOrder + 1;
         }
         // Yukarı bakarken silah sırtın arkasında kalır

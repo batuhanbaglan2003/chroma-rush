@@ -74,7 +74,7 @@ public class Blackout : MonoBehaviour
         level = Mathf.MoveTowards(level, targetLevel, Time.deltaTime / Fade);
         overlay.enabled = level > 0f;
         overlay.color = new Color(1f, 1f, 1f, level);
-        if (player != null) overlay.transform.position = player.position;
+        if (player != null) overlay.transform.position = new Vector3(player.position.x, player.position.y, ArenaDepth.FrontZ); // duvar üstlerinin de önünde
         UpdateEyes();
     }
 

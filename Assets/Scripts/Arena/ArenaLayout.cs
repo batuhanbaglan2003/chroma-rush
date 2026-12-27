@@ -49,6 +49,12 @@ public class ArenaLayout : MonoBehaviour
                 walls.SetTile(c, y == from.yMin ? frontTile : topTile);
                 placed.Add(c);
             }
+        for (int i = 0; i < BlockParts.Count; i++) // duvar arkası yeni yerine göre bulunsun
+            if (BlockParts[i].rect.Equals(from))
+            {
+                BlockParts[i] = (new RectInt(from.x + delta.x, from.y + delta.y, from.width, from.height), BlockParts[i].parts);
+                break;
+            }
         RefreshColliders();
     }
     [SerializeField] private TileBase frontTile; // bloğun alt sırası (ön yüz)
@@ -288,14 +294,20 @@ public class ArenaLayout : MonoBehaviour
     // Düzen değişse de silinmez (ClearBlocks'a girmez).
     private readonly System.Collections.Generic.List<SpriteRenderer> movingFrames = new System.Collections.Generic.List<SpriteRenderer>();
 
+    // Halkanın kenarları boyunca desen yoktur, o yüzden esnetilir. Kenar bir piksel geniş alınır: ortadaki saydam kısım
+    // parlak iç çizgiye değmez, büyürken arenanın içine ince çizgiler sızmaz.
+    private Sprite frameSliced;
+    private Sprite FrameSliced => frameSliced != null ? frameSliced : frameSliced = Sprite.Create(frameSprite.texture, frameSprite.textureRect,
+        new Vector2(0.5f, 0.5f), frameSprite.pixelsPerUnit, 0, SpriteMeshType.FullRect, new Vector4(17, 17, 17, 17));
+
     public SpriteRenderer MakeFrame(int order)
     {
         if (frameSprite == null) return null;
         var go = new GameObject("WallFrame");
         go.transform.SetParent(transform, false);
         var sr = go.AddComponent<SpriteRenderer>();
-        sr.sprite = Ui.Sliced(frameSprite, new Vector4(16, 16, 16, 16));
-        sr.drawMode = SpriteDrawMode.Tiled;
+        sr.sprite = FrameSliced;
+        sr.drawMode = SpriteDrawMode.Sliced;
         if (edgeMaterial != null) sr.sharedMaterial = edgeMaterial;
         sr.sortingOrder = order;
         movingFrames.Add(sr);
@@ -319,12 +331,12 @@ public class ArenaLayout : MonoBehaviour
 
     // Kayan duvarın rengini duvarların şu anki rengine döndürür (uyarı yanıp sönmesinden sonra)
     public void Repaint() => ApplyWallColor();
-    const float FaceH = 8f / 16f;          // ön yüz yüksekliği (3/4 bakış)
     const float WallGlowBoost = 1.35f;     // çizgiler ışımaya girsin diye renk biraz yükseltilir
 
     private void Awake()
     {
         Instance = this;
+        if (Drawn) gameObject.AddComponent<ArenaDepth>();
         // Çizimli duvarda tile'lar sadece çarpışma için kalır
         if (Drawn && walls.TryGetComponent(out TilemapRenderer tr)) tr.enabled = false;
         int pick = DrawLayout(-1, 1);
@@ -388,14 +400,17 @@ public class ArenaLayout : MonoBehaviour
             case "WallFace":
             case "WallFrame":
             case "PitEdge":
+            case "PitWall":
+            case "WallCap":
             {
                 // Gri çizim dalga rengiyle boyanır; geçişte beyaza yaklaşıp parlar
-                Color c = core * WallGlowBoost; c.a = 1f;
+                Color c = core * WallGlowBoost; c.a = e.name == "WallCap" ? ArenaDepth.CapAlpha : 1f;
                 e.color = c;
                 return;
             }
             case "WallFill": e.color = fill; return;
-            case "PitVoid": return; // çukur hep karanlık
+            case "PitVoid": // çukur hep karanlık
+            case "WallShade": return;
             case "WallGlow": SetEdge(e, glow, w * GlowScale); return;
             default: SetEdge(e, core, w); return;
         }
@@ -446,29 +461,29 @@ public class ArenaLayout : MonoBehaviour
     // Çizimli duvar: iç blokta üst yüz + ön yüz, çevrede bir karo kalınlığında halka (hepsi 9 dilimli, ortası döşenir)
     private void AddDrawn(RectInt r, System.Collections.Generic.List<SpriteRenderer> list, bool block)
     {
-        SpriteRenderer Part(string name, Sprite s, Vector4 border, Vector2 center, Vector2 size)
-        {
-            var go = new GameObject(name);
-            go.transform.SetParent(transform, false);
-            go.transform.position = center;
-            var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = Ui.Sliced(s, border);
-            sr.drawMode = SpriteDrawMode.Tiled; // orta desen esnemez, tekrar eder
-            sr.size = size;
-            if (edgeMaterial != null) sr.sharedMaterial = edgeMaterial;
-            sr.sortingOrder = 2;
-            list.Add(sr);
-            return sr;
-        }
-        float x0 = r.xMin, x1 = r.xMax, y0 = r.yMin, y1 = r.yMax, cx = (x0 + x1) / 2f;
+        const float rise = ArenaDepth.Rise, faceH = ArenaDepth.FaceHeight;
+        float y0 = r.yMin, y1 = r.yMax, cx = r.center.x, z = ArenaDepth.Depth(y0);
         if (block)
         {
-            Part("WallBlock", blockSprite, new Vector4(8, 8, 8, 8), new Vector2(cx, (y0 + FaceH + y1) / 2f), new Vector2(r.width, r.height - FaceH));
-            Part("WallFace", faceSprite, new Vector4(4, 0, 4, 0), new Vector2(cx, y0 + FaceH / 2f), new Vector2(r.width, FaceH));
+            // Duvar yüksektir: üst yüz yukarı kalkar, altında uzun ön yüz kalır. Taban ve çarpışma aynı karelerdedir.
+            var top = Ui.Sliced(blockSprite, new Vector4(8, 8, 8, 8));
+            var center = new Vector3(cx, (y0 + faceH + y1 + rise) / 2f, z);
+            var size = new Vector2(r.width, r.height + rise - faceH);
+            list.Add(ArenaDepth.AddShade(r, transform, edgeMaterial));
+            list.Add(ArenaDepth.Part("WallBlock", transform, top, center, size, 2, edgeMaterial));
+            list.Add(ArenaDepth.AddFace(r, transform, edgeMaterial));
+            center.z += ArenaDepth.CapZ;
+            list.Add(ArenaDepth.Part("WallCap", transform, top, center, size, ArenaDepth.CapOrder, edgeMaterial));
         }
         else
         {
-            Part("WallFrame", frameSprite, new Vector4(16, 16, 16, 16), new Vector2(cx, (y0 + y1) / 2f), new Vector2(r.width + 2, r.height + 2));
+            // Üst duvarın ön yüzü görünür, halka o kadar yukarı uzar
+            var size = new Vector2(r.width + 2, r.height + 2 + faceH);
+            var ring = ArenaDepth.Part("WallFrame", transform, FrameSliced, new Vector3(cx, (y0 + y1 + faceH) / 2f, 0f), size, 2, edgeMaterial);
+            ring.drawMode = SpriteDrawMode.Sliced;
+            ring.size = size;
+            list.Add(ring);
+            list.Add(ArenaDepth.AddFace(new RectInt(r.xMin, r.yMax, r.width, 1), transform, edgeMaterial));
         }
     }
 
@@ -588,7 +603,13 @@ public class ArenaLayout : MonoBehaviour
         }
         float x0 = r.xMin, x1 = r.xMax, y0 = r.yMin, y1 = r.yMax;
         Quad("PitVoid", new Vector2((x0 + x1) / 2f, (y0 + y1) / 2f), new Vector2(r.width, r.height), 1, PitColor);
-        if (HasPitArt) return; // kenar karoları AddPitTiles ile çizilir
+        if (HasPitArt) // kenar karoları AddPitTiles ile çizilir
+        {
+            // Uzak kenardan aşağı inen iç duvar: çukur derin görünür
+            float tall = ArenaDepth.PitWall.bounds.size.y;
+            edges.Add(ArenaDepth.Part("PitWall", transform, ArenaDepth.PitWall, new Vector2((x0 + x1) / 2f, y1 - 3f / 16f - tall / 2f), new Vector2(r.width - 6f / 16f, tall), 3, edgeMaterial));
+            return;
+        }
         float sx = r.width + EdgeWidth, sy = r.height + EdgeWidth;
         void Line(Vector2 center, Vector2 size)
         {

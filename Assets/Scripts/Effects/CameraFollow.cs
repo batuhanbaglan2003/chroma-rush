@@ -54,11 +54,12 @@ public class CameraFollow : MonoBehaviour
         Vector2 view = viewHalfSize * 2f;
         p.x -= (o.center.x - 0.5f) * view.x;
         p.y -= (o.center.y - 0.5f) * view.y;
-        float Lim(float v, float b, float lo, float hi, float size)
+        float up = BossDepth.Instance != null ? BossDepth.Rise : 0f; // boss odasında üst duvar yüksek, tepesi de görünsün
+        float Lim(float v, float b, float lo, float hi, float size, float extra = 0f)
         {
-            float min = -b + (0.5f - lo) * size, max = b - (hi - 0.5f) * size;
+            float min = -b + (0.5f - lo) * size, max = b + extra - (hi - 0.5f) * size;
             return min > max ? (min + max) * 0.5f : Mathf.Clamp(v, min, max);
         }
-        return new Vector3(Lim(p.x, boundsHalfSize.x, o.xMin, o.xMax, view.x), Lim(p.y, boundsHalfSize.y, o.yMin, o.yMax, view.y), -10f);
+        return new Vector3(Lim(p.x, boundsHalfSize.x, o.xMin, o.xMax, view.x), Lim(p.y, boundsHalfSize.y, o.yMin, o.yMax, view.y, up), -10f);
     }
 }

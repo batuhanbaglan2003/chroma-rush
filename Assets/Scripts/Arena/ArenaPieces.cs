@@ -42,7 +42,7 @@ public class ArenaPieces : MonoBehaviour
 
     private class Gate { public RectInt rect; public List<Vector3Int> cells; public SpriteRenderer sr; public List<SpriteRenderer> tiles; public float phase; public bool closed; }
     private class Lane { public RectInt rect; public Vector2 dir; public List<SpriteRenderer> arrows; public List<SpriteRenderer> tiles; }
-    private class Slider { public int index; public RectInt rect; public float timer; public int sign = 1; public bool vertical; public List<SpriteRenderer> parts; public List<SpriteRenderer> hiddenParts; public Vector3[] basePos; public bool drawn; }
+    private class Slider { public int index; public RectInt rect; public float timer; public int sign = 1; public bool vertical; public List<SpriteRenderer> parts; public List<SpriteRenderer> hiddenParts; public Vector3[] basePos; public bool drawn; public SpriteRenderer face; public List<SpriteRenderer> caps; }
     private class Shock { public List<RectInt> rects = new List<RectInt>(); public List<SpriteRenderer> srs = new List<SpriteRenderer>(); }
 
     private readonly List<Gate> gates = new List<Gate>();
@@ -403,9 +403,28 @@ public class ArenaPieces : MonoBehaviour
                 activeParts = new List<SpriteRenderer>(rect.width * rect.height);
                 for (int y = rect.yMin; y < rect.yMax; y++)
                     for (int x = rect.xMin; x < rect.xMax; x++)
-                        activeParts.Add(Tile("SlidingBlock", x, y, 2, sliderIdle[0], Neon));
+                    {
+                        var t = Tile("SlidingBlock", x, y, 2, sliderIdle[0], Neon);
+                        t.transform.position += new Vector3(0f, ArenaDepth.Rise, ArenaDepth.Depth(rect.yMin));
+                        activeParts.Add(t);
+                    }
             }
             var s = new Slider { index = idx[k], rect = rect, parts = activeParts, hiddenParts = hidden, drawn = drawn, timer = SlideEvery * (0.5f + k * 0.25f), vertical = Random.value < 0.5f, sign = Random.value < 0.5f ? 1 : -1 };
+            if (drawn)
+            {
+                // Yükseklik: ön yüz, gölge ve arkasındakini örten üst; ilk karoya bağlı, onunla kayar
+                Transform root = activeParts[0].transform;
+                s.face = ArenaDepth.AddFace(rect, root, layout.EdgeMaterial, ArenaDepth.Rise); // karolar bölünmesin: yüz tam altlarında biter
+                ArenaDepth.AddShade(rect, root, layout.EdgeMaterial);
+                s.caps = new List<SpriteRenderer>(rect.width);
+                for (int x = rect.xMin; x < rect.xMax; x++)
+                {
+                    var cap = Tile("SlidingCap", x, rect.yMax - 1, ArenaDepth.CapOrder, sliderIdle[0], Neon);
+                    cap.transform.position += new Vector3(0f, ArenaDepth.Rise, ArenaDepth.CapZ);
+                    cap.transform.SetParent(root, true);
+                    s.caps.Add(cap);
+                }
+            }
             s.basePos = new Vector3[activeParts.Count];
             sliders.Add(s);
         }
@@ -438,7 +457,12 @@ public class ArenaPieces : MonoBehaviour
         RectInt to = new RectInt(from.x + delta.x, from.y + delta.y, from.width, from.height);
         layout.MoveBlockCells(from, delta);
         s.rect = to;
-        for (int i = 0; i < s.parts.Count; i++) if (s.parts[i] != null) s.basePos[i] = s.parts[i].transform.position;
+        for (int i = 0; i < s.parts.Count; i++) if (s.parts[i] != null)
+            {
+                Vector3 at = s.parts[i].transform.position;
+                if (s.drawn) at.z = ArenaDepth.Depth(to.yMin); // yeni yerinde alttaki duvar yine önde
+                s.basePos[i] = at;
+            }
         for (float t = 0f; t < SlideTime; t += Time.deltaTime)
         {
             float k = Mathf.SmoothStep(0f, 1f, t / SlideTime);
@@ -466,6 +490,14 @@ public class ArenaPieces : MonoBehaviour
                     if (p == null) continue;
                     p.sprite = sp;
                     p.color = col;
+                }
+                if (s.face != null) s.face.color = col;
+                col.a = ArenaDepth.CapAlpha;
+                foreach (var c in s.caps)
+                {
+                    if (c == null) continue;
+                    c.sprite = sp;
+                    c.color = col;
                 }
             }
             else if (warn)

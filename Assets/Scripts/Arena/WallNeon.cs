@@ -20,6 +20,7 @@ public class WallNeon : MonoBehaviour
     private readonly List<SpriteRenderer> parts = new List<SpriteRenderer>();
     private EnemyColor color = EnemyColor.Red;
     private SpriteRenderer roomFloor, roomWall;
+    private BossDepth depth;
     const float FloorTint = 0.4f;
     public bool HasRoom => roomFloor != null;
     private float flash;
@@ -47,6 +48,7 @@ public class WallNeon : MonoBehaviour
         {
             roomFloor.sprite = roomFloors[index];
             roomWall.sprite = roomWalls[index];
+            depth.SetRoom(index, roomWalls[index]);
             return;
         }
         foreach (var old in GetComponentsInChildren<UnityEngine.Tilemaps.TilemapRenderer>()) old.enabled = false;
@@ -64,6 +66,13 @@ public class WallNeon : MonoBehaviour
         var wall = roomWall = Make("WallFrame", roomWalls[index], 2); // adı ArenaLayout.Paint'in boyadığı duvar parçası
         if (edgeMaterial != null) wall.sharedMaterial = edgeMaterial;
         parts.Add(wall);
+        // Üst duvar yükselir (BossDepth): neon çizgisi de duvarın tepesine taşınır, eski yerindeki kalkar
+        foreach (var p in parts)
+            if ((p.name == "WallGlow" || p.name == "WallEdge") && p.transform.position.y > outer.yMax - 0.1f) p.enabled = false;
+        depth = new GameObject("Depth").AddComponent<BossDepth>();
+        depth.transform.SetParent(transform, false);
+        depth.Setup(outer, edgeMaterial, parts);
+        depth.SetRoom(index, roomWalls[index]);
         Apply();
     }
 

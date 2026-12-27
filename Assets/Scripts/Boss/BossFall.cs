@@ -12,6 +12,7 @@ public class BossFall : MonoBehaviour
     static readonly int[] Counts = { 6, 6, 6, 6, 4 };
     static readonly int[] LandAt = { 4, 4, 4, 3, 2 };          // yere vurduğu kare
     static readonly float[] PivotY = { 25f, 25f, 36f, 25f, 13f }; // savaştaki çizimle aynı yerde dursun
+    static readonly float[] Feet = { 1.4f, 1.4f, 1.8f, 1.4f, 0.62f }; // yerdeki gölgesi (BossDepth)
     private static readonly Sprite[,] cells = new Sprite[Rows, 6];
 
     private SpriteRenderer sr;
@@ -34,6 +35,12 @@ public class BossFall : MonoBehaviour
         fall.hold = hold;
         fall.timer = row == Pawn ? FrameTime : FirstTime;
         fall.sr.sprite = Cell(row, 0);
+        if (BossDepth.Instance != null)
+        {
+            // Işınlanırken küçülmüşken yıkılırsa gölgesi de küçük olur
+            float size = source.TryGetComponent(out FinalBoss b) ? b.SizeRatio : 1f;
+            BossDepth.Instance.Follow(fall.sr, Feet[row] * size, (row == Pawn ? 0.9f : 2.2f) * size);
+        }
         var glow = source.GetComponentInChildren<Light2D>(true); // boss'un ışığı yıkılırken de yeri aydınlatsın
         if (glow != null)
         {

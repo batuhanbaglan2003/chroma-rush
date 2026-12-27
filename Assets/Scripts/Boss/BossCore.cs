@@ -48,6 +48,9 @@ public partial class BossCore : FinalBoss
     private bool Half => HealthRatio < 0.5f;
     protected override float DizzyHeight => 3.6f;
     public override float CameraPull => 1.6f;
+    public override SpriteRenderer ShadowBody => view;
+    public override float ShadowFoot => 3.4f;
+    public override float ShadowSize => 3.6f;
 
     protected override void Awake()
     {

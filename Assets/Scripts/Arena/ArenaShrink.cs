@@ -11,7 +11,7 @@ public class ArenaShrink : MonoBehaviour
     const float WarnTime = 1.5f, CloseTime = 4f, OpenTime = 1f;
     const float PlayerMargin = 0.35f, EnemyMargin = 0.45f;
     const float VoidSize = 80f;          // boşluk dikdörtgenlerinin kalınlığı (ekranın dışına taşsın)
-    const int FrameOrder = 4, VoidOrder = 3; // blokların (2) ve zeminin üstünde, düşmanların (5) altında
+    const int FrameOrder = ArenaDepth.CapOrder, VoidOrder = ArenaDepth.CapOrder; // blokların yüksek üstünü de örter; mermilerin (8) altında
     const float ShakeEvery = 0.3f;
 
     enum State { Off, Warn, Closing, Closed, Opening }
@@ -20,7 +20,8 @@ public class ArenaShrink : MonoBehaviour
     private State state;
     private float timer, shakeTimer;
     private Vector2 half = Full, openFrom;
-    private SpriteRenderer frame;
+    private SpriteRenderer frame, face;
+    private readonly System.Collections.Generic.HashSet<SpriteRenderer> buried = new System.Collections.Generic.HashSet<SpriteRenderer>();
     private readonly SpriteRenderer[] voids = new SpriteRenderer[4];
     private Rigidbody2D playerBody;
 
@@ -134,26 +135,58 @@ public class ArenaShrink : MonoBehaviour
         Vector2 off = jitter > 0f ? Random.insideUnitCircle * jitter : Vector2.zero;
         if (frame != null)
         {
-            frame.transform.position = off;
-            frame.size = half * 2f + new Vector2(2f, 2f);
+            // Üst duvarın ön yüzü halkanın içinde (ArenaLayout.AddDrawn'daki gibi)
+            const float faceH = ArenaDepth.FaceHeight;
+            frame.transform.position = new Vector3(off.x, off.y + faceH / 2f, ArenaDepth.FrontZ);
+            frame.size = half * 2f + new Vector2(2f, 2f + faceH);
+            if (face == null) face = ArenaDepth.Part("WallFace", frame.transform, ArenaDepth.Face, Vector3.zero, Vector2.one, FrameOrder, frame.sharedMaterial);
+            face.enabled = frame.enabled;
+            face.color = frame.color;
+            face.transform.position = new Vector3(off.x, off.y + half.y + faceH / 2f, ArenaDepth.FrontZ);
+            face.size = new Vector2(half.x * 2f, faceH);
         }
         float ox = half.x + 1f, oy = half.y + 1f, t = VoidSize;
-        SetRect(voids[0], new Vector2(0f, oy + t / 2f), new Vector2(2f * (ox + t), t)); // üst
+        SetRect(voids[0], new Vector2(0f, oy + ArenaDepth.FaceHeight + t / 2f), new Vector2(2f * (ox + t), t)); // üst
         SetRect(voids[1], new Vector2(0f, -oy - t / 2f), new Vector2(2f * (ox + t), t)); // alt
-        SetRect(voids[2], new Vector2(-ox - t / 2f, 0f), new Vector2(t, 2f * oy));     // sol
-        SetRect(voids[3], new Vector2(ox + t / 2f, 0f), new Vector2(t, 2f * oy));      // sağ
+        // Yanlar üst duvarın tepesine kadar uzanır: arada eski duvardan parça kalmasın
+        const float rise = ArenaDepth.FaceHeight;
+        SetRect(voids[2], new Vector2(-ox - t / 2f, rise / 2f), new Vector2(t, 2f * oy + rise)); // sol
+        SetRect(voids[3], new Vector2(ox + t / 2f, rise / 2f), new Vector2(t, 2f * oy + rise));  // sağ
+        HideBuried(on: true);
+    }
+
+    // Alt duvarın ötesinde kalan blokların yüksek üstü içeri taşmasın
+    private void HideBuried(bool on)
+    {
+        var layout = ArenaLayout.Instance;
+        if (layout == null) return;
+        foreach (var (rect, parts) in layout.BlockParts)
+        {
+            bool under = on && rect.yMax <= -half.y;
+            foreach (var p in parts)
+            {
+                if (p == null) continue;
+                if (under && p.enabled)
+                {
+                    p.enabled = false;
+                    buried.Add(p);
+                }
+                else if (!under && buried.Remove(p)) p.enabled = true;
+            }
+        }
     }
 
     private static void SetRect(SpriteRenderer sr, Vector2 center, Vector2 size)
     {
         if (sr == null) return;
-        sr.transform.position = center;
+        sr.transform.position = new Vector3(center.x, center.y, (ArenaDepth.CapZ + ArenaDepth.FrontZ) / 2f);
         sr.transform.localScale = new Vector3(size.x, size.y, 1f);
     }
 
     private void SetVisible(bool on)
     {
         if (frame != null) frame.enabled = on;
+        if (face != null) face.enabled = on;
         foreach (var v in voids) if (v != null) v.enabled = on;
     }
 
@@ -161,6 +194,7 @@ public class ArenaShrink : MonoBehaviour
     {
         state = State.Off;
         half = Full;
+        HideBuried(on: false);
         SetVisible(false);
     }
 }

@@ -24,6 +24,7 @@ public class PrismCopy : MonoBehaviour, IDamageable
         var col = go.AddComponent<CircleCollider2D>();
         col.isTrigger = true;
         col.radius = radius / go.transform.localScale.x;
+        if (ArenaDepth.Instance != null) ArenaDepth.Instance.Follow(go.transform, c.body, radius);
         return c;
     }
 

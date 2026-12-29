@@ -9,6 +9,7 @@
 | Release status | Released |
 | Pricing | $0 or donate (önerilen 2 $) |
 | Embed | 960 x 540, tam ekran düğmesi açık |
+| Gameplay video or trailer | https://www.youtube.com/watch?v=0WYCPNr8IBo (açıklamanın en üstünde de gömülü) |
 | Genre | Shooter |
 | Tags | pixel-art, top-down-shooter, roguelite, boss-battle, retro, crt, singleplayer |
 | Languages | English, Turkish |

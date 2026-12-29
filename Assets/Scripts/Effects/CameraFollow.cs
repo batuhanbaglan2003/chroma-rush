@@ -16,6 +16,7 @@ public class CameraFollow : MonoBehaviour
     private Vector3 velocity;
     private Vector2 lead; // boss savaşında boss'a doğru kayma
     private const float BossLead = 0.4f, MaxBossLead = 3.2f, MaxOffset = 4.2f, LeadSpeed = 6f;
+    private const float PadLook = 1.6f; // kolda sağ çubuk sonuna kadar itilince kayma
 
     private void Start()
     {
@@ -30,7 +31,8 @@ public class CameraFollow : MonoBehaviour
 
         // Nişan alınan yöne doğru biraz kay: önündeki alanı daha çok gör
         Vector2 offset = Vector2.zero;
-        if (Mouse.current != null)
+        if (Controls.Pad) offset = Controls.AimStick * PadLook;
+        else if (Mouse.current != null)
         {
             Vector3 mouse = cam.ScreenToWorldPoint(CrtEffect.CorrectScreenPoint(Mouse.current.position.ReadValue()));
             offset = Vector2.ClampMagnitude((mouse - target.position) * lookAhead, maxLookAhead);

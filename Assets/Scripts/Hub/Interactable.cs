@@ -17,6 +17,8 @@ public abstract class Interactable : MonoBehaviour
     private InputAction interactAction;
     private bool playerNear;
     private bool holding;
+    private SpriteRenderer sign; // işaretin çizimi: klavyede E, kolda düğme
+    private Sprite keySign;
     private float distance = float.PositiveInfinity; // menzilde değilse sonsuz
 
     private static readonly System.Collections.Generic.List<Interactable> all = new System.Collections.Generic.List<Interactable>();
@@ -28,6 +30,7 @@ public abstract class Interactable : MonoBehaviour
     {
         sprite = GetComponent<SpriteRenderer>();
         interactAction = inputActions.FindAction("Player/Interact", throwIfNotFound: true);
+        if (prompt != null && prompt.TryGetComponent(out sign)) keySign = sign.sprite;
     }
 
     private void OnEnable()
@@ -54,7 +57,8 @@ public abstract class Interactable : MonoBehaviour
     private void Update()
     {
         // Bir panel (silah ağacı, duraklatma) açıkken odadaki nesneler tepki vermez.
-        if (HubPanels.AnyOpen || GamePause.IsPaused || HomeReturn.Busy || RunSummary.Busy || HomeGuide.Busy || HomeCargo.Busy || (HomeGuide.Exploring && !WorksAlone))
+        if (HubPanels.AnyOpen || GamePause.IsPaused || HomeReturn.Busy || RunSummary.Busy || HomeGuide.Busy || HomeCargo.Busy || (HomeGuide.Exploring && !WorksAlone)
+            || PauseMenu.ClosedFrame == Time.frameCount || ExitScreen.ClosedFrame == Time.frameCount) // menüyü kapatan tuş eşyaya da basmasın
         {
             distance = float.PositiveInfinity;
             SetNear(false);
@@ -67,6 +71,7 @@ public abstract class Interactable : MonoBehaviour
         float d = Vector2.Distance(closest, player.position);
         distance = d <= range && CanReach() ? d : float.PositiveInfinity;
         SetNear(!float.IsPositiveInfinity(distance) && IsNearest());
+        if (playerNear && sign != null) sign.sprite = Controls.Pad ? Controls.Sign : keySign;
 
         // WasPressedThisFrame, eylemdeki "Hold" ayarına bakmaz: E'ye basınca hemen çalışır.
         if (playerNear && interactAction.WasPressedThisFrame())

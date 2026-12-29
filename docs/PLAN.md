@@ -23,6 +23,14 @@ Durumu güncel tut: `[ ]` yapılacak, `[~]` devam ediyor, `[x]` bitti.
 - Yeni fikirler aşamayı bozmasın: `docs/GDD.md` sonundaki "Belki sonra" bölümüne yazılır.
 - Geçmiş notlar: docs/arsiv/PLAN_GECMIS.md
 
+## 29 Aralık: yeni platformlar (sıra onaylı)
+
+| Adım | İş | Durum |
+|---|---|---|
+| 1 | Kol desteği (GDD 3, `docs/superpowers/specs/2026-12-29-kol-destegi-design.md`) | [~] kodlandı, derlendi; kullanıcı kolla deneyecek |
+| 2 | Android: dokunmatik iki çubuk, itch.io'dan APK | [ ] |
+| 3 | Mac ve Linux sürümleri | [ ] |
+
 ## 26 Aralık: anlaşılırlık ve diyalog planı (onaylı)
 
 | Adım | İş | Durum |

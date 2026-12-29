@@ -81,7 +81,7 @@ public class TubeLoader : Interactable
         var state = GameState.Instance;
         string hint = state.IsTubeFull(tube.Color) ? ""
                     : state.DoorGift <= 0 && state.GetWallet(tube.Color) <= 0 ? Loc.T("Bu renkte orb'un yok", "No orbs of this color")
-                    : Loc.T("E basılı tut: orb ver", "Hold E: give orbs");
+                    : Loc.T("{E} basılı tut: orb ver", "Hold {E}: give orbs");
         HubHud.SetHint(this, hint);
     }
 

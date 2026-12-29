@@ -237,14 +237,9 @@ public class BossArena : MonoBehaviour
         Mark(0);
         while (!chosen)
         {
-            var k = UnityEngine.InputSystem.Keyboard.current;
-            if (k != null)
-            {
-                if (k.leftArrowKey.wasPressedThisFrame || k.aKey.wasPressedThisFrame) Mark(0);
-                else if (k.rightArrowKey.wasPressedThisFrame || k.dKey.wasPressedThisFrame) Mark(1);
-                else if (Time.time - shown > ChoiceGuard && (k.enterKey.wasPressedThisFrame && !k.altKey.isPressed || k.numpadEnterKey.wasPressedThisFrame
-                    || k.spaceKey.wasPressedThisFrame || k.eKey.wasPressedThisFrame)) chosen = true;
-            }
+            if (Controls.Left) Mark(0);
+            else if (Controls.Right) Mark(1);
+            else if (Time.time - shown > ChoiceGuard && (Controls.Confirm || Controls.Space)) chosen = true;
             yield return null;
         }
         Sfx.Play(Sfx.Lib?.uiClick, 0.6f);

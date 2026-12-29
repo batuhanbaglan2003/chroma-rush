@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.Rendering.Universal;
 using static TalkLine;
 using static TalkLine.Mood;
@@ -59,9 +58,8 @@ public class HomeGuide : MonoBehaviour
     private static int pausedFrame;
 
     private Transform Kid => child.transform;
-    private static bool Fast => SceneSkip.On || (Keyboard.current != null && Keyboard.current.eKey.isPressed); // boşluk basılı tutulunca sahne geçilir (SceneSkip)
-    private static bool Pressed => SceneSkip.On || Time.frameCount > pausedFrame + 1 && !GamePause.IsPaused && ((Keyboard.current != null && (Keyboard.current.eKey.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame))
-        || (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame));
+    private static bool Fast => SceneSkip.On || Controls.FastHeld; // boşluk basılı tutulunca sahne geçilir (SceneSkip)
+    private static bool Pressed => SceneSkip.On || Time.frameCount > pausedFrame + 1 && !GamePause.IsPaused && Controls.Advance;
 
     private void Awake()
     {

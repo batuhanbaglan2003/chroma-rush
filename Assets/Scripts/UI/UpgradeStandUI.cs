@@ -1,7 +1,6 @@
 using System;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // Gelişim menüsü (GDD 7.3): kitaplığın rafı. Her gelişim rafta bir eşya: can ilk yardım kutusu, hız ayakkabı,
@@ -87,11 +86,10 @@ public class UpgradeStandUI : MonoBehaviour
             pieces[hop].anchoredPosition = home[hop] + Vector2.up * Mathf.Round(Mathf.Sin(t * Mathf.PI) * 9f);
             if (t >= 1f) hop = -1;
         }
-        var k = Keyboard.current;
-        if (k == null || Time.frameCount == openedFrame || GamePause.IsPaused) return;
-        int dx = (k.dKey.wasPressedThisFrame || k.rightArrowKey.wasPressedThisFrame ? 1 : 0) - (k.aKey.wasPressedThisFrame || k.leftArrowKey.wasPressedThisFrame ? 1 : 0);
+        if (Time.frameCount == openedFrame || GamePause.IsPaused) return;
+        int dx = Controls.MenuX;
         if (dx != 0) Select(Mathf.Clamp(selected + dx, 0, 4));
-        else if (k.enterKey.wasPressedThisFrame && !k.altKey.isPressed || k.eKey.wasPressedThisFrame) Buy(selected);
+        else if (Controls.Confirm) Buy(selected);
     }
 
     private void Select(int i)

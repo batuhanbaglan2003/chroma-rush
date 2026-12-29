@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 // Tur sonucu (GDD 10): eve dönünce kamera TV'ye yaklaşır, bu turun orb'ları ekrandaki dört kasete dolar.
 // Kaçınca hepsi kalır; ölünce karıncalanma çoğunu yer. Sonra kalanlar TV'den cüzdana uçar.
@@ -208,8 +207,7 @@ public class RunSummary : MonoBehaviour
     // E, boşluk ya da Enter kalanını hızlıca geçer
     private bool Skipped()
     {
-        var k = Keyboard.current;
-        if (k != null && !GamePause.IsPaused && (k.eKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame)) skip = true;
+        if (!GamePause.IsPaused && (Controls.Confirm || Controls.Space)) skip = true;
         return skip;
     }
 

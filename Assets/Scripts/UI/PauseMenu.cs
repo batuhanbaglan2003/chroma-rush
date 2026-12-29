@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 // Duraklatma menüsü (GDD 13): eski TV'lerin ekran üstü menüsü gibi satırlar. Fareyle ya da ok tuşları + Enter ile kullanılır.
 // Esc'nin tek sahibi burası: açık bir panel (silah ağacı) varsa önce onu kapatır.
@@ -31,11 +30,10 @@ public class PauseMenu : MonoBehaviour
 
     private void Update()
     {
-        var kb = Keyboard.current;
-        if (kb == null) return;
         if (openedFrame == Time.frameCount) return; // açan tuş ilk satıra da basmasın
-        if (GamePause.IsPaused && root != null && root.gameObject.activeSelf) Navigate(kb);
-        if (!kb.escapeKey.wasPressedThisFrame) return;
+        if (GamePause.IsPaused && root != null && root.gameObject.activeSelf) Navigate();
+        // Esc ve Start açar kapatır; kolun B'si yalnız açık olanı kapatır
+        if (!Controls.Menu && !(Controls.PadB && (GamePause.IsPaused || HubPanels.AnyOpen))) return;
         // Çıkış ekranı Esc'yi kendisi karşılar (kapanır), duraklatma açılmasın
         if (ExitScreen.IsOpen || ExitScreen.ClosedFrame == Time.frameCount) return;
         if (MainMenu.Current != null && MainMenu.Current.Locked) return;
@@ -43,7 +41,7 @@ public class PauseMenu : MonoBehaviour
         if (FinishScreen.IsOpen) return;
         if (HomeSeat.IsSeated) return; // TV başında Esc minderden kaldırır
 
-        if (treeUI != null && WeaponTreeUI.IsOpen) treeUI.Close();
+        if (treeUI != null && WeaponTreeUI.IsOpen) { if (!Controls.PadB || !treeUI.StepBack()) treeUI.Close(); }
         else if (upgradeUI != null && UpgradeStandUI.IsOpen) upgradeUI.Close();
         else SetPaused(!GamePause.IsPaused);
     }
@@ -88,17 +86,15 @@ public class PauseMenu : MonoBehaviour
     }
 
     // Kumanda gibi: yukarı-aşağı satır, sağ-sol değer, Enter seç
-    private void Navigate(Keyboard kb)
+    private void Navigate()
     {
-        int dy = (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame ? 1 : 0)
-               - (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame ? 1 : 0);
+        int dy = Controls.MenuY;
         if (dy != 0) Select((selected + dy + rows.Count) % rows.Count);
-        int dx = (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame ? 1 : 0)
-               - (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame ? 1 : 0);
+        int dx = Controls.MenuX;
         var row = rows[selected];
         if (dx != 0 && row.Level != null) row.SetLevel(Mathf.Clamp(row.Level() + dx, 0, OsdRow.Steps));
         else if (dx != 0 && row.Value != null) row.Pressed();
-        else if (kb.enterKey.wasPressedThisFrame && !kb.altKey.isPressed || kb.numpadEnterKey.wasPressedThisFrame) row.Pressed?.Invoke();
+        else if (Controls.Enter) row.Pressed?.Invoke();
         else foreach (var r in rows) r.Refresh(); // F8 ile değişen ekran modu da yazsın
     }
 

@@ -98,7 +98,7 @@ public class HubHud : MonoBehaviour
         for (int i = 0; i < 4; i++) wallet.Set(i, s.wallet[i] - pending[i]);
 
         string shown = HomeSeat.IsSeated ? SeatHint : hidden ? "" : hint;
-        hintText.text = shown;
+        hintText.text = Controls.Keys(shown); // {E} → kullanılan cihazın tuşu
         hintBox.gameObject.SetActive(shown.Length > 0);
         hintBox.sizeDelta = new Vector2(HomeSeat.IsSeated ? 230f : 200f, shown.Contains('\n') ? 34f : 18f);
 

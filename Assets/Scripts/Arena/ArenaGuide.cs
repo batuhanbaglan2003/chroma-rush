@@ -86,10 +86,10 @@ public class ArenaGuide : MonoBehaviour
         yield return Pause(1.8f);
 
         // Ateş
-        Say(Loc.T("Geliyorlar!\nSol tıkla ateş et!", "They're coming!\nLeft click to shoot!"));
+        Say(FireLine);
         yield return Pause(0.6f);
         Spawn(RunnerType, 3);
-        while (Going && !Clear) yield return null;
+        while (Going && !Clear) { Keep(FireLine); yield return null; }
 
         // Orb: hepsi söndüyse yeni düşman gelir
         Say(Loc.T("Orb düşürdüler,\nkaybolmadan al!", "They dropped orbs! Grab them\nbefore they're gone!"));
@@ -107,7 +107,8 @@ public class ArenaGuide : MonoBehaviour
         {
             bool red = weapons.Weapon.colored;
             string want = red ? Loc.T("Kırmızı olana\nkırmızıyla vur!", "Hit the red ones\nwith red!")
-                : Ammo > 0 ? Loc.T("Al bunu, kırmızı silah!\n2'ye bas!", "Here, take the red gun!\nPress 2!")
+                : Ammo > 0 ? Controls.Pad ? Loc.T($"Al bunu, kırmızı silah!\n{Controls.RB} ile geç!", $"Here, take the red gun!\nPress {Controls.RB}!")
+                    : Loc.T("Al bunu, kırmızı silah!\n2'ye bas!", "Here, take the red gun!\nPress 2!")
                 : Loc.T("Kırmızı orb'un bitti,\nbiraz daha topla!", "You're out of red orbs!\nGet some more!");
             if (want != line && (matched < 2 || !taught)) Say(want);
             if (red) taught = true;
@@ -117,9 +118,10 @@ public class ArenaGuide : MonoBehaviour
 
         // Atılma
         dashed = false;
-        Say(Loc.T("Kaç! Boşluğa bas!", "Move! Press Space!"));
+        Say(DashLine);
         while (Going && !dashed)
         {
+            Keep(DashLine);
             if (Clear) Spawn(ShooterType, 1);
             yield return null;
         }
@@ -292,6 +294,16 @@ public class ArenaGuide : MonoBehaviour
     }
 
     // ---- Ortak
+    // Tuşlu sözler kullanılan cihaza göre; oyuncu cihaz değiştirince yenisi söylenir
+    private static string FireLine => Controls.Pad
+        ? Loc.T($"Sağ çubukla nişan al,\n{Controls.RT} ile ateş et!", $"Aim with the right stick,\nshoot with {Controls.RT}!")
+        : Loc.T("Geliyorlar!\nSol tıkla ateş et!", "They're coming!\nLeft click to shoot!");
+    private static string DashLine => Controls.Pad
+        ? Loc.T($"Kaç! {Controls.LT} ile atıl!", $"Move! Press {Controls.LT}!")
+        : Loc.T("Kaç! Boşluğa bas!", "Move! Press Space!");
+
+    private void Keep(string text) { if (text != line) Say(text); }
+
     private void Say(string text)
     {
         line = text;

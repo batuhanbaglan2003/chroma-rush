@@ -1,6 +1,5 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 // Bitmiş kaset (GDD 12.0): TV ekranında kanal gibi üç oyun: boss, dalgalar, arcade.
 // Sağa sola geçince ekran kısaca karıncalanır, Esc kasetlere döner.
@@ -34,27 +33,22 @@ public class HomeReplay : MonoBehaviour
         yield return null; // kaseti seçen tuş burada da sayılmasın
         while (true)
         {
-            var k = Keyboard.current;
-            if (k != null)
+            int move = Controls.MenuX;
+            if (move != 0)
             {
-                int move = (k.dKey.wasPressedThisFrame || k.rightArrowKey.wasPressedThisFrame ? 1 : 0)
-                         - (k.aKey.wasPressedThisFrame || k.leftArrowKey.wasPressedThisFrame ? 1 : 0);
-                if (move != 0)
+                channel = (channel + move + Count) % Count;
+                Tune();
+            }
+            if (Controls.Back) break;
+            if (Controls.Confirm || Controls.Space)
+            {
+                if (!Locked)
                 {
-                    channel = (channel + move + Count) % Count;
-                    Tune();
+                    Chosen = channel;
+                    yield break;
                 }
-                if (k.escapeKey.wasPressedThisFrame) break;
-                if (k.eKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame)
-                {
-                    if (!Locked)
-                    {
-                        Chosen = channel;
-                        yield break;
-                    }
-                    shake = 0.25f; // kilitli: zincir titrer
-                    Sfx.Play(Sfx.Lib?.uiClick, 0.6f);
-                }
+                shake = 0.25f; // kilitli: zincir titrer
+                Sfx.Play(Sfx.Lib?.uiClick, 0.6f);
             }
             yield return null;
         }

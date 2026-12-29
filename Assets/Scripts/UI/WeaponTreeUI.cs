@@ -1,12 +1,11 @@
 using System;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // Silah menüsü (GDD 7.1, 7.2, 7.4, 13): oyuncak sandığının içi. Her rengin silahları bir sütunda, dipte temel silah.
 // Sağdaki kâğıtta seçili silahın canlı gösterimi (WeaponDemo), geliştirmeleri ve düğmesi.
-// Fare ya da yön tuşlarıyla seçilir; fiyatlar renkli orb'la, cüzdandan ödenir. Esc ile kapatma PauseMenu'de.
+// Fare, yön tuşları ya da kolla seçilir (kolda A açık silahta kâğıda geçer); fiyatlar renkli orb'la, cüzdandan ödenir. Esc ile kapatma PauseMenu'de.
 // Zemin MenuSandik.aseprite (menu_oyun.py), buradaki yerler oradaki piksellerdir.
 public class WeaponTreeUI : MonoBehaviour
 {
@@ -20,6 +19,7 @@ public class WeaponTreeUI : MonoBehaviour
     static readonly Color Cream = new Color32(0xFF, 0xF1, 0xD0, 0xFF), Ink = new Color32(0x2C, 0x24, 0x30, 0xFF);
     static readonly Color SoftInk = new Color32(0x7A, 0x6A, 0x60, 0xFF), Faded = new Color32(0x8A, 0x86, 0x90, 0xFF);
     static readonly Color Brass = new Color32(0xD8, 0xAC, 0x58, 0xFF), PipOff = new Color32(0xCD, 0xBE, 0x9A, 0xFF);
+    static readonly Color Mark = new Color32(0xB8, 0x43, 0x4A, 0xFF);
 
     const float CellW = 67f, CellH = 44f, GunScale = 3f;
 
@@ -59,6 +59,7 @@ public class WeaponTreeUI : MonoBehaviour
         foreach (int w in GameState.Instance.Data.loadout)
             if (w > 0) { selected = w; break; }
         openedFrame = Time.frameCount;
+        focus = -1;
         Refresh();
     }
 
@@ -75,12 +76,38 @@ public class WeaponTreeUI : MonoBehaviour
     private void Update()
     {
         if (!IsOpen || Time.frameCount == openedFrame || GamePause.IsPaused) return;
-        var k = Keyboard.current;
-        if (k == null) return;
-        int dx = (k.dKey.wasPressedThisFrame || k.rightArrowKey.wasPressedThisFrame ? 1 : 0) - (k.aKey.wasPressedThisFrame || k.leftArrowKey.wasPressedThisFrame ? 1 : 0);
-        int dy = (k.sKey.wasPressedThisFrame || k.downArrowKey.wasPressedThisFrame ? 1 : 0) - (k.wKey.wasPressedThisFrame || k.upArrowKey.wasPressedThisFrame ? 1 : 0);
+        int dx = Controls.MenuX, dy = Controls.MenuY;
+        if (focus >= 0)
+        {
+            if (dx < 0) StepBack();
+            else if (dy != 0) Focus(Mathf.Clamp(focus + dy, 0, paper.Count - 1));
+            else if (Controls.Confirm) paper[focus].act?.Invoke();
+            return;
+        }
         if (dx != 0 || dy != 0) Move(dx, dy);
-        else if (k.enterKey.wasPressedThisFrame && !k.altKey.isPressed || k.eKey.wasPressedThisFrame) Act();
+        else if (Controls.PadA && GameState.Instance.Data.unlockedWeapons[selected])
+            Focus(upgrades.weapons[selected].weapon.colored ? paper.Count - 1 : 0); // renkli silahta önce "TURA AL"
+        else if (Controls.Confirm) Act();
+    }
+
+    // Kolla kâğıttaki satırlar: geliştirmeler ve en altta düğme. -1: silahların üstünde
+    private int focus = -1;
+    private readonly System.Collections.Generic.List<(RectTransform rt, Action act)> paper = new System.Collections.Generic.List<(RectTransform, Action)>();
+
+    private void Focus(int i)
+    {
+        if (i == focus) return;
+        Sfx.Play(Sfx.Lib?.uiClick, 0.4f);
+        focus = i;
+        Refresh();
+    }
+
+    // Kâğıttan silahlara döner; zaten silahlardaysa false (PauseMenu ekranı kapatır)
+    public bool StepBack()
+    {
+        if (focus < 0) return false;
+        Focus(-1);
+        return true;
     }
 
     private void Move(int dx, int dy)
@@ -101,6 +128,7 @@ public class WeaponTreeUI : MonoBehaviour
         if (i == selected) return;
         Sfx.Play(Sfx.Lib?.uiClick, 0.6f);
         selected = i;
+        focus = -1;
         Refresh();
     }
 
@@ -132,7 +160,20 @@ public class WeaponTreeUI : MonoBehaviour
         wallet.SetAll(s.wallet);
         selected = Mathf.Clamp(selected, 0, Count - 1);
         for (int i = 0; i < Count; i++) BuildCell(s, i);
+        paper.Clear();
         BuildPaper(s, selected);
+        focus = Mathf.Min(focus, paper.Count - 1);
+        if (focus >= 0) Corners(paper[focus].rt, paper[focus].rt.sizeDelta, 7f, Mark);
+    }
+
+    // Seçili olanın köşe işaretleri
+    private static void Corners(RectTransform on, Vector2 size, float arm, Color color)
+    {
+        foreach (var (x, y) in new[] { (0, 0), (1, 0), (0, 1), (1, 1) })
+        {
+            Ui.Image(Ui.At(on, "Mark", x * (size.x - arm), y * (size.y - 2), arm, 2), null, color);
+            Ui.Image(Ui.At(on, "Mark", x * (size.x - 2), y * (size.y - arm), 2, arm), null, color);
+        }
     }
 
     private void BuildCell(SaveData s, int i)
@@ -157,12 +198,7 @@ public class WeaponTreeUI : MonoBehaviour
         }
         else if (!owned) PriceTag(cell, Price.Of(w.color, node.unlockCost), r.width / 2f, r.height - 13f, 0, Cream, Faded);
 
-        if (i == selected)
-            foreach (var (x, y) in new[] { (0, 0), (1, 0), (0, 1), (1, 1) }) // köşe işaretleri
-            {
-                Ui.Image(Ui.At(cell, "Mark", x * (r.width - 11), y * (r.height - 2), 11, 2), null, Cream);
-                Ui.Image(Ui.At(cell, "Mark", x * (r.width - 2), y * (r.height - 11), 2, 11), null, Cream);
-            }
+        if (i == selected) Corners(cell, r.size, 11f, focus < 0 ? Cream : new Color(Cream.r, Cream.g, Cream.b, 0.4f));
         var button = cell.gameObject.AddComponent<Button>();
         button.targetGraphic = hit;
         button.transition = Selectable.Transition.None;
@@ -223,6 +259,7 @@ public class WeaponTreeUI : MonoBehaviour
         var price = Price.Of(w.color, node.unlockCost);
         var fill = !owned && !GameState.Instance.CanAfford(price) ? new Color32(0x8E, 0x84, 0x7C, 0xFF) : (Color32)dark;
         var b = Ui.Plaque(content, "Act", 340, 205, 120, 17, fill, Act);
+        paper.Add(((RectTransform)b.transform, Act));
         if (owned) Ui.Line((RectTransform)b.transform, "Label", 0, 2, 120, equipped ? Loc.T("TURADA", "EQUIPPED") : Loc.T("TURA AL", "EQUIP"), TextAlignmentOptions.Center, Cream);
         else
         {
@@ -247,9 +284,12 @@ public class WeaponTreeUI : MonoBehaviour
         if (w.colored) Ui.Pips(r, 50, 8, level, max, w.DisplayColor, PipOff);
         else Ui.Pips(r, 4, 13, level, max, SoftInk, PipOff); // dört renkli fiyat geniş, kutular yazının altında
         if (price.Valid) PriceTag(r, price, 129, 4, 1, Ink, new Color32(0xA0, 0x92, 0x84, 0xFF));
-        Ui.RowButton(r, img, new Color32(0xD8, 0xAC, 0x58, 0x70), can, () =>
+        Ui.RowButton(r, img, new Color32(0xD8, 0xAC, 0x58, 0x70), can, Buy);
+        paper.Add((r, can ? Buy : null));
+
+        void Buy()
         {
             if (GameState.Instance.TryPurchase(price, apply)) Sfx.Play(Sfx.Lib?.uiClick, 0.6f);
-        });
+        }
     }
 }

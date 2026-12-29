@@ -1,9 +1,8 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// Ara sahneyi geçme: boşluk basılı tutulur, sahne mavi "ileri sar" ekranının arkasında hızla sonuna kadar oynar.
+// Ara sahneyi geçme: boşluk (kolda B) basılı tutulur, sahne mavi "ileri sar" ekranının arkasında hızla sonuna kadar oynar.
 // Sahne gerçekten oynadığı için oyunun durumu bozulmaz: kapı, parça, kaset, konuşma hepsi olması gereken yerde kalır.
 // Kendiliğinden kurulur, sahne değişince de yaşar.
 public class SceneSkip : MonoBehaviour
@@ -67,7 +66,7 @@ public class SceneSkip : MonoBehaviour
         if (On) { Wind(dt); return; }
         cover.alpha = Mathf.MoveTowards(cover.alpha, 0f, dt / 0.25f);
 
-        bool key = Keyboard.current != null && Keyboard.current.spaceKey.isPressed;
+        bool key = Controls.SkipHeld;
         if (!Playing || GamePause.IsPaused)
         {
             if (!Playing) playing = 0f;
@@ -103,7 +102,8 @@ public class SceneSkip : MonoBehaviour
     private void ShowHint(bool on)
     {
         if (hint == null) BuildHint();
-        if (on && !hint.gameObject.activeSelf) hint.GetComponentInChildren<TextMeshProUGUI>().text = Loc.T("Boşluğu tut: Geç", "Hold Space: Skip");
+        if (on && !hint.gameObject.activeSelf) hint.GetComponentInChildren<TextMeshProUGUI>().text = Controls.Pad
+            ? Loc.T($"{Controls.B} basılı tut: Geç", $"Hold {Controls.B}: Skip") : Loc.T("Boşluğu tut: Geç", "Hold Space: Skip");
         hint.gameObject.SetActive(on);
         bar.sizeDelta = new Vector2(HintWidth * Mathf.Clamp01(held / HoldTime), 2f);
     }

@@ -58,7 +58,7 @@ public class HomeInsert : Interactable
     protected override void NearChanged(bool isNear)
     {
         near = isNear;
-        if (near) HubHud.SetHint(this, Loc.T("E: Tak", "E: Insert"));
+        if (near) HubHud.SetHint(this, Loc.T("{E}: Tak", "{E}: Insert"));
         else HubHud.ClearHint(this);
     }
 

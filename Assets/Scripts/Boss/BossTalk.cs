@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using static TalkLine;
 
 // Renk boss'larıyla çocuğun iki konuşması (docs/DIYALOG_YENI.md): biri kasetin dalgalarından önce (BossVisit), biri dalgalar bitince (BossArena).
@@ -75,9 +74,7 @@ public class BossTalk : MonoBehaviour
 
     private void OnDestroy() => Busy = false;
 
-    private bool Pressed => SceneSkip.On || (!GamePause.IsPaused && Time.frameCount > pausedFrame + 1
-        && ((Keyboard.current != null && (Keyboard.current.eKey.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame))
-            || (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)));
+    private bool Pressed => SceneSkip.On || (!GamePause.IsPaused && Time.frameCount > pausedFrame + 1 && Controls.Advance);
 
     // P: boss, K: çocuk (EnemyColor sırası)
     private static TalkLine[] Before(int color) => color switch

@@ -57,7 +57,7 @@ public class HomeExit : Interactable
             c.a = 0.75f + 0.25f * Mathf.Sin(Time.time * 2.2f);
             seam.color = c;
         }
-        if (near) HubHud.SetHint(this, flashing ? "" : Carried >= 0 ? Loc.T("E: Tak", "E: Place") : Open ? Loc.T("E: Çık", "E: Leave") : Loc.T("Kilitli", "Locked"));
+        if (near) HubHud.SetHint(this, flashing ? "" : Carried >= 0 ? Loc.T("{E}: Tak", "{E}: Place") : Open ? Loc.T("{E}: Çık", "{E}: Leave") : Loc.T("Kilitli", "Locked"));
     }
 
     protected override void NearChanged(bool isNear)

@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.Rendering.Universal;
 
 // Açılış (GDD 1.1), gerçek ev: farları sönük bir araç gelir, yüzünü göstermeyen kurye kutuyu bırakıp kaçar. Çocuk çıkar,
@@ -53,7 +52,7 @@ public class HomeCargo : MonoBehaviour
     private bool holding;     // kaset çocuğun başının üstünde
     private float twitchTimer;
 
-    private static bool Fast => SceneSkip.On || (Keyboard.current != null && Keyboard.current.eKey.isPressed); // boşluk basılı tutulunca sahne geçilir (SceneSkip)
+    private static bool Fast => SceneSkip.On || Controls.FastHeld; // boşluk basılı tutulunca sahne geçilir (SceneSkip)
     private static float Delta => Time.deltaTime * (Fast ? FastRate : 1f);
 
     // Tuval pikseli → dünya

@@ -15,7 +15,7 @@ Oyunun adı (karar, 26 Aralık 2026): **Chroma Rush**. Eski çalışma adı Dör
 - **Tür:** Top-down arena shooter, ölümler arası kalıcı gelişim (roguelite)
 - **Motor:** Unity 6, Universal 2D (URP)
 - **Platform:** Tarayıcı (WebGL), itch.io
-- **Kontrol:** Klavye ve fare
+- **Kontrol:** Klavye ve fare ya da kol
 - **Hedef oyuncu:** Arka planda video açıkken bile oynanabilen, kısa turlu, rahat ama aksiyonlu bir oyun arayan oyuncu
 - **İlham:** Color Theory (Ayaz Jam 2026) görsel dili; Hades ve Brotato'daki oda/arena döngüsü; eski tüplü televizyon ekranı
 
@@ -117,7 +117,19 @@ Oyuncunun iki büyük kararı vardır: arenada "elimdekiyle çıkayım mı, daha
 | Fare (stand ekranlarında) | Satın alma ve silah seçme |
 | Esc | Duraklatma / açık paneli kapatma |
 
-Unity'nin yeni Input System paketi kullanılır.
+**Kol (karar, 29 Aralık 2026):** son kullanılan cihaz geçerlidir; ekrandaki tuş yazıları ona göre değişir, kolla oynarken fare imleci gizlenir ve nişan yönünde artı durur.
+
+| Kol | Ne yapar |
+|---|---|
+| Sol çubuk | Hareket; menülerde gezme (yön tuşları da olur) |
+| Sağ çubuk | Nişan alma; bırakınca son yön kalır |
+| RT / LT | Ateş / atılma |
+| LB / RB | Önceki / sonraki silah |
+| A | Etkileşim, seçme, konuşmayı geçme (klavyedeki E). Silah ekranında açık silahta sağdaki kâğıda geçer |
+| B | Geri; ara sahnede basılı tutunca sahneyi geçer |
+| Start | Duraklatma |
+
+Unity'nin yeni Input System paketi kullanılır; bütün cihazlar `Controls` sınıfından okunur.
 
 ---
 
@@ -917,10 +929,11 @@ Assets/
 - Tüpten orb geri almak, bir rengin orb'unu başka renk tüpe yüklemek
 - Ayrı bir giriş menüsü (oda menünün yerini tutar)
 - Yakın dövüş, taret, arkaya dizilen takipçiler
-- Online skor tablosu, mobil kontrol
+- Online skor tablosu
 
 ## 20. Belki sonra
 
+- Sırayla (karar, 29 Aralık 2026): Android sürümü (itch.io'dan APK, dokunmatik iki çubuk), sonra Mac ve Linux sürümleri.
 - Silahların geliştikçe yeni yetenek kazanması (örneğin 3. seviye Pompalı'nın saçmaları seker, Şimşek bir zincir daha sıçrar). 0.41'de konuşuldu, işi büyütmemek için sonraya kaldı.
 - Elit düşmanlar (Bekçi dışında), nadir eşyalar (kalp, mıknatıs, bomba)
 - Oynanabilir farklı karakterler

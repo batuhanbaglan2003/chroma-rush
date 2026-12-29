@@ -9,7 +9,7 @@ public class UpgradeStand : Interactable
 
     protected override void NearChanged(bool near)
     {
-        if (near) HubHud.SetHint(this, Loc.T("E: Gelişim", "E: Upgrades"));
+        if (near) HubHud.SetHint(this, Loc.T("{E}: Gelişim", "{E}: Upgrades"));
         else HubHud.ClearHint(this);
     }
 }

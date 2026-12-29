@@ -90,7 +90,7 @@ public class HomeCassette : Interactable
         Refresh();
     }
 
-    private void SetHint() => HubHud.SetHint(this, !isOpen ? Loc.T("E: Aç", "E: Open") : Taken ? Loc.T("E: Kapat", "E: Close") : Loc.T("E: Al", "E: Take"));
+    private void SetHint() => HubHud.SetHint(this, !isOpen ? Loc.T("{E}: Aç", "{E}: Open") : Taken ? Loc.T("{E}: Kapat", "{E}: Close") : Loc.T("{E}: Al", "{E}: Take"));
 
     // Kaset çocuğun başının üstüne yükselir, kısa süre durur, kucağına iner
     private IEnumerator Rise()

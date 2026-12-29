@@ -1,7 +1,6 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // Bitiş ekranı: son sahne bitince (ya da geçilince) gelir. Televizyondaki Bulut kutlar, salondaki arcade makinesinin
@@ -19,8 +18,7 @@ public class FinishScreen : MonoBehaviour
     private TextMeshProUGUI line, hint;
     private float waveUntil;
 
-    private static bool Pressed => !SceneSkip.On && ((Keyboard.current != null && (Keyboard.current.eKey.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame
-        || Keyboard.current.enterKey.wasPressedThisFrame)) || (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame));
+    private static bool Pressed => !SceneSkip.On && (Controls.Advance || Controls.Enter);
 
     public static void Show()
     {
@@ -63,7 +61,7 @@ public class FinishScreen : MonoBehaviour
         machine.color = chained.color = Color.clear;
 
         line = Text("Line", 194f, 40f, "", 11f, Ui.White);
-        hint = Text("Hint", 240f, 18f, Loc.T("E: Eve dön", "E: Back home"), 11f, Ui.Soft);
+        hint = Text("Hint", 240f, 18f, "", 11f, Ui.Soft);
         hint.enabled = false;
     }
 
@@ -90,6 +88,7 @@ public class FinishScreen : MonoBehaviour
 
     private void Update()
     {
+        hint.text = Controls.Keys(Loc.T("{E}: Eve dön", "{E}: Back home"));
         // Kareler: bakar, göz kırpar, el sallar (2)
         float t = Time.unscaledTime;
         int f = t < waveUntil ? 2 + (int)(t / 0.28f) % 2 : t % 3.2f < 0.14f ? 1 : 0;

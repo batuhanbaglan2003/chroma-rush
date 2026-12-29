@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // Ana menü (GDD 13): masada dört kaset. Seçilen kalkar, basılınca konsola takılır ve oyun açılır.
@@ -220,19 +219,18 @@ public class MainMenu : MonoBehaviour
 
     private void Update()
     {
-        var kb = Keyboard.current;
-        if (kb != null && ask != null) AskKeys(kb);
-        else if (kb != null && Ready)
+        if (ask != null) AskKeys();
+        else if (Ready)
         {
-            int dx = (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame ? 1 : 0) - (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame ? 1 : 0);
-            if (picking && kb.escapeKey.wasPressedThisFrame) Back();
+            int dx = Controls.MenuX;
+            if (picking && Controls.Back) Back();
             else if (dx != 0)
             {
                 int next = selected;
                 do next = (next + dx + tapes.Count) % tapes.Count; while (tapes[next].dead);
                 Select(next);
             }
-            else if (kb.enterKey.wasPressedThisFrame && !kb.altKey.isPressed || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.eKey.wasPressedThisFrame) Choose();
+            else if (Controls.Confirm || Controls.Space) Choose();
         }
 
         if (!busy) Arrange(Time.unscaledDeltaTime * 7f);
@@ -400,12 +398,12 @@ public class MainMenu : MonoBehaviour
         }
     }
 
-    private void AskKeys(Keyboard kb)
+    private void AskKeys()
     {
-        if (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame) Mark(false);
-        else if (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame) Mark(true);
-        else if (kb.escapeKey.wasPressedThisFrame) Answer(false);
-        else if (kb.enterKey.wasPressedThisFrame && !kb.altKey.isPressed || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame) Answer(yes);
+        if (Controls.Left) Mark(false);
+        else if (Controls.Right) Mark(true);
+        else if (Controls.Back) Answer(false);
+        else if (Controls.Enter || Controls.Space) Answer(yes);
     }
 
     // Soru açıkken Esc onu kapatır, ayarları açmaz (PauseMenu bakar)

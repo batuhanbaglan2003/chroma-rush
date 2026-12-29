@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Pool;
 
-// Silahı fareye çevirir, sol tık basılıyken ateş eder (GDD 6).
+// Silahı fareye (kolda sağ çubuğun yönüne) çevirir, sol tık basılıyken ateş eder (GDD 6).
 // Tura götürülen 3 silah arasında 1-3 tuşları ya da fare tekerleğiyle geçiş yapılır: 1 her zaman temel silah.
 // Renkli silahlar kendi rengindeki orb'ları mermi olarak harcar, orb bitince temel silaha geçilir (GDD 6.1).
 // Mermi dengesi: bir orb her dalgada aynı sayıda atış verir. Orb değeri büyüdükçe (1, 3, 10, 25)
@@ -113,6 +113,7 @@ public class WeaponController : MonoBehaviour
     private void OnEnable() => attackAction.Enable();
     private void OnDisable()
     {
+        if (reticle != null) reticle.enabled = false;
         attackAction.Disable();
         CancelCharge();
     }
@@ -123,6 +124,7 @@ public class WeaponController : MonoBehaviour
 
         Aim();
         HandleSwitching();
+        ShowReticle();
         UpdateFeedback();
 
         // Bekleme süresi silah değişince sıfırlanmaz: Sniper'dan hızlı silaha geçip hile yapılmasın.
@@ -225,7 +227,7 @@ public class WeaponController : MonoBehaviour
         if (gunSprite != null && slots.Count > 0 && Weapon.RestSprite != null) gunSprite.sprite = Weapon.RestSprite;
     }
 
-    private Vector2 AimDir
+    public Vector2 AimDir
     {
         get
         {
@@ -305,20 +307,48 @@ public class WeaponController : MonoBehaviour
             if (scroll > 0.1f) Select((current + 1) % slots.Count);
             else if (scroll < -0.1f) Select((current - 1 + slots.Count) % slots.Count);
         }
+
+        int step = Controls.PadSwitch;
+        if (step != 0) Select((current + step + slots.Count) % slots.Count);
     }
 
     private void Aim()
     {
-        if (Mouse.current == null) return;
-
-        Vector3 mouseWorld = cam.ScreenToWorldPoint(CrtEffect.CorrectScreenPoint(Mouse.current.position.ReadValue()));
-        Vector2 dir = mouseWorld - gunPivot.position;
+        Vector2 dir = Vector2.zero;
+        if (Controls.Pad) dir = Controls.AimStick; // bırakılınca son yön kalır
+        else if (Mouse.current != null)
+            dir = cam.ScreenToWorldPoint(CrtEffect.CorrectScreenPoint(Mouse.current.position.ReadValue())) - gunPivot.position;
         if (dir.sqrMagnitude < 0.0001f) return;
 
         float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
         gunPivot.rotation = Quaternion.Euler(0, 0, angle);
         // Sola nişan alınca silah ters dönmesin diye dikeyde çeviriyoruz.
         gunPivot.localScale = new Vector3(1, dir.x < 0 ? -1 : 1, 1);
+    }
+
+    // Kolla oynarken nişan yönünde, silahın renginde artı (farede imlecin kendisi, GameCursor)
+    private const float ReticleDistance = 3.5f;
+    private static readonly Sprite[] reticles = new Sprite[5];
+    private SpriteRenderer reticle;
+
+    private void ShowReticle()
+    {
+        if (reticle == null)
+        {
+            if (!Controls.Pad) return;
+            var proto = bulletPrefab.GetComponent<SpriteRenderer>();
+            reticle = new GameObject("Reticle").AddComponent<SpriteRenderer>();
+            reticle.sharedMaterial = proto.sharedMaterial;
+            reticle.sortingLayerID = proto.sortingLayerID;
+            reticle.sortingOrder = proto.sortingOrder + 5;
+        }
+        reticle.enabled = Controls.Pad;
+        if (!Controls.Pad) return;
+        int i = Weapon != null && Weapon.colored ? 1 + (int)Weapon.color : 0;
+        if (reticles[i] == null)
+            reticles[i] = Sprite.Create(Resources.Load<Texture2D>("Cursors"), new Rect((2 + i) * 32, 0, 32, 32), new Vector2(0.5f, 0.5f), 32f);
+        reticle.sprite = reticles[i];
+        reticle.transform.position = (Vector2)gunPivot.position + AimDir * ReticleDistance;
     }
 
     // Silahın tuşu: temel silah 1, renkli silahlar renklerine göre 2-5

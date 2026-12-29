@@ -1,6 +1,5 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 // TV'nin önündeki minder (5d): E ile oturulur, çocuk kolu alır, kamera ekrana yaklaşır,
 // ekranda kaset seçilir, kamera ekranın içine girer ve oyun başlar. Kendi kaseti genel arenayı,
@@ -47,7 +46,7 @@ public class HomeSeat : Interactable
 
     protected override void NearChanged(bool near)
     {
-        if (near) HubHud.SetHint(this, Loc.T("E: Oyna", "E: Play"));
+        if (near) HubHud.SetHint(this, Loc.T("{E}: Oyna", "{E}: Play"));
         else HubHud.ClearHint(this);
     }
 
@@ -94,35 +93,30 @@ public class HomeSeat : Interactable
 
         while (true)
         {
-            var k = Keyboard.current;
-            if (k != null)
+            int move = Controls.MenuX;
+            if (move != 0)
             {
-                int move = (k.dKey.wasPressedThisFrame || k.rightArrowKey.wasPressedThisFrame ? 1 : 0)
-                         - (k.aKey.wasPressedThisFrame || k.leftArrowKey.wasPressedThisFrame ? 1 : 0);
-                if (move != 0)
+                if (onArcade && ArcadeOpen && core != null) onCore = move > 0;
+                else
                 {
-                    if (onArcade && ArcadeOpen && core != null) onCore = move > 0;
-                    else
-                    {
-                        selected = Mathf.Clamp(selected + move, 0, cassettes.Length - 1);
-                        onArcade = false;
-                    }
+                    selected = Mathf.Clamp(selected + move, 0, cassettes.Length - 1);
+                    onArcade = false;
                 }
-                if (arcade != null && (k.sKey.wasPressedThisFrame || k.downArrowKey.wasPressedThisFrame)) onArcade = true;
-                if (k.wKey.wasPressedThisFrame || k.upArrowKey.wasPressedThisFrame) onArcade = false;
-                if (k.escapeKey.wasPressedThisFrame) break;
-                if (k.eKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame)
+            }
+            if (arcade != null && Controls.Down) onArcade = true;
+            if (Controls.Up) onArcade = false;
+            if (Controls.Back) break;
+            if (Controls.Confirm || Controls.Space)
+            {
+                if (onArcade ? ArcadeOpen : CanPlay(selected) && !Finished(selected)) { yield return Enter(); yield break; }
+                if (!onArcade && Finished(selected))
                 {
-                    if (onArcade ? ArcadeOpen : CanPlay(selected) && !Finished(selected)) { yield return Enter(); yield break; }
-                    if (!onArcade && Finished(selected))
-                    {
-                        HubHud.SeatHint = ColorName(ColorOf(selected)) + Loc.T(" kaset", " tape") + "\n" + Loc.T("A D: değiştir   E: oyna   Esc: geri", "A D: change   E: play   Esc: back");
-                        yield return replay.Choose(ColorOf(selected));
-                        if (replay.Chosen >= 0) { yield return Enter(); yield break; }
-                        continue;
-                    }
-                    shake = 0.25f; // kilitli: yerinde titrer
+                    HubHud.SeatHint = ColorName(ColorOf(selected)) + Loc.T(" kaset", " tape") + "\n" + Loc.T("{AD}: değiştir   {E}: oyna   {ESC}: geri", "{AD}: change   {E}: play   {ESC}: back");
+                    yield return replay.Choose(ColorOf(selected));
+                    if (replay.Chosen >= 0) { yield return Enter(); yield break; }
+                    continue;
                 }
+                shake = 0.25f; // kilitli: yerinde titrer
             }
             shake = Mathf.Max(0f, shake - Time.deltaTime);
             Place();
@@ -191,7 +185,7 @@ public class HomeSeat : Interactable
     // Seçili kasetin ne olduğu ve tuşlar
     private string Label()
     {
-        string go = Loc.T("E: oyna", "E: play");
+        string go = Loc.T("{E}: oyna", "{E}: play");
         if (!night) return go;
         bool can = onArcade ? ArcadeOpen : CanPlay(selected);
         string name;
@@ -200,11 +194,11 @@ public class HomeSeat : Interactable
         else if (Finished(selected))
         {
             name = ColorName(ColorOf(selected)) + Loc.T(" kaset", " tape");
-            go = Loc.T("E: seç", "E: pick");
+            go = Loc.T("{E}: seç", "{E}: pick");
         }
         else name = ColorName(ColorOf(selected)) + (can ? Loc.T(" görev: yalnız ", " mission: only ") + ColorName(ColorOf(selected)).ToLowerInvariant() + Loc.T(" ve beyaz silah", " and white weapons") : Loc.T(" kaset", " tape"));
-        string keys = Loc.T("A D: değiştir   ", "A D: change   ") + (can ? go : Loc.T("Kilitli", "Locked"));
-        if (ArcadeOpen && !onArcade) keys += Loc.T("   S: arcade", "   S: arcade");
+        string keys = Loc.T("{AD}: değiştir   ", "{AD}: change   ") + (can ? go : Loc.T("Kilitli", "Locked"));
+        if (ArcadeOpen && !onArcade) keys += Loc.T("   {S}: arcade", "   {S}: arcade");
         return name + "\n" + keys;
     }
 

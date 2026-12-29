@@ -64,8 +64,7 @@ public class PlayerController : MonoBehaviour
         if (GamePause.IsPaused) return;
 
         cooldownTimer -= Time.deltaTime;
-        bool pressed = (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
-                    || (Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame);
+        bool pressed = Controls.Dash;
         if (pressed && cooldownTimer <= 0f && dashTimer <= 0f) dashQueued = true;
 
         if (dashTimer > 0f)
@@ -108,7 +107,8 @@ public class PlayerController : MonoBehaviour
     {
         // Hareket tuşuna basılıyorsa o yöne, yoksa nişan yönüne
         dashDir = moveInput;
-        if (dashDir.sqrMagnitude < 0.01f && cam != null && Mouse.current != null)
+        if (dashDir.sqrMagnitude < 0.01f && Controls.Pad && TryGetComponent(out WeaponController weapons)) dashDir = weapons.AimDir;
+        else if (dashDir.sqrMagnitude < 0.01f && cam != null && Mouse.current != null)
             dashDir = (Vector2)(cam.ScreenToWorldPoint(CrtEffect.CorrectScreenPoint(Mouse.current.position.ReadValue())) - transform.position);
         if (dashDir.sqrMagnitude < 0.0001f) dashDir = Vector2.right;
         dashDir.Normalize();

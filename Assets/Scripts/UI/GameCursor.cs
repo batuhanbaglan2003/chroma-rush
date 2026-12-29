@@ -35,10 +35,15 @@ public class GameCursor : MonoBehaviour
         }
     }
 
-    private void OnDestroy() => Cursor.SetCursor(null, Vector2.zero, CursorMode.Auto);
+    private void OnDestroy()
+    {
+        Cursor.visible = true;
+        Cursor.SetCursor(null, Vector2.zero, CursorMode.Auto);
+    }
 
     private void Update()
     {
+        if (Cursor.visible == Controls.Pad) Cursor.visible = !Controls.Pad; // kolla oynarken gizli
         if (Time.unscaledTime >= nextLook) // her karede aramaya gerek yok
         {
             nextLook = Time.unscaledTime + 0.06f;

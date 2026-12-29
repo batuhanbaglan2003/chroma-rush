@@ -1,7 +1,6 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.Rendering.Universal;
 
 // Son sahne (SENARYO 12), gerçek ev: annesi içeri çağırır, gece olur. Kutunun dibinden tozlu bir kaset daha çıkar;
@@ -38,10 +37,9 @@ public class HomeEnding : MonoBehaviour
     private int first, count; // ekranda dönen kareler
     private float frameTime;
 
-    private static bool Fast => SceneSkip.On || (Keyboard.current != null && Keyboard.current.eKey.isPressed); // boşluk basılı tutulunca sahne geçilir (SceneSkip)
+    private static bool Fast => SceneSkip.On || Controls.FastHeld; // boşluk basılı tutulunca sahne geçilir (SceneSkip)
     private static float Step => Time.deltaTime * (Fast ? FastRate : 1f);
-    private static bool Pressed => SceneSkip.On || !GamePause.IsPaused && ((Keyboard.current != null && (Keyboard.current.eKey.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame))
-        || (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame));
+    private static bool Pressed => SceneSkip.On || !GamePause.IsPaused && Controls.Advance;
 
     public static IEnumerator Wait(float time)
     {

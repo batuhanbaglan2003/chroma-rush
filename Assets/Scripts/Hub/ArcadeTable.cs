@@ -115,7 +115,7 @@ public class ArcadeTable : Interactable
 
     protected override void NearChanged(bool near)
     {
-        if (near) HubHud.SetHint(this, chained ? Loc.T("Kilitli", "Locked") : Loc.T("E: Arcade", "E: Arcade"));
+        if (near) HubHud.SetHint(this, chained ? Loc.T("Kilitli", "Locked") : Loc.T("{E}: Arcade", "{E}: Arcade"));
         else HubHud.ClearHint(this);
     }
 }

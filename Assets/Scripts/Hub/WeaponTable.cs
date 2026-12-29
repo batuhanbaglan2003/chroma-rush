@@ -9,7 +9,7 @@ public class WeaponTable : Interactable
 
     protected override void NearChanged(bool near)
     {
-        if (near) HubHud.SetHint(this, Loc.T("E: Silahlar", "E: Weapons"));
+        if (near) HubHud.SetHint(this, Loc.T("{E}: Silahlar", "{E}: Weapons"));
         else HubHud.ClearHint(this);
     }
 }

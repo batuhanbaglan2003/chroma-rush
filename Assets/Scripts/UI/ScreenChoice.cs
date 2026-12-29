@@ -1,7 +1,6 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 // TV'nin başına ilk oturuşta iki ekran görünümü tanıtılır (GDD 14.7): sağ-sol canlı değiştirir, E seçer.
 // Sonradan F8'le ya da duraklatma menüsünden değişir. Seçim cihaza yazılır, bir daha sorulmaz.
@@ -26,23 +25,20 @@ public static class ScreenChoice
         row.Pressed = CrtEffect.ToggleStyle;
         row.Build(Loc.T("Ekran", "Screen"), Width, RowHeight);
         row.Select(true);
-        Ui.Text(Ui.Rect(panel, "Keys", new Vector2(0.5f, 0f), new Vector2(0f, 7f), new Vector2(Width, 16f)),
-            Loc.T("A D: değiştir   E: seç   Sonra: F8", "A D: change   E: pick   Later: F8"), 11, TextAlignmentOptions.Center);
+        var keys = Ui.Text(Ui.Rect(panel, "Keys", new Vector2(0.5f, 0f), new Vector2(0f, 7f), new Vector2(Width, 16f)),
+            "", 11, TextAlignmentOptions.Center);
         yield return null;
 
         while (true)
         {
-            var k = Keyboard.current;
-            if (k != null)
+            if (Controls.MenuX != 0)
             {
-                if (k.aKey.wasPressedThisFrame || k.dKey.wasPressedThisFrame || k.leftArrowKey.wasPressedThisFrame || k.rightArrowKey.wasPressedThisFrame)
-                {
-                    CrtEffect.ToggleStyle();
-                    Sfx.Play(Sfx.Lib?.uiClick, 0.6f);
-                }
-                if (k.eKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame || k.escapeKey.wasPressedThisFrame) break;
+                CrtEffect.ToggleStyle();
+                Sfx.Play(Sfx.Lib?.uiClick, 0.6f);
             }
+            if (Controls.Confirm || Controls.Space || Controls.Back) break;
             row.Refresh(); // F8 de değiştirebilir
+            keys.text = Controls.Keys(Loc.T("{AD}: değiştir   {E}: seç   ", "{AD}: change   {E}: pick   ")) + (Controls.Pad ? "" : Loc.T("Sonra: F8", "Later: F8"));
             yield return null;
         }
         PlayerPrefs.SetInt(AskedKey, 1);

@@ -133,8 +133,7 @@ public class HomeChild : MonoBehaviour
     {
         cooldownTimer -= Time.deltaTime;
         if (frozen) { StopDash(); return; }
-        bool pressed = (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
-                    || (Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame);
+        bool pressed = Controls.Dash;
         if (pressed && cooldownTimer <= 0f && dashTimer <= 0f) dashQueued = true;
         if (dashTimer <= 0f) return;
         ghostTimer -= Time.deltaTime;

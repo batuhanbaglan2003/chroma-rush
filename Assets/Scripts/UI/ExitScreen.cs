@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 // Masadaki disketin menüsü (GDD 12): oyun zaten kendiliğinden kaydedilir, burada yalnız ne yapılacağı sorulur.
 // Devam et, ana menü ya da oyunu kapat. Tarayıcıdaki oyun kendini kapatamaz, orada son satır yoktur.
@@ -80,13 +79,11 @@ public class ExitScreen : MonoBehaviour
 
     private void Update()
     {
-        var k = Keyboard.current;
-        if (!open || k == null || Time.frameCount == openedFrame) return; // masadaki E ilk satıra da basmasın
-        int dy = (k.downArrowKey.wasPressedThisFrame || k.sKey.wasPressedThisFrame ? 1 : 0)
-               - (k.upArrowKey.wasPressedThisFrame || k.wKey.wasPressedThisFrame ? 1 : 0);
+        if (!open || Time.frameCount == openedFrame) return; // masadaki E ilk satıra da basmasın
+        int dy = Controls.MenuY;
         if (dy != 0) Select((selected + dy + rows.Count) % rows.Count);
-        if (k.escapeKey.wasPressedThisFrame) Close();
-        else if (k.eKey.wasPressedThisFrame || k.numpadEnterKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame && !k.altKey.isPressed) rows[selected].Pressed();
+        if (Controls.Back) Close();
+        else if (Controls.Confirm) rows[selected].Pressed();
     }
 
     private void Select(int index)

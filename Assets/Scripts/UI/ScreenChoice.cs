@@ -10,7 +10,7 @@ public static class ScreenChoice
     private const float Width = 224f, RowHeight = 22f;
     static readonly Color OsdBlue = new Color32(0x26, 0x2E, 0x86, 0xF2);
 
-    public static bool Needed => PlayerPrefs.GetInt(AskedKey, 0) == 0;
+    public static bool Needed => !Application.isMobilePlatform && PlayerPrefs.GetInt(AskedKey, 0) == 0;
 
     public static IEnumerator Ask()
     {
@@ -36,7 +36,7 @@ public static class ScreenChoice
                 CrtEffect.ToggleStyle();
                 Sfx.Play(Sfx.Lib?.uiClick, 0.6f);
             }
-            if (Controls.Confirm || Controls.Space || Controls.Back) break;
+            if (Controls.Confirm || Controls.Space || Controls.Back || Controls.Tap) break;
             row.Refresh(); // F8 de değiştirebilir
             keys.text = Controls.Keys(Loc.T("{AD}: değiştir   {E}: seç   ", "{AD}: change   {E}: pick   ")) + (Controls.Pad ? "" : Loc.T("Sonra: F8", "Later: F8"));
             yield return null;

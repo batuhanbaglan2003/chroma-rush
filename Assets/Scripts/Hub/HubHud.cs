@@ -22,6 +22,7 @@ public class HubHud : MonoBehaviour
     // TV başında, seçilen kasetin adı ve tuşlar (HomeSeat); boşsa kutu görünmez
     public static string SeatHint { get; set; } = "";
 
+    public static string Hint => hint;
     public static void SetHint(object owner, string text) { hintOwner = owner; hint = text; }
     public static void ClearHint(object owner) { if (hintOwner == owner) { hintOwner = null; hint = ""; } }
 
@@ -98,7 +99,8 @@ public class HubHud : MonoBehaviour
         for (int i = 0; i < 4; i++) wallet.Set(i, s.wallet[i] - pending[i]);
 
         string shown = HomeSeat.IsSeated ? SeatHint : hidden ? "" : hint;
-        hintText.text = Controls.Keys(shown); // {E} → kullanılan cihazın tuşu
+        shown = Controls.Hint(shown);
+        hintText.text = shown; // {E} → kullanılan cihazın tuşu
         hintBox.gameObject.SetActive(shown.Length > 0);
         hintBox.sizeDelta = new Vector2(HomeSeat.IsSeated ? 230f : 200f, shown.Contains('\n') ? 34f : 18f);
 

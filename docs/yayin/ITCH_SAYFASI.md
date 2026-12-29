@@ -9,7 +9,7 @@
 | Release status | Released |
 | Pricing | $0 or donate (önerilen 2 $) |
 | Embed | 960 x 540, tam ekran düğmesi açık |
-| Gameplay video or trailer | https://www.youtube.com/watch?v=0WYCPNr8IBo (açıklamanın en üstünde de gömülü) |
+| Gameplay video or trailer | https://www.youtube.com/watch?v=dVJPpEh3qNY (açıklamadaki televizyonun altında sayfada oynayan kutu var; televizyon bağlantı değil, bağlantı olunca tıklayınca kızarıyordu). İlk trailer: 0WYCPNr8IBo |
 | Genre | Shooter |
 | Tags | pixel-art, top-down-shooter, roguelite, boss-battle, retro, crt, singleplayer |
 | Languages | English, Turkish |
@@ -44,9 +44,9 @@ Tema: çocuğun masası. Önizleme: `docs/yayin/onizleme_itch.html`
 |---|---|
 | `itch/masa.png` | Arka plan, yan yana döşenir |
 | `itch/afis.png` | Üst afiş (banner) |
-| `itch/televizyon.gif`, `itch/not.png`, `itch/kablolar.png`, `itch/kasetler.png`, `itch/kartlar.png`, `itch/cikartma.png`, `itch/kontroller.png`, `itch/ekstra.png` | Açıklamanın içine bu sırayla, alt yazılarıyla |
+| `itch/not.png`, `itch/trailer_tv.gif`, tek satırda `itch/trailer_sol.gif` + YouTube kutusu + `itch/trailer_sag.gif`, `itch/trailer_alt.gif`, `itch/kablolar.png`, `itch/sonboss.png`, `itch/bosslar.gif`, `itch/kartlar.png`, `itch/arena.gif`, `itch/cikartma.png`, `itch/kontroller.png`, `itch/ekstra.png` | Açıklamanın içine bu sırayla, alt yazılarıyla |
 | Sayfa metni | Düz yazı konmaz; görsellerin alt yazısı (alt text) olur |
 | `0_kapak.png` (630 x 500) | Cover image |
 | `1_oda.png` ... `6_yatak_odasi.png` | Screenshots |
 
-Son boss'un görüntüsü ve adı konmaz, sürpriz kalsın.
+Son boss sayfada görünür ama adı yazılmaz. Yeni görsellerin kaynağı: `docs/mockups/itch/` (trailer bölümü: `ust.html`, `ust.sh`).

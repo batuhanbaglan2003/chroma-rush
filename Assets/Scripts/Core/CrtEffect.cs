@@ -60,9 +60,9 @@ public class CrtEffect : MonoBehaviour
         SetStyle(WantedStyle(SceneManager.GetActiveScene()));
     }
 
-    // Son seçilen mod (oyun kaydından ayrı anahtar). Ana menüde TV kasası yok: masa sığmıyor, F8 de çalışmaz
+    // Son seçilen mod (oyun kaydından ayrı anahtar). Ana menüde TV kasası yok: masa sığmıyor, F8 de çalışmaz. Telefonda hiç yok: alt paneli başparmakların yerine gelir
     private static bool InMenu(Scene scene) => scene.name == SceneLoader.Menu;
-    private static int WantedStyle(Scene scene) => !InMenu(scene) && PlayerPrefs.GetInt("crt_style", 0) == 1 ? 1 : 0;
+    private static int WantedStyle(Scene scene) => !Application.isMobilePlatform && !InMenu(scene) && PlayerPrefs.GetInt("crt_style", 0) == 1 ? 1 : 0;
 
     private void OnDestroy()
     {
@@ -123,6 +123,7 @@ public class CrtEffect : MonoBehaviour
 
         // Tüp ekranının kumlu dokusu
         var grain = profile.Add<FilmGrain>(true);
+        grain.active = !Application.isMobilePlatform; // telefonda pil ve hız
         grain.type.Override(FilmGrainLookup.Thin1);
         grain.intensity.Override(0.25f);
         grain.response.Override(0.8f);
@@ -887,6 +888,7 @@ public class CrtEffect : MonoBehaviour
     public static void ToggleStyle()
     {
         if (Instance == null || InMenu(SceneManager.GetActiveScene())) return;
+        if (Application.isMobilePlatform) return;
         Instance.SetStyle((Style + 1) % 2);
         PlayerPrefs.SetInt("crt_style", Style);
     }

@@ -49,6 +49,8 @@ public class HomeChild : MonoBehaviour
         dashQueued = false;
     }
 
+    public bool CanDash => canDash;
+    public float DashReady => 1f - Mathf.Clamp01(cooldownTimer / DashCooldown);
     public Vector2 MoveInput => input;
 
     // Ara sahnede kendiliğinden yürüyüş; sıfırsa durur

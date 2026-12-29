@@ -1,0 +1,2 @@
+P="$(cygpath -m "$PWD")"; s(){ "/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless=new --disable-gpu --user-data-dir="$LOCALAPPDATA/Temp/edge_$1" --allow-file-access-from-files --hide-scrollbars --default-background-color=00000000 --window-size=$2 --virtual-time-budget=4000 --screenshot="$P/$1.png" "file:///$P/$3" 2>/dev/null; }
+s trailer 960,800 "bolum.html#t" & s sonboss 960,1070 "bolum.html#c" & wait; s tam 1240,7560 tam.html

@@ -35,6 +35,7 @@ public class HomeSeat : Interactable
     [SerializeField] private bool night;             // kopya evde: arenaya girer; gerçek evde: kopya eve geçer
 
     public static bool IsSeated { get; private set; }
+    public static bool HasArcade { get; private set; } // kasetlerin altında makine var (dokunmatikte yukarı-aşağı oku)
 
     private bool busy;
     private int selected = Own;
@@ -67,6 +68,7 @@ public class HomeSeat : Interactable
     private IEnumerator Play()
     {
         busy = IsSeated = true;
+        HasArcade = arcade != null;
         selected = HomeInsert.Fresh < 0 ? Own : HomeInsert.Fresh < Own ? HomeInsert.Fresh : HomeInsert.Fresh + 1; // yeni takılan kaset seçili gelir
         onArcade = onCore = false;
         shake = 0f;

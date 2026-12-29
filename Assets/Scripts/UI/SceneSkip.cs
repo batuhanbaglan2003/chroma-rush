@@ -25,7 +25,7 @@ public class SceneSkip : MonoBehaviour
         DontDestroyOnLoad(new GameObject("SceneSkip").AddComponent<SceneSkip>().gameObject);
     }
 
-    private static bool Playing => (HomeEnding.Playing && !FinishScreen.IsOpen) || HomePull.Playing || BossTalk.Busy
+    public static bool Playing => (HomeEnding.Playing && !FinishScreen.IsOpen) || HomePull.Playing || BossTalk.Busy
         || (!RunSummary.Busy && !HubPanels.AnyOpen && (HomeCargo.Busy || HomeReturn.Busy || HomeGuide.Busy));
 
     private void Awake()
@@ -78,7 +78,7 @@ public class SceneSkip : MonoBehaviour
         playing += dt;
         if (!key) released = true;
         held = key && released ? held + dt : 0f;
-        ShowHint((playing > ShortScene && playing < ShortScene + HintTime) || held > 0.12f);
+        ShowHint((!Controls.Touch && playing > ShortScene && playing < ShortScene + HintTime) || held > 0.12f);
         if (held < HoldTime) return;
 
         On = true;
@@ -102,7 +102,7 @@ public class SceneSkip : MonoBehaviour
     private void ShowHint(bool on)
     {
         if (hint == null) BuildHint();
-        if (on && !hint.gameObject.activeSelf) hint.GetComponentInChildren<TextMeshProUGUI>().text = Controls.Pad
+        if (on && !hint.gameObject.activeSelf) hint.GetComponentInChildren<TextMeshProUGUI>().text = Controls.Touch ? Loc.T("Basılı tut: Geç", "Hold: Skip") : Controls.Pad
             ? Loc.T($"{Controls.B} basılı tut: Geç", $"Hold {Controls.B}: Skip") : Loc.T("Boşluğu tut: Geç", "Hold Space: Skip");
         hint.gameObject.SetActive(on);
         bar.sizeDelta = new Vector2(HintWidth * Mathf.Clamp01(held / HoldTime), 2f);

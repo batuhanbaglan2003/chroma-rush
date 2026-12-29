@@ -72,6 +72,47 @@ public static class DevTools
         finally { EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Standalone, BuildTarget.StandaloneWindows64); }
     }
 
+    // Telefon sürümü (itch.io'dan indirilen APK): Builds/Android. Bitince Unity yeniden Windows hedefine döner
+    [MenuItem("Dört Tüp/Android APK al", priority = 42)]
+    public static void BuildAndroid()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) { Debug.LogWarning("[DevTools] Önce Play'den çık."); return; }
+        ApplyAndroidSettings();
+        System.IO.Directory.CreateDirectory("Builds/Android");
+        try { Build("Builds/Android/ChromaRush.apk", BuildTarget.Android, "Builds/sonuc_android.txt"); }
+        finally { EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Standalone, BuildTarget.StandaloneWindows64); }
+    }
+
+    // Yalnız yatay, 64 bit, en düşük Android 8
+    static void ApplyAndroidSettings()
+    {
+        PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android, "com.chromarush.game");
+        PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
+        PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+        PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+        PlayerSettings.allowedAutorotateToPortrait = PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+        PlayerSettings.allowedAutorotateToLandscapeLeft = PlayerSettings.allowedAutorotateToLandscapeRight = true;
+        EditorUserBuildSettings.buildAppBundle = false;
+        ApplyAndroidIcons();
+        AssetDatabase.SaveAssets();
+    }
+
+    // Telefon simgesi: yeni Android'de iki katman (arka renk, önde televizyon), eskilerde tek resim
+    static void ApplyAndroidIcons()
+    {
+        const string dir = "Assets/Art/Icon/";
+        Texture2D Load(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>(dir + name);
+        var target = UnityEditor.Build.NamedBuildTarget.Android;
+        foreach (var kind in PlayerSettings.GetSupportedIconKinds(target))
+        {
+            var icons = PlayerSettings.GetPlatformIcons(target, kind);
+            foreach (var icon in icons)
+                if (icon.maxLayerCount > 1) icon.SetTextures(Load("android_arka.png"), Load("android_on.png"));
+                else icon.SetTexture(Load("icon_512.png"));
+            PlayerSettings.SetPlatformIcons(target, kind, icons);
+        }
+    }
+
     static void Build(string path, BuildTarget target, string log)
     {
         var report = BuildPipeline.BuildPlayer(EditorBuildSettings.scenes, path, target, BuildOptions.None);

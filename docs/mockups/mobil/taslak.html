@@ -1,0 +1,32 @@
+<!doctype html><meta charset=utf-8><style>
+@font-face{font-family:m;src:url(../../../Assets/Art/Fonts/m5x7.ttf)}
+*{box-sizing:border-box}body{margin:0;background:#1b1d26;color:#eee;font:32px/1 m;width:1280px;padding:20px 40px}
+h2{font-size:48px;font-weight:400;margin:14px 0 2px}p{margin:0 0 12px;color:#aab;line-height:26px}
+.ph{position:relative;width:1200px;height:540px;background:#000;border-radius:34px;overflow:hidden;box-shadow:0 0 0 8px #3a3d4a;margin-bottom:34px}
+.g{position:absolute;left:120px;top:0;width:960px;height:540px;background:url(../../yayin/gorseller/2_arena.png) 0 0/960px 540px}
+.g.ev{background-image:url(../../yayin/gorseller/1_oda.png)}
+.fix{position:absolute;background:url(../../yayin/gorseller/2_arena.png);background-size:960px 540px}
+.c{position:absolute;border-radius:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center}
+.st{width:158px;height:158px;border:4px solid #ffffff8c;background:#ffffff14}.kn{width:66px;height:66px;background:#ffffffb0;border:4px solid #fff}
+.b{border:4px solid #ffffffb0;background:#10121cb0}img{image-rendering:pixelated}
+.k{position:absolute;background:#10121ce0;border:3px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:28px;transform:translate(-50%,-50%)}
+.k.on{background:#1f9d4d;border-color:#fff;color:#fff!important}
+.t{position:absolute;transform:translateX(-50%);font-size:32px}</style><body><script>
+const I='../../../Assets/Art/Sprites/',W=[['Single','#cfd3e0',''],['Shotgun','#e0404a','204'],['Mine','#3d7dea','228'],['Rapid','#e5b92e','96'],['Bomb','#35c168','192']];
+const c=(x,y,k,s='',h='')=>`<div class="c ${k}" style="left:${x}px;top:${y}px;${s}">${h}</div>`;
+const stick=(x,y,dx,dy)=>c(x,y,'st')+c(x+dx,y+dy,'kn');
+const btn=(x,y,r,h)=>c(x,y,'b',`width:${2*r}px;height:${2*r}px`,h), dash=(x,y,r)=>btn(x,y,r,`<img src="${I}IconDash.png" width=${r}>`);
+const pause=btn(1140,48,27,'<i style="width:7px;height:22px;background:#fff;margin:3px"></i><i style="width:7px;height:22px;background:#fff;margin:3px"></i>');
+const card=(i,x,y,w,h)=>`<div class="k ${i==4?'on':''}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-color:${i==4?'#fff':W[i][1]};color:${W[i][1]}"><img src="${I}WIcon_${W[i][0]}.png" width=30>${W[i][2]?`<span style="margin-top:3px;line-height:18px">${W[i][2]}</span>`:''}</div>`;
+// eski kartlar, dash ve süre temiz zeminle örtülür
+const fx=(x,y,w,h,sx,sy)=>`<div class=fix style="left:${x+120}px;top:${y}px;width:${w}px;height:${h}px;background-position:-${sx}px -${sy}px"></div>`;
+const clean=fx(609,405,170,122,230,405)+fx(60,440,62,60,230,440)+fx(455,500,50,24,300,500);
+const arc=[100,122,144,166,188].map((a,i)=>card(i,1050+150*Math.cos(a*Math.PI/180),395-150*Math.sin(a*Math.PI/180),50,54)).join('');
+document.body.innerHTML=`
+<h2>A: Kartlar altta, ortada</h2><p>Sağ çubuğu itince ateş eder. Kartlar iki çubuğun arasında, dash sağ çubuğun yanında.</p>
+<div class=ph><div class=g></div>${clean}${stick(150,395,34,-22)}${stick(1050,395,-34,14)}${dash(912,470,38)}${[0,1,2,3,4].map(i=>card(i,464+i*64,490,56,68)).join('')}<div class=t style="left:592px;top:420px">3:28</div>${pause}</div>
+<h2>B: Kartlar sağ çubuğun çevresinde</h2><p>Kartlar sağ başparmağın hemen yanında yay gibi dizilir. Ekranın ortası boş kalır.</p>
+<div class=ph><div class=g></div>${clean}${stick(150,395,34,-22)}${stick(1050,395,-34,14)}${arc}${dash(908,492,34)}<div class=t style="left:600px;top:500px">3:28</div>${pause}</div>
+<h2>Ev (ikisinde de aynı)</h2><p>Nişan çubuğu yok. Eşyaya yaklaşınca sağda ne yapılacağını yazan düğme çıkar.</p>
+<div class=ph><div class="g ev"></div>${stick(150,395,20,-34)}${btn(1050,380,58,'<span style="font-size:48px">Oyna</span>')}${dash(938,470,38)}${pause}</div>`;
+</script>

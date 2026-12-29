@@ -145,6 +145,7 @@ public class WeaponCards : MonoBehaviour
 
     private void Update()
     {
+        if (root.gameObject.activeSelf == Controls.Touch) root.gameObject.SetActive(!Controls.Touch); // dokunmatikte kartlar sağ çubuğun çevresinde (TouchPad)
         Place(instant: false);
         RefreshAmmo();
     }

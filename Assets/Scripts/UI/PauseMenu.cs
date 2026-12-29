@@ -13,7 +13,7 @@ public class PauseMenu : MonoBehaviour
     private RectTransform root;
     private readonly List<OsdRow> rows = new List<OsdRow>();
     private int selected;
-    private bool hasSkip;
+    private bool hasSkip, builtTouch;
     private static bool Teaching => HomeEnding.Playing || HomeCargo.Playing || (HomeGuide.Current != null ? HomeGuide.Current.Teaching : ArenaGuide.Current != null && ArenaGuide.Current.Teaching);
 
     private void Start()
@@ -75,7 +75,7 @@ public class PauseMenu : MonoBehaviour
         Time.timeScale = paused ? 0f : 1f;
         if (root != null)
         {
-            if (paused && hasSkip != Teaching) // öğretici bittiyse satırı kalkar
+            if (paused && (hasSkip != Teaching || builtTouch != Controls.Touch)) // öğretici bittiyse satırı kalkar
             {
                 Destroy(root.gameObject);
                 Build();
@@ -124,9 +124,12 @@ public class PauseMenu : MonoBehaviour
         bool canQuit = run != null || bossArena != null;
 
         hasSkip = Teaching;
-        int count = (menu ? 4 : 5) + (canQuit || home ? 1 : 0) + (hasSkip ? 1 : 0);
+        builtTouch = Controls.Touch;
+        bool style = !menu && !Application.isMobilePlatform; // TV kasalı görünüm telefonda yok
+        int count = (style ? 5 : 4) + (canQuit || home ? 1 : 0) + (hasSkip ? 1 : 0);
         var panel = Ui.Rect(root, "Main", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(RowW + 12f, TitleH + count * RowH + 12f));
         Ui.Border(Ui.Image(panel, null, OsdBlue, raycast: true), Ui.White);
+        if (Controls.Touch) panel.localScale = Vector3.one * 1.3f; // parmakla basılacak kadar büyük
 
         // Başlık: duraklat simgesi ve yazı, altında çizgi
         for (int i = 0; i < 2 && !menu; i++)
@@ -139,7 +142,7 @@ public class PauseMenu : MonoBehaviour
         // Dil (GDD 13): menü hemen yeni dilde kurulur. Odada sahne yeniden yüklenir, arenada geri kalanı sonraki sahnede değişir.
         Row(panel, Loc.T("Dil", "Language"), ToggleLanguage, () => Loc.En ? "English" : "Türkçe");
         // CRT ekran modu (GDD 14.7): TV'siz bombeli ya da TV kasalı; F8 ile de değişir
-        if (!menu) Row(panel, Loc.T("Ekran (F8)", "Screen (F8)"), () =>
+        if (style) Row(panel, Loc.T("Ekran (F8)", "Screen (F8)"), () =>
         {
             CrtEffect.ToggleStyle();
             Select(selected);

@@ -408,6 +408,7 @@ public class MainMenu : MonoBehaviour
 
     // Soru açıkken Esc onu kapatır, ayarları açmaz (PauseMenu bakar)
     public bool Asking => ask != null || closedFrame == Time.frameCount;
+    public bool Picking => picking && !busy && ask == null;
     public bool Locked => busy || picking || Asking; // kayıt kasetlerinde Esc geri döner
     private int closedFrame = -1;
 

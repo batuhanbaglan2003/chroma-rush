@@ -27,8 +27,8 @@ Durumu güncel tut: `[ ]` yapılacak, `[~]` devam ediyor, `[x]` bitti.
 
 | Adım | İş | Durum |
 |---|---|---|
-| 1 | Kol desteği (GDD 3, `docs/superpowers/specs/2026-12-29-kol-destegi-design.md`) | [~] kodlandı, derlendi; kullanıcı kolla deneyecek |
-| 2 | Android: dokunmatik iki çubuk, itch.io'dan APK | [ ] |
+| 1 | Kol desteği (GDD 3, `docs/superpowers/specs/2026-12-29-kol-destegi-design.md`) | [x] kodlandı, derlendi; kol olmadığı için kolla denenmedi |
+| 2 | Android: dokunmatik iki çubuk, itch.io'dan APK (`docs/superpowers/specs/2026-12-29-android-dokunmatik-design.md`) | [ ] kodlandı, APK alındı (`Builds/Android/ChromaRush.apk`); kullanıcı telefonda deneyecek |
 | 3 | Mac ve Linux sürümleri | [ ] |
 
 ## 26 Aralık: anlaşılırlık ve diyalog planı (onaylı)

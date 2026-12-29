@@ -328,6 +328,7 @@ public class ArenaHud : MonoBehaviour
     private void RefreshDash()
     {
         if (mover == null || dashFillImage == null) return;
+        if (dashRoot.gameObject.activeSelf == Controls.Touch) dashRoot.gameObject.SetActive(!Controls.Touch); // dokunmatikte düğmenin kendisi (TouchPad)
         float k = mover.DashReady;
         bool ready = k >= 1f;
         dashFillImage.fillAmount = k;

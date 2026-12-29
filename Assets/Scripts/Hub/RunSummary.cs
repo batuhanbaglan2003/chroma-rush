@@ -207,7 +207,7 @@ public class RunSummary : MonoBehaviour
     // E, boşluk ya da Enter kalanını hızlıca geçer
     private bool Skipped()
     {
-        if (!GamePause.IsPaused && (Controls.Confirm || Controls.Space)) skip = true;
+        if (!GamePause.IsPaused && (Controls.Confirm || Controls.Space || Controls.Tap)) skip = true;
         return skip;
     }
 

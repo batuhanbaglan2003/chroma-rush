@@ -14,8 +14,8 @@ Oyunun adı (karar, 26 Aralık 2026): **Chroma Rush**. Eski çalışma adı Dör
 
 - **Tür:** Top-down arena shooter, ölümler arası kalıcı gelişim (roguelite)
 - **Motor:** Unity 6, Universal 2D (URP)
-- **Platform:** Tarayıcı (WebGL), itch.io
-- **Kontrol:** Klavye ve fare ya da kol
+- **Platform:** Tarayıcı (WebGL) ve Windows, itch.io; Android (APK) hazırlanıyor
+- **Kontrol:** Klavye ve fare, kol ya da dokunmatik ekran
 - **Hedef oyuncu:** Arka planda video açıkken bile oynanabilen, kısa turlu, rahat ama aksiyonlu bir oyun arayan oyuncu
 - **İlham:** Color Theory (Ayaz Jam 2026) görsel dili; Hades ve Brotato'daki oda/arena döngüsü; eski tüplü televizyon ekranı
 
@@ -128,6 +128,8 @@ Oyuncunun iki büyük kararı vardır: arenada "elimdekiyle çıkayım mı, daha
 | A | Etkileşim, seçme, konuşmayı geçme (klavyedeki E). Silah ekranında açık silahta sağdaki kâğıda geçer |
 | B | Geri; ara sahnede basılı tutunca sahneyi geçer |
 | Start | Duraklatma |
+
+**Dokunmatik (karar, 29 Aralık 2026):** taslak `docs/mockups/mobil/taslak.png`, düzen B. Sol çubuk yürütür; sağ çubuk nişan alır, itince ateş eder. Silah kartları sağ çubuğun çevresinde yay gibi dizilir, dash düğmesi altlarındadır. Nişana çok yakın düşmana en fazla 8 derece yardım vardır (yalnız dokunmatikte). Evde nişan çubuğu yerine ne yapılacağını yazan düğme çıkar. Konuşma dokununca geçer. Telefonda TV kasalı görünüm yoktur.
 
 Unity'nin yeni Input System paketi kullanılır; bütün cihazlar `Controls` sınıfından okunur.
 

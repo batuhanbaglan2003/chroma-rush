@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>itch.io yeni tasarım</title><style>
+@font-face{font-family:P;src:url(k/m5x7.ttf)}
+*{box-sizing:border-box;margin:0}body{font:32px/1.05 P;-webkit-font-smoothing:none}
+main{width:960px;margin:0 auto;padding:44px 0 60px}img{display:block;image-rendering:pixelated}
+.logo{width:840px;margin:0 auto}.tag{text-align:center;margin:22px auto 34px;width:760px}
+.run{height:540px;background:url(k/oda.png) center/cover;display:grid;place-items:center}.run b{background:#d8344a;color:#fff;padding:12px 30px 16px;font-size:48px;font-weight:400}
+h2{font-size:64px;font-weight:400;text-align:center;margin:76px 0 26px;line-height:1}
+.tv{position:relative;padding:26px 26px 58px;border-radius:26px}.tv img{width:100%;border-radius:12px}
+.play{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);background:#d8344a;width:132px;height:92px;border-radius:18px;display:grid;place-items:center}.play:after{content:"";border:solid transparent;border-width:24px 0 24px 40px;border-left-color:#fff;margin-left:8px}
+.leds{position:absolute;bottom:20px;left:40px;display:flex;gap:12px}.leds i{width:26px;height:16px;border-radius:3px}.lab{position:absolute;right:40px;bottom:13px}
+.r{background:#e0465a}.u{background:#3f7be0}.y{background:#e3ad35}.g{background:#3fae68}
+.row{display:grid;gap:24px}.three{grid-template-columns:repeat(3,1fr);margin-top:64px}.two{grid-template-columns:1fr 1fr}
+.card img{width:100%;height:172px;object-fit:cover}.card div{padding:18px 20px 24px}.card h3{font-size:48px;font-weight:400;line-height:.85;margin-bottom:12px}
+.boss{border:6px solid var(--c);position:relative}.boss img{width:100%}.boss span{position:absolute;left:0;bottom:0;background:var(--c);color:#fff;font-size:48px;line-height:1;padding:2px 20px 10px}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 30px;padding:32px 36px}.keys p{display:flex;align-items:center;gap:16px}kbd{font:32px/1 P;padding:6px 14px 10px;min-width:44px;text-align:center;border-radius:6px}
+.foot{text-align:center;margin-top:44px}
+/* A: sade masa */
+.a{background:linear-gradient(rgba(24,12,8,.38),rgba(24,12,8,.38)),url(k/masa.png) 50% 0;color:#f6ead0}
+.a .tv{background:#4a4152;border:5px solid #17121c}.a .card,.a .keys{background:#f3ead2;color:#2c2430;border:5px solid #1f1512}.a .card h3{color:#b52f44}.a .card:nth-child(2) h3{color:#2f5fb8}.a .card:nth-child(3) h3{color:#2b8450}.a kbd{background:#3a3442;color:#fff}
+/* B: karanlik televizyon */
+.b{background:#0b0e18;color:#e9edf7}.b .tv{background:#1b2030;border:5px solid #39425c}.b .run{outline:5px solid #39425c}
+.b .card,.b .keys{background:#141928;border:5px solid #2a324a}.b .card{border-top:10px solid #e0465a}.b .card:nth-child(2){border-top-color:#3f7be0}.b .card:nth-child(3){border-top-color:#3fae68}.b kbd{background:#e9edf7;color:#141928}
+</style><body><script>document.body.className=location.hash.slice(1)||'a'</script><main>
+<img class="logo" src="k/logo.png"><p class="tag">An old TV, a box left at the door, and four monsters that won't let you go home.</p>
+<div class="run"><b>Run game</b></div>
+<h2>Watch the trailer</h2><div class="tv"><img src="k/tv.png"><div class="play"></div><div class="leds"><i class="r"></i><i class="u"></i><i class="y"></i><i class="g"></i></div><span class="lab">1:03</span></div>
+<div class="row three"><div class="card"><img src="k/ammo.png"><div><h3>Your ammo is your money</h3>Shoot your orbs to stay alive, or save them for weapons, upgrades and locked doors.</div></div>
+<div class="card"><img src="k/stay.png"><div><h3>Leave now, or stay for more?</h3>Orbs get bigger with every wave. Die and you lose half.</div></div>
+<div class="card"><img src="k/silah.png"><div><h3>17 weapons, take 5</h3>Unlock them, upgrade them and pick your five before each run.</div></div></div>
+<h2>Four cartridges, four bosses</h2><div class="row two">
+<div class="boss" style="--c:#c93a50"><img src="k/brawler.png"><span>Brawler</span></div><div class="boss" style="--c:#3568c9"><img src="k/queen.png"><span>Queen</span></div><div class="boss" style="--c:#b8861c"><img src="k/racer.png"><span>Racer</span></div><div class="boss" style="--c:#2f9457"><img src="k/shroom.png"><span>Shroom</span></div></div>
+<h2>Controls</h2><div class="keys"><p><kbd>WASD</kbd>Move</p><p><kbd>Mouse</kbd>Aim</p><p><kbd>Left click</kbd>Shoot</p><p><kbd>Space</kbd>Dash</p><p><kbd>1-5</kbd>Switch weapon</p><p><kbd>E</kbd>Interact</p></div>
+<p class="foot">15 arena layouts &nbsp;·&nbsp; Arcade mode after the ending &nbsp;·&nbsp; English and Turkish</p></main></body></html>

@@ -24,6 +24,8 @@ public abstract class Interactable : MonoBehaviour
     private static readonly System.Collections.Generic.List<Interactable> all = new System.Collections.Generic.List<Interactable>();
 
     protected Transform Player => player;
+    private static Interactable nearest;
+    public static bool AnyNear => nearest != null; // dokunmatikte düğme çıkar
     public bool Near => playerNear; // "E" görünüyor
 
     protected virtual void Awake()
@@ -43,6 +45,7 @@ public abstract class Interactable : MonoBehaviour
     {
         interactAction.Disable();
         all.Remove(this);
+        if (nearest == this) nearest = null;
         distance = float.PositiveInfinity;
     }
 
@@ -107,6 +110,8 @@ public abstract class Interactable : MonoBehaviour
     {
         if (playerNear != near) NearChanged(near);
         playerNear = near;
+        if (near) nearest = this;
+        else if (nearest == this) nearest = null;
         if (prompt != null && prompt.activeSelf != near) prompt.SetActive(near);
     }
 }

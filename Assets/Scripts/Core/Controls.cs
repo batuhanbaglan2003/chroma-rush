@@ -11,13 +11,18 @@ public static class Controls
 {
     private const float StickOn = 0.35f, MouseOn = 4f; // çubuk ve fare bu kadar oynayınca "kullanılıyor" sayılır
 
-    // Oyuncu şu an kolla oynuyor
-    public static bool Pad { get; private set; }
+    // Oyuncu şu an kolla ya da dokunarak oynuyor (ekrandaki düğmeler sanal koldur, TouchPad)
+    public static bool Pad => padUsed || Touch;
+    public static bool Touch { get; private set; }
+    // Bu karede boş yere dokunuldu (düğme ve çubuk dışında)
+    public static bool Tap { get; private set; }
+    private static bool padUsed;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Init()
     {
-        Pad = false;
+        padUsed = Tap = false;
+        Touch = Application.isMobilePlatform;
         InputSystem.onAfterUpdate -= Watch;
         InputSystem.onAfterUpdate += Watch;
     }
@@ -25,13 +30,29 @@ public static class Controls
     private static void Watch()
     {
         if (InputState.currentUpdateType == InputUpdateType.Editor) return;
+        Tap = false;
+        if (Touchscreen.current != null)
+            foreach (var t in Touchscreen.current.touches)
+                if (t.press.wasPressedThisFrame)
+                {
+                    if (!Touch) ClearSelected();
+                    Touch = true;
+                    if (!TouchPad.Covers(t.position.ReadValue())) Tap = true;
+                }
+        if (Touch) TouchPad.Ensure();
         if (PadTouched)
         {
             // Fareyle seçili kalmış düğmeye A ayrıca basmasın
-            if (!Pad && EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
-            Pad = true;
+            if (!Pad) ClearSelected();
+            padUsed = true;
+            Touch = false;
         }
-        else if (Pad && DeskTouched) Pad = false;
+        else if (Pad && !Tap && !Application.isMobilePlatform && DeskTouched) padUsed = Touch = false;
+    }
+
+    private static void ClearSelected()
+    {
+        if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
     }
 
     private static bool PadTouched
@@ -39,7 +60,7 @@ public static class Controls
         get
         {
             var g = Gamepad.current;
-            if (g == null) return false;
+            if (g == null || g == TouchPad.Device) return false;
             if (g.leftStick.ReadValue().magnitude > StickOn || g.rightStick.ReadValue().magnitude > StickOn) return true;
             foreach (var c in g.allControls)
                 if (c is ButtonControl b && !b.synthetic && b.wasPressedThisFrame) return true;
@@ -79,7 +100,7 @@ public static class Controls
     public static bool Menu => Escape || Hit(Gamepad.current?.startButton);
 
     // ---- Sahneler. Menüyü kapatan tuş konuşmayı geçmesin
-    public static bool Advance => PauseMenu.ClosedFrame != Time.frameCount && (Interact || Space || PadA || Hit(Mouse.current?.leftButton));
+    public static bool Advance => PauseMenu.ClosedFrame != Time.frameCount && (Interact || Space || PadA || Tap || Hit(Mouse.current?.leftButton));
     public static bool FastHeld => Keyboard.current != null && Keyboard.current.eKey.isPressed || Gamepad.current != null && Gamepad.current.buttonSouth.isPressed;
     public static bool SkipHeld => Keyboard.current != null && Keyboard.current.spaceKey.isPressed || Gamepad.current != null && Gamepad.current.buttonEast.isPressed;
 
@@ -113,12 +134,36 @@ public static class Controls
             .Replace("{S}", Pad ? Loc.T("Aşağı", "Down") : "S").Replace("{ESC}", Pad ? B : "Esc");
     }
 
+    // Dokunmatikte tuş yazılan satırlar gösterilmez, yerlerini ekrandaki düğmeler tutar
+    public static string Hint(string text)
+    {
+        if (!Touch) return Keys(text);
+        if (text.IndexOf('{') < 0) return text;
+        int cut = text.IndexOf('\n');
+        return cut > 0 && text.IndexOf('{') > cut ? text.Substring(0, cut) : "";
+    }
+
+    // Ekrandaki düğmenin yazısı: ipucundaki "{E}: Oyna" → "Oyna"
+    public static string ActLabel(string hint)
+    {
+        int i = hint.IndexOf("{E}: ");
+        if (i >= 0)
+        {
+            string s = hint.Substring(i + 5);
+            int end = s.IndexOf("   ");
+            if (end >= 0) s = s.Substring(0, end);
+            return s.Length == 0 ? s : (s[0] == 'i' && Loc.T("tr", "en") == "tr" ? 'İ' : char.ToUpperInvariant(s[0])) + s.Substring(1);
+        }
+        return hint.Contains("{E}") ? Loc.T("Orb ver\n(tut)", "Give\n(hold)") : Loc.T("Dokun", "Touch");
+    }
+
     // ---- Eşyaların üstündeki işaret: E tuşunun kol karşılığı, yuvarlak düğme
-    private static Sprite signA, signX;
-    public static Sprite Sign => Sony ? signX != null ? signX : signX = Draw(LetterX) : signA != null ? signA : signA = Draw(LetterA);
+    private static Sprite signA, signX, signDot;
+    public static Sprite Sign => Touch ? signDot != null ? signDot : signDot = Draw(LetterDot) : Sony ? signX != null ? signX : signX = Draw(LetterX) : signA != null ? signA : signA = Draw(LetterA);
 
     static readonly string[] LetterA = { "..##..", ".####.", "##..##", "##..##", "######", "##..##", "##..##" };
     static readonly string[] LetterX = { "##..##", "##..##", ".####.", "..##..", ".####.", "##..##", "##..##" };
+    static readonly string[] LetterDot = { "......", "..##..", ".####.", ".####.", ".####.", "..##..", "......" };
     static readonly int[] Round = { 5, 3, 2, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 2, 3, 5 }; // her satırda dairenin soldan boşluğu
 
     private static Sprite Draw(string[] letter)

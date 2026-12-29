@@ -56,6 +56,7 @@ public class ExitScreen : MonoBehaviour
         int minutes = (int)(GameState.Instance.Data.playTime / 60f);
         played.text = Loc.T($"Oynadığın süre: {minutes / 60} sa {minutes % 60} dk", $"Time played: {minutes / 60}h {minutes % 60}m");
         root.gameObject.SetActive(true);
+        root.Find("Main").localScale = Vector3.one * (Controls.Touch ? 1.3f : 1f); // parmakla basılacak kadar büyük
         Select(0);
         HubHud.SetHint(this, "");
     }

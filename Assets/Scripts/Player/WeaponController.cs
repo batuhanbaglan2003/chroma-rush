@@ -319,11 +319,30 @@ public class WeaponController : MonoBehaviour
         else if (Mouse.current != null)
             dir = cam.ScreenToWorldPoint(CrtEffect.CorrectScreenPoint(Mouse.current.position.ReadValue())) - gunPivot.position;
         if (dir.sqrMagnitude < 0.0001f) return;
+        if (Controls.Touch) dir = Assist(dir);
 
         float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
         gunPivot.rotation = Quaternion.Euler(0, 0, angle);
         // Sola nişan alınca silah ters dönmesin diye dikeyde çeviriyoruz.
         gunPivot.localScale = new Vector3(1, dir.x < 0 ? -1 : 1, 1);
+    }
+
+    // Dokunmatikte hafif yardım: nişana en yakın düşmana doğru en fazla birkaç derece kayar
+    private const float AssistCone = 14f, AssistTurn = 8f, AssistRange = 13f;
+
+    private Vector2 Assist(Vector2 dir)
+    {
+        float best = AssistCone;
+        Vector2 to = dir;
+        foreach (var e in Enemy.Active)
+        {
+            if (e == null || !e.IsAlive) continue;
+            Vector2 d = e.transform.position - gunPivot.position;
+            if (d.sqrMagnitude > AssistRange * AssistRange) continue;
+            float a = Vector2.Angle(dir, d);
+            if (a < best) { best = a; to = d; }
+        }
+        return Quaternion.Euler(0f, 0f, Mathf.Clamp(Vector2.SignedAngle(dir, to), -AssistTurn, AssistTurn)) * dir;
     }
 
     // Kolla oynarken nişan yönünde, silahın renginde artı (farede imlecin kendisi, GameCursor)
@@ -365,6 +384,8 @@ public class WeaponController : MonoBehaviour
         RefreshGunColor();
         WeaponsChanged?.Invoke();
     }
+
+    public void SelectSlot(int index) => Select(index); // dokunmatikte karta basınca
 
     private void Select(int index)
     {

@@ -107,7 +107,8 @@ public class ArenaGuide : MonoBehaviour
         {
             bool red = weapons.Weapon.colored;
             string want = red ? Loc.T("Kırmızı olana\nkırmızıyla vur!", "Hit the red ones\nwith red!")
-                : Ammo > 0 ? Controls.Pad ? Loc.T($"Al bunu, kırmızı silah!\n{Controls.RB} ile geç!", $"Here, take the red gun!\nPress {Controls.RB}!")
+                : Ammo > 0 ? Controls.Touch ? Loc.T("Al bunu, kırmızı silah!\nKırmızı karta dokun!", "Here, take the red gun!\nTap the red card!")
+                    : Controls.Pad ? Loc.T($"Al bunu, kırmızı silah!\n{Controls.RB} ile geç!", $"Here, take the red gun!\nPress {Controls.RB}!")
                     : Loc.T("Al bunu, kırmızı silah!\n2'ye bas!", "Here, take the red gun!\nPress 2!")
                 : Loc.T("Kırmızı orb'un bitti,\nbiraz daha topla!", "You're out of red orbs!\nGet some more!");
             if (want != line && (matched < 2 || !taught)) Say(want);
@@ -295,10 +296,10 @@ public class ArenaGuide : MonoBehaviour
 
     // ---- Ortak
     // Tuşlu sözler kullanılan cihaza göre; oyuncu cihaz değiştirince yenisi söylenir
-    private static string FireLine => Controls.Pad
+    private static string FireLine => Controls.Touch ? Loc.T("Sağ çubuğu it,\nhem nişan al hem ateş et!", "Push the right stick\nto aim and shoot!") : Controls.Pad
         ? Loc.T($"Sağ çubukla nişan al,\n{Controls.RT} ile ateş et!", $"Aim with the right stick,\nshoot with {Controls.RT}!")
         : Loc.T("Geliyorlar!\nSol tıkla ateş et!", "They're coming!\nLeft click to shoot!");
-    private static string DashLine => Controls.Pad
+    private static string DashLine => Controls.Touch ? Loc.T("Kaç! Çift oklu düğmeye bas!", "Move! Press the double arrow!") : Controls.Pad
         ? Loc.T($"Kaç! {Controls.LT} ile atıl!", $"Move! Press {Controls.LT}!")
         : Loc.T("Kaç! Boşluğa bas!", "Move! Press Space!");
 

@@ -45,9 +45,12 @@ public class HomeCamera : MonoBehaviour
         get
         {
             int zoom = Mathf.Max(1, Mathf.RoundToInt(Screen.height / (viewHeight * 16f)));
-            return Screen.height / (32f * zoom);
+            float size = Screen.height / (32f * zoom);
+            // Telefonun geniş ekranında odanın dışı görünmesin: kamera odanın enine sığacak kadar yaklaşır
+            return WideView.On ? Mathf.Min(size, Mathf.Max(roomHalfSize.x, NarrowRoom) / cam.aspect) : size;
         }
     }
+    private const float NarrowRoom = 10f; // bundan dar odada daha fazla yaklaşılmaz
 
     private void Awake() => cam = GetComponent<Camera>();
 

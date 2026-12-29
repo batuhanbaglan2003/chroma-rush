@@ -52,6 +52,7 @@ public class CrtEffect : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+        WideView.Apply();
         BuildVolume();
         BuildOverlay();
         BuildUiTube();
@@ -74,6 +75,7 @@ public class CrtEffect : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        WideView.Apply();
         Apply();
         if (Style != WantedStyle(scene)) SetStyle(WantedStyle(scene));
         AttachCanvases(); // yeni sahnenin arayüzü ilk kareden camın içinde
@@ -426,7 +428,7 @@ public class CrtEffect : MonoBehaviour
         get
         {
             if (Style != 0) return new Rect(0f, 0f, 1f, 1f);
-            float k = Screen.width / (float)Mathf.Max(1, Screen.height) / (16f / 9f);
+            float k = Screen.width / (float)Mathf.Max(1, Screen.height) / WideView.Aspect; // telefonda bütün ekran
             return k < 1f ? new Rect(0f, (1f - k) * 0.5f, 1f, k) : new Rect((1f - 1f / k) * 0.5f, 0f, 1f / k, 1f);
         }
     }
@@ -658,7 +660,7 @@ public class CrtEffect : MonoBehaviour
         if (panelCam != null) panelCam.enabled = panelViewCanvas.enabled = tv;
         foreach (var cv in FindObjectsByType<Canvas>(FindObjectsInactive.Include))
         {
-            if (!cv.isRootCanvas || cv.renderMode == RenderMode.WorldSpace || cv.transform.IsChildOf(transform)) continue;
+            if (!cv.isRootCanvas || cv.renderMode == RenderMode.WorldSpace || cv.transform.IsChildOf(transform) || cv.TryGetComponent(out TouchPad _)) continue;
             var root = (RectTransform)cv.transform;
             // İki modda da arayüz görünen alana sığar
             var inset = root.Find("TvInset") as RectTransform;
@@ -848,7 +850,7 @@ public class CrtEffect : MonoBehaviour
         if (uiCam == null) return;
         foreach (var cv in FindObjectsByType<Canvas>(FindObjectsInactive.Include))
         {
-            if (cv.transform.IsChildOf(transform)) continue; // CRT'nin kendi katmanları düz kalır
+            if (cv.transform.IsChildOf(transform) || cv.TryGetComponent(out TouchPad _)) continue; // CRT'nin kendi katmanları ve dokunmatik düğmeler düz kalır
             if (!cv.isRootCanvas)
             {
                 if (cv.rootCanvas != null && cv.rootCanvas.worldCamera == uiCam) cv.gameObject.layer = UiLayer;
@@ -903,6 +905,7 @@ public class CrtEffect : MonoBehaviour
         if (canvasScan <= 0f)
         {
             canvasScan = 0.25f;
+            WideView.Apply();
             AttachCanvases();
             RebuildMask(); // çözünürlük değiştiyse
             LayoutUi(false); // sonradan kurulan arayüz parçaları da yerine

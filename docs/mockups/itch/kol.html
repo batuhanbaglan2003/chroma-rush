@@ -1,0 +1,48 @@
+<!DOCTYPE html><meta charset="utf-8"><style>
+@font-face{font-family:P;src:url(k/m5x7.ttf)}*{box-sizing:border-box;margin:0}body{font:32px/1 P;-webkit-font-smoothing:none;width:960px;height:580px;background:transparent;position:relative;overflow:hidden}body>*,main>*{position:absolute}
+h2{left:0;width:960px;text-align:center;font-size:80px;font-weight:400;line-height:60px;color:#f6ead0;text-shadow:5px 0 #2c1611,0 5px #2c1611,5px 5px #2c1611;white-space:nowrap}
+.t{background:#efdca4;color:#2b2430;border-left:12px solid var(--c);padding:6px 20px 12px 16px;box-shadow:5px 5px 0 rgba(20,8,4,.45);white-space:nowrap;transform:rotate(var(--r))}
+.tel{left:62px;top:96px;width:836px;height:378px;background:#3a333f;border:6px solid #13111a;border-radius:42px;box-shadow:inset 0 6px #665a6d,inset 0 -10px #2b2430,8px 8px 0 rgba(20,8,4,.4)}
+.tel img{position:absolute;left:32px;top:12px;width:760px;height:342px;border-radius:18px}
+.d{background:#13111a;width:6px;height:62px}
+.r{--c:#d94a5c}.b{--c:#4b7fe6}.y{--c:#e3a92e}.g{--c:#3fae68}.k{--c:#8f8896}
+</style><main style="left:0;top:-570px;width:960px;height:1150px">
+<h2 style="top:580px">OR WITH A GAMEPAD</h2>
+<canvas id="kol" width="132" height="90" style="left:216px;top:700px;width:528px;height:360px;image-rendering:pixelated;filter:drop-shadow(8px 8px 0 rgba(20,8,4,.4))"></canvas>
+<svg id="kab" style="left:0;top:0" width="960" height="1150" shape-rendering="crispEdges"></svg>
+<style>.h{color:#fff;transform:translate(-50%,-50%);text-shadow:2px 2px #13111a}</style>
+<b class="h" style="left:340px;top:722px;font-weight:400">LT</b><b class="h" style="left:622px;top:722px;font-weight:400">RT</b><b class="h" style="left:352px;top:767px;font-weight:400">LB</b><b class="h" style="left:610px;top:767px;font-weight:400">RB</b><b class="h" style="left:617px;top:879px;font-weight:400">A</b>
+<div class="t b" style="left:80px;top:698px;--r:-2deg">Dash</div><div class="t y" style="left:16px;top:762px;--r:1.5deg">Switch weapon</div><div class="t r" style="left:80px;top:828px;--r:-1.5deg">Move</div>
+<div class="t k" style="left:432px;top:652px;--r:-1deg">Pause</div>
+<div class="t r" style="left:790px;top:698px;--r:2deg">Shoot</div><div class="t g" style="left:784px;top:840px;--r:-1.5deg">Interact</div><div class="t k" style="left:790px;top:908px;--r:1.5deg">Aim</div>
+<div class="t r" style="left:70px;top:1078px;--r:-1.5deg">Browser</div><div class="t b" style="left:258px;top:1082px;--r:1.5deg">Windows</div><div class="t y" style="left:452px;top:1078px;--r:-1deg">Mac</div><div class="t g" style="left:584px;top:1082px;--r:1.5deg">Linux</div><div class="t k" style="left:740px;top:1078px;--r:-1.5deg">Android</div>
+</main><script>
+const c=kol.getContext('2d'),W=132,H=90,INK='#13111a',px=(x,y,f)=>{c.fillStyle=f;c.fillRect(x,y,1,1)};
+// f(x,y): sınıra uzaklık (eksi = içerisi); t: [parlak, açık, orta, koyu, en koyu]
+function sekil(f,t){for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=f(x,y);if(d>0)continue;if(d>-1.05){px(x,y,INK);continue}
+ const e=.6,nx=f(x+e,y)-f(x-e,y),ny=f(x,y+e)-f(x,y-e),l=-(nx*.45+ny)*.8;
+ px(x,y,d>-2.1&&l>.55?t[0]:d>-4.2&&l>.45?t[1]:d>-2.4&&l<-.35?t[4]:d>-5.2&&l<-.35?t[3]:t[2])}}
+const kutu=(cx,cy,w,h,r)=>(x,y)=>{const a=Math.abs(x-cx)-w+r,b=Math.abs(y-cy)-h+r;return Math.hypot(Math.max(a,0),Math.max(b,0))+Math.min(Math.max(a,b),0)-r};
+const daire=(cx,cy,r)=>(x,y)=>Math.hypot(x-cx,y-cy)-r+.35;
+const kapsul=(ax,ay,bx,by,r1,r2)=>(x,y)=>{const u=Math.max(0,Math.min(1,((x-ax)*(bx-ax)+(y-ay)*(by-ay))/((bx-ax)**2+(by-ay)**2)));return Math.hypot(x-ax-u*(bx-ax),y-ay-u*(by-ay))-(r1+(r2-r1)*u)};
+const yum=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k/4};
+const G=['#f6efdf','#ded6c4','#cbc2af','#aaa08d','#857b6c'],KR=['#ff8d92','#e8606d','#d94a5c','#ac3049','#7e2039'],MV=['#8fb8ff','#6696f2','#4b7fe6','#335bb4','#24428a'],SR=['#ffd873','#f0ba44','#e3a92e','#b27b1c','#855811'],YS=['#8ce6a4','#58c57e','#3fae68','#2a804b','#1c5c36'],GR=['#75707f','#575261','#45404e','#322d3a','#242029'],AC=['#c4bfca','#a5a0ad','#8f8896','#6c6574','#4f4957'];
+sekil(kutu(31,8,13,8,5),MV);sekil(kutu(101,8,13,8,5),KR);
+sekil(kutu(34,17,18,7,4),SR);sekil(kutu(98,17,18,7,4),SR);
+const govde=(x,y)=>{const o=Math.abs(x-66);let d=kutu(66,47,49,25,18)(x,y);return yum(d,kapsul(40,46,50,74,15.6,11.6)(o,y),12)};
+sekil(govde,G);
+for(let x=30;x<=102;x++)px(x,29,'#aaa08d');for(let x=30;x<=102;x++)px(x,30,'#ded6c4'); // gövdenin birleşme çizgisi
+// tutma yerlerindeki kabartma noktalar
+for(let y=58;y<80;y+=3)for(let x=8;x<34;x+=3)if(govde(x,y)<-5&&x+(y-58)*.2<25){px(x,y,'#aaa08d');px(131-x+1,y,'#aaa08d')}
+function cubuk(x,y,t){sekil(daire(x,y,12),GR);sekil(daire(x,y,10),['#1c1922','#1c1922','#1c1922','#1c1922','#2b2731']);sekil(daire(x,y-1,8),t);
+ for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++){const d=Math.hypot(i,j);if(d<4.4)px(x+i,y-1+j,d>3.3?(j<0?t[3]:t[1]):t[2])}}
+cubuk(32,40,KR);cubuk(84,55,AC);
+// yön tuşu
+const art=(x,y)=>Math.min(kutu(48,56,10,3.6,1)(x,y),kutu(48,56,3.6,10,1)(x,y));sekil(daire(48,56,12.5),['#aaa08d','#b9b09d','#b9b09d','#cbc2af','#ded6c4']);sekil(art,GR);px(48,49,'#a5a0ad');px(48,63,'#a5a0ad');px(41,56,'#a5a0ad');px(55,56,'#a5a0ad');
+for(const [x,y,t] of [[100,34,GR],[91,39,GR],[109,39,GR],[100,45,YS]])sekil(daire(x,y,5.6),t);
+sekil(kutu(58,38,4,2.6,2),GR);sekil(kutu(74,38,4,2.6,2),AC);
+['#d94a5c','#4b7fe6','#e3a92e','#3fae68'].forEach((r,i)=>{c.fillStyle=INK;c.fillRect(57+i*5,46,4,4);c.fillStyle=r;c.fillRect(58+i*5,47,2,2)});
+// etiketlerden tuşlara kablolar
+const K=[['#4b7fe6','M178 724H292'],['#e3a92e','M218 780H288'],['#d94a5c','M178 852H330'],['#8f8896','M512 700V844'],['#d94a5c','M672 724H794'],['#3fae68','M638 884H752V866H790'],['#8f8896','M568 932H794']];
+kab.innerHTML=K.map(([r,d])=>{const u=d.match(/[HV]\d+/g);return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="12"/><path d="${d}" fill="none" stroke="${r}" stroke-width="6"/>`}).join('');
+</script>

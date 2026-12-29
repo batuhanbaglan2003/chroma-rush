@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 // Dokunmatik kontrol (GDD 3, taslak docs/mockups/mobil): ekrandaki çubuklar ve düğmeler.
 // Dokunuşları sanal bir kola yazar; oyunun geri kalanı onu gerçek kol sanır (Controls). Hangi düğmelerin duracağını sahne belirler.
-// CRT'nin çocuğudur: düğmeler bombeyle bükülmez, kenardaki siyah boşlukların üstünde de görünür.
+// Kendi tuvalidir, CRT ona dokunmaz: düğmeler bombeyle bükülmez, camın kapalı olduğu gerçek evde de görünür.
 public class TouchPad : MonoBehaviour
 {
     private enum Role { None, Move, Aim, Dash, Act, Pause, Skip, Back, Left, Right, Up, Down, Card }
@@ -53,19 +53,23 @@ public class TouchPad : MonoBehaviour
         Device = null;
         current = null;
         if (!Application.isMobilePlatform) return;
-        Application.targetFrameRate = 60;
+#if !UNITY_WEBGL
+        Application.targetFrameRate = 60; // tarayıcı hızı kendi ayarlar
+#endif
         Screen.sleepTimeout = SleepTimeout.NeverSleep;
 #if !UNITY_WEBGL
-        if (Screen.height > 1080) Screen.SetResolution(Mathf.RoundToInt(Screen.width * 1080f / Screen.height), 1080, true); // piksel çizimde fark görünmez
+        // Piksel çizimde fark görünmez. Açılışta telefon daha dik durabilir: uzun kenar hep endir
+        int wide = Mathf.Max(Screen.width, Screen.height), tall = Mathf.Min(Screen.width, Screen.height);
+        if (tall > 1080) Screen.SetResolution(Mathf.RoundToInt(wide * 1080f / tall), 1080, true);
 #endif
     }
 
     // İlk dokunuşta (telefonda açılışta) kurulur
     public static void Ensure()
     {
-        if (current != null || CrtEffect.Instance == null) return;
+        if (current != null) return;
         var go = new GameObject("TouchPad", typeof(RectTransform));
-        go.transform.SetParent(CrtEffect.Instance.transform, false);
+        DontDestroyOnLoad(go);
         current = go.AddComponent<TouchPad>();
     }
 
@@ -177,8 +181,7 @@ public class TouchPad : MonoBehaviour
         float l = safe.xMin, r = safe.xMax;
         if (GamePause.IsPaused || FinishScreen.IsOpen || RunSummary.Busy) return;
 
-        // Dar ekranda sağ üstte orb sayaçları var, düğme onların altına iner
-        float corner = width / Height > 2f ? Height - 34f : Height - 64f;
+        float corner = Height - 72f; // sağ üstte orb sayaçları var, düğme onların altında
         if (SceneSkip.Playing)
         {
             Show(pause, r - 34f, corner);

@@ -23,5 +23,14 @@
 - TV kasalı görünüm telefonda yok: alt paneli başparmakların yerine geliyor.
 - Paket adı `com.chromarush.game`, en düşük Android 8, 64 bit.
 
+## Ekranı kaplama (29 Aralık 2026, telefondaki ilk denemeden sonra)
+- İlk sürümde 16:9 görüntünün iki yanı siyah kalıyordu; kullanıcı ekranın dolmasını seçti (`WideView`, en çok 2,4:1). 16:9'dan dar ekranda (tablet) üstte ve altta bant kalır.
+- Ana menünün masası yanlara uzar (`MenuTableWide.png`).
+- `TouchPad` artık TV camının çocuğu değil: gerçek evde cam kapanınca düğmeler de kayboluyor, yeni oyun orada takılıyordu.
+
+## Telefonda tarayıcı
+- Aynı web sürümü: sayfa telefonu tanır, bütün ekranı kaplar, ilk dokunuşta tam ekrana ve yataya geçmeyi ister (iPhone buna izin vermez), dik tutulunca "yan çevir" yazar.
+- itch.io'da "Mobile friendly" açık olmalı.
+
 ## Deneme
 Derleme, geniş ekranda ekran görüntüleri ve APK alımı kontrol edilir; telefonda kullanıcı dener.

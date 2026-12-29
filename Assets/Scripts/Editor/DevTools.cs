@@ -113,6 +113,26 @@ public static class DevTools
         }
     }
 
+    // Mac (Intel ve Apple işlemci) ve Linux: Builds/Mac, Builds/Linux. İmzasızdır; Tools/surum_paketle.py zip'e koyar
+    [MenuItem("Dört Tüp/Mac build'i al", priority = 42)]
+    public static void BuildMac()
+    {
+        PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Standalone, "com.chromarush.game");
+        EditorUserBuildSettings.SetPlatformSettings("Standalone", "OSXUniversal", "Architecture", "x64ARM64");
+        Desktop("Builds/Mac/ChromaRush.app", BuildTarget.StandaloneOSX, "Builds/sonuc_mac.txt");
+    }
+
+    [MenuItem("Dört Tüp/Linux build'i al", priority = 42)]
+    public static void BuildLinux() => Desktop("Builds/Linux/ChromaRush.x86_64", BuildTarget.StandaloneLinux64, "Builds/sonuc_linux.txt");
+
+    static void Desktop(string path, BuildTarget target, string log)
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) { Debug.LogWarning("[DevTools] Önce Play'den çık."); return; }
+        System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));
+        try { Build(path, target, log); }
+        finally { EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Standalone, BuildTarget.StandaloneWindows64); }
+    }
+
     static void Build(string path, BuildTarget target, string log)
     {
         var report = BuildPipeline.BuildPlayer(EditorBuildSettings.scenes, path, target, BuildOptions.None);

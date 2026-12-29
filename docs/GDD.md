@@ -14,7 +14,7 @@ Oyunun adı (karar, 26 Aralık 2026): **Chroma Rush**. Eski çalışma adı Dör
 
 - **Tür:** Top-down arena shooter, ölümler arası kalıcı gelişim (roguelite)
 - **Motor:** Unity 6, Universal 2D (URP)
-- **Platform:** Tarayıcı (WebGL) ve Windows, itch.io; Android (APK) hazırlanıyor
+- **Platform:** Tarayıcı (WebGL) ve Windows, itch.io; telefonda tarayıcı ve Android (APK), Mac ve Linux hazırlanıyor
 - **Kontrol:** Klavye ve fare, kol ya da dokunmatik ekran
 - **Hedef oyuncu:** Arka planda video açıkken bile oynanabilen, kısa turlu, rahat ama aksiyonlu bir oyun arayan oyuncu
 - **İlham:** Color Theory (Ayaz Jam 2026) görsel dili; Hades ve Brotato'daki oda/arena döngüsü; eski tüplü televizyon ekranı
@@ -129,7 +129,7 @@ Oyuncunun iki büyük kararı vardır: arenada "elimdekiyle çıkayım mı, daha
 | B | Geri; ara sahnede basılı tutunca sahneyi geçer |
 | Start | Duraklatma |
 
-**Dokunmatik (karar, 29 Aralık 2026):** taslak `docs/mockups/mobil/taslak.png`, düzen B. Sol çubuk yürütür; sağ çubuk nişan alır, itince ateş eder. Silah kartları sağ çubuğun çevresinde yay gibi dizilir, dash düğmesi altlarındadır. Nişana çok yakın düşmana en fazla 8 derece yardım vardır (yalnız dokunmatikte). Evde nişan çubuğu yerine ne yapılacağını yazan düğme çıkar. Konuşma dokununca geçer. Telefonda TV kasalı görünüm yoktur.
+**Dokunmatik (karar, 29 Aralık 2026):** taslak `docs/mockups/mobil/taslak.png`, düzen B. Sol çubuk yürütür; sağ çubuk nişan alır, itince ateş eder. Silah kartları sağ çubuğun çevresinde yay gibi dizilir, dash düğmesi altlarındadır. Nişana çok yakın düşmana en fazla 8 derece yardım vardır (yalnız dokunmatikte). Evde nişan çubuğu yerine ne yapılacağını yazan düğme çıkar. Konuşma dokununca geçer. Telefonda TV kasalı görünüm yoktur. Görüntü bütün ekranı kaplar (kullanıcının seçimi): yükseklik aynı kalır, geniş ekranda yanlardan daha çok yer görünür, düşmanlar da görünen alanın dışında doğar; çubuklar oyunun üstüne biner. Evde kamera, odanın dışı görünmesin diye biraz yaklaşır. Bilgisayarda görüntü 16:9 kalır.
 
 Unity'nin yeni Input System paketi kullanılır; bütün cihazlar `Controls` sınıfından okunur.
 
@@ -935,7 +935,7 @@ Assets/
 
 ## 20. Belki sonra
 
-- Sırayla (karar, 29 Aralık 2026): Android sürümü (itch.io'dan APK, dokunmatik iki çubuk), sonra Mac ve Linux sürümleri.
+- Sırayla (karar, 29 Aralık 2026): Android sürümü (itch.io'dan APK, dokunmatik iki çubuk), telefonda tarayıcıdan oynanan web sürümü, Mac ve Linux sürümleri.
 - Silahların geliştikçe yeni yetenek kazanması (örneğin 3. seviye Pompalı'nın saçmaları seker, Şimşek bir zincir daha sıçrar). 0.41'de konuşuldu, işi büyütmemek için sonraya kaldı.
 - Elit düşmanlar (Bekçi dışında), nadir eşyalar (kalp, mıknatıs, bomba)
 - Oynanabilir farklı karakterler

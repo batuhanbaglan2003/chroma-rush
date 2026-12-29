@@ -53,7 +53,7 @@ public class CameraFollow : MonoBehaviour
     {
         Rect o = CrtEffect.Opening;
         if (BossArena.Current != null) o.yMax -= BossHud.Band / 360f * CrtEffect.UiRect.height; // üstte boss'un barı
-        Vector2 view = viewHalfSize * 2f;
+        Vector2 view = WideView.Half(viewHalfSize) * 2f;
         p.x -= (o.center.x - 0.5f) * view.x;
         p.y -= (o.center.y - 0.5f) * view.y;
         float up = BossDepth.Instance != null ? BossDepth.Rise : 0f; // boss odasında üst duvar yüksek, tepesi de görünsün

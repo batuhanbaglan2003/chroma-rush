@@ -172,7 +172,7 @@ PlayerSettings:
   androidMinAspectRatio: 1
   applicationIdentifier:
     Android: com.chromarush.game
-    Standalone: com.DefaultCompany.2D-URP
+    Standalone: com.chromarush.game
   buildNumber:
     Standalone: 0
     VisionOS: 0

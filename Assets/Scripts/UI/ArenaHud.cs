@@ -91,6 +91,7 @@ public class ArenaHud : MonoBehaviour
     private void Start()
     {
         var root = (RectTransform)transform;
+        viewHalfSize = WideView.Half(viewHalfSize);
         // Üst şerit: kalpler, raund yazısı ve orb'lar aynı koyu bandın içinde dursun
         tube = TubeLayout.On(gameObject);
         tube.ShowOnly(Ui.TopStrip(root, BossArena.Current != null ? BossHud.Band : Ui.StripH).gameObject, false); // 0.70: TV'siz modda şerit yok, küçük kutular var

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>{{{ PRODUCT_NAME }}}</title>
 <link rel="icon" href="icon.png">
 <style>
@@ -10,6 +10,11 @@
   body { display: flex; align-items: center; justify-content: center; }
   /* 16:9 kalır, pencereyi doldurur */
   #game { position: relative; width: min(100vw, 177.78vh); height: min(56.25vw, 100vh); }
+  /* Telefon: oyun bütün ekranı kaplar (WideView), sayfa kaymaz ve büyümez */
+  .phone, .phone body { position: fixed; inset: 0; touch-action: none; overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .phone #game { width: 100%; height: 100%; }
+  #turn { display: none; position: fixed; inset: 0; z-index: 2; align-items: center; justify-content: center; background: #1c1214; color: #efe6cf; font: 18px/1.6 monospace; text-align: center; }
+  @media (orientation: portrait) { .phone #turn { display: flex; } }
   canvas { display: block; width: 100%; height: 100%; outline: none; background: #1c1214; }
   #load { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; background: #1c1214; }
   #load img { width: 128px; height: 128px; image-rendering: pixelated; }
@@ -23,8 +28,20 @@
   <canvas id="unity-canvas" tabindex="-1"></canvas>
   <div id="load"><img src="icon.png" alt=""><div id="bar"><div id="fill"></div></div><div id="error"></div></div>
 </div>
+<div id="turn">Telefonunu yan çevir<br>Turn your phone sideways</div>
 <script>
   const canvas = document.getElementById("unity-canvas"), load = document.getElementById("load"), fill = document.getElementById("fill");
+  const phone = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if (phone) {
+    document.documentElement.classList.add("phone");
+    // Tam ekran ve yatay kilit yalnız dokunuşla istenebilir; iPhone izin vermez, oyun sayfanın içinde kalır
+    document.addEventListener("touchend", () => {
+      const page = document.documentElement;
+      if (document.fullscreenElement || !page.requestFullscreen) return;
+      page.requestFullscreen({ navigationUI: "hide" }).then(() => screen.orientation.lock("landscape")).catch(() => {});
+    });
+    document.addEventListener("gesturestart", e => e.preventDefault());
+  }
   function fail(text) {
     load.style.display = "flex";
     document.getElementById("bar").style.display = "none";
@@ -47,6 +64,7 @@
     companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
     productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
     productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+    ...(phone ? { devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2) } : {}), // piksel çizimde fark görünmez, telefon yorulmaz
     autoSyncPersistentDataPath: true, // kayıt tarayıcıya kendiliğinden yazılır
     showBanner: (text, type) => { if (type === "error") fail(text); else console.warn(text); },
   }, p => { fill.style.width = 100 * p + "%"; }).then(() => {

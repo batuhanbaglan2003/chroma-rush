@@ -1,5 +1,5 @@
 # Ana menünün oyundaki çizimleri (C taslağının özenlisi) -> Assets/Resources
-#  MenuTable.png 480x270 masa   MenuConsole.png 2 kare 480x90 (yuvanın arkası, önü)   MenuTapes.png 4 kare 104x112: devam, yeni, ayarlar, çıkış
+#  MenuTable.png 480x270 masa, MenuTableWide.png 656x270 (telefon: iki yandan 88 fazla)   MenuConsole.png 2 kare 480x90 (yuvanın arkası, önü)   MenuTapes.png 4 kare 104x112: devam, yeni, ayarlar, çıkış
 #  MenuTitle.png oyunun adı. Kaset adlarını oyun yazar (iki dil).
 # python -B Tools/aseprite/task_5d/esya/menu_kaset.py <geçici klasör> <oda png klasörü> [önizleme.png]
 import math, random, struct, sys, zlib
@@ -8,10 +8,10 @@ from menuler import X, mix, HUE
 from m5x7 import yaz, en
 O, W, K = '10121E', 'FFFFFF', '000000'
 class T: # saydam tuval
-    def __init__(s, w, h): s.w, s.h, s.a = w, h, {}
+    def __init__(s, w, h, yan=0): s.w, s.h, s.a, s.yan = w, h, {}, yan # yan: iki yandan taşan pay
     def p(s, x, y, k, a=1):
         x, y = int(x), int(y)
-        if not (0 <= x < s.w and 0 <= y < s.h): return
+        if not (-s.yan <= x < s.w + s.yan and 0 <= y < s.h): return
         o = s.a.get((x, y))
         if a >= 1: s.a[x, y] = (*X(k), 255)
         elif o: s.a[x, y] = (*mix(o[:3], k, a), max(o[3], int(a * 255)))
@@ -24,19 +24,19 @@ class T: # saydam tuval
 def png(ad, w, h, a):
     raw = b''.join(b'\0' + b''.join(bytes(a.get((x, y), (0, 0, 0, 0))) for x in range(w)) for y in range(h)); ch = lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d))
     open(ad, 'wb').write(b'\x89PNG\r\n\x1a\n' + ch(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 6, 0, 0, 0)) + ch(b'IDAT', zlib.compress(raw, 9)) + ch(b'IEND', b''))
-def masa():
-    t = T(480, 270); rnd = random.Random(4); y = 0; tablet = []
+def masa(E=0):
+    t = T(480, 270, E); rnd = random.Random(4); y = 0; tablet = []
     while y < 270: h = rnd.choice((36, 40, 44)); tablet.append((y, h)); y += h
     for n, (y0, h) in enumerate(tablet): # her tahtanın kendi tonu, dalgalı damarı ve budağı var
         kok = mix(('8A5838', '7E4E32', '91603E', '84543A')[n % 4], '6A4030', rnd.random() * .2); bx, by = rnd.randrange(40, 440), y0 + h * .5; f = rnd.uniform(0, 9)
         for y in range(y0, min(270, y0 + h)):
-            for x in range(480):
+            for x in range(-E, 480 + E):
                 d = math.hypot((x - bx) / 3.4, y - by); egri = 9 * math.exp(-d / 7) * (1 if y > by else -1)
                 g = math.sin((y - y0 + egri) * 1.15 + 1.6 * math.sin(x / 71 + f) + .7 * math.sin(x / 23 + f * 2)); k = mix(kok, '5A3424', .3 if g > .72 else .12 if g > .35 else 0)
                 if g < -.8: k = mix(k, 'C08A5C', .16)
                 if d < 3.2: k = mix('4A2A1E', '6A4030', d / 3.2)
                 t.p(x, y, k)
-        t.r(0, y0, 480, 1, 'B47C52', .45); t.r(0, y0 + h - 2, 480, 1, K, .22); t.r(0, y0 + h - 1, 480, 1, '2A1610')
+        t.r(-E, y0, 480 + 2 * E, 1, 'B47C52', .45); t.r(-E, y0 + h - 2, 480 + 2 * E, 1, K, .22); t.r(-E, y0 + h - 1, 480 + 2 * E, 1, '2A1610')
         ek = rnd.randrange(60, 420)
         for x in (ek,): t.r(x, y0 + 1, 1, h - 2, '2A1610', .8); t.r(x + 1, y0 + 1, 1, h - 2, 'B47C52', .35)
         for x in (ek - 6, ek + 7):
@@ -48,13 +48,13 @@ def masa():
     t.yuv(45, 18, 14, 13, O, 5); t.yuv(46, 19, 12, 11, 'C4CADA', 4); t.yuv(46, 22, 8, 5, O, 2)
     ters = lambda a, b: ((a - 418 - .16 * b) / 1.0256, (b + .16 * (a - 418)) / 1.0256) # ekrandan kâğıda
     for b in range(80):
-        for a in range(410, 480):
+        for a in range(410, 480 + E):
             x, y = ters(a - 4, b - 5)
-            if x >= 0 and y < 61.5: t.p(a, b, K, .3)
+            if 0 <= x < 64 and y < 61.5: t.p(a, b, K, .3)
     for b in range(80):
-        for a in range(410, 480):
+        for a in range(410, 480 + E):
             x, y = ters(a, b)
-            if x >= 0 and y < 61.5: t.p(a, b, O if x < 1.2 or y > 60.3 else 'E89A9A' if 9 <= x < 10 else 'B8C8DC' if (y + 14) % 9 < 1 else 'EFE6D0')
+            if 0 <= x < 64 and y < 61.5: t.p(a, b, O if x < 1.2 or x > 62.8 or y > 60.3 else 'E89A9A' if 9 <= x < 10 else 'B8C8DC' if (y + 14) % 9 < 1 else 'EFE6D0')
     for y in range(-6, 60, 7): t.disk(420 + 3 + y * .16, y, 1.4, '3A3440')
     q = lambda x, y: (418 + x + y * .16, y - x * .16) # çocuğun ev çizimi
     def ciz(a, b, k):
@@ -146,7 +146,7 @@ def baslik(ad):
             q[0] += (en(ch) + 1) * 4
     return w, t.a
 if __name__ == '__main__':
-    R = 'Assets/Resources/'; M = masa(); A, B, hep = konsol(); png(R + 'MenuTable.png', 480, 270, M.a); png(R + 'MenuConsole.png', 960, 90, {**A, **{(x + 480, y): v for (x, y), v in B.items()}})
+    R = 'Assets/Resources/'; M = masa(); A, B, hep = konsol(); png(R + 'MenuTable.png', 480, 270, M.a); png(R + 'MenuTableWide.png', 656, 270, {(x + 88, y): v for (x, y), v in masa(88).a.items()}); png(R + 'MenuConsole.png', 960, 90, {**A, **{(x + 480, y): v for (x, y), v in B.items()}})
     KS = [kaset(i) for i in range(4)]; png(R + 'MenuTapes.png', 416, 112, {(x + i * 104, y): v for i, k in enumerate(KS) for (x, y), v in k.items()}); bw, bt = baslik('CHROMA RUSH'); png(R + 'MenuTitle.png', bw, 46, bt)
     if len(sys.argv) > 3: # önizleme, 3 kat
         a = dict(M.a)

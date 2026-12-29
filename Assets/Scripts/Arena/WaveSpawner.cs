@@ -149,6 +149,7 @@ public class WaveSpawner : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+        viewHalfSize = WideView.Half(viewHalfSize);
         cam = Camera.main;
         wallMask = LayerMask.GetMask("Wall", "Pit"); // düşman çukurda çıkmaz (GDD 9.1)
         pools = new ObjectPool<Enemy>[enemies.Length];

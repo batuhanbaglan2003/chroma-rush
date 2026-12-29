@@ -43,6 +43,9 @@ public class MainMenu : MonoBehaviour
     private bool picking; // üç kayıt kaseti açık
     private bool HasSave => System.Array.Exists(saves, s => s.Started);
 
+    private const float WideEdge = 88f;
+    private static float SlideFar => WideView.On ? 480f + WideEdge : 480f; // kasetler ekrandan bütünüyle çıkar
+
     private void Awake() => Current = this;
     private void OnDestroy() { if (Current == this) Current = null; }
 
@@ -52,7 +55,9 @@ public class MainMenu : MonoBehaviour
         for (int i = 0; i < saves.Length; i++) saves[i] = SaveSystem.Load(i);
         root = Ui.Rect(transform, "Table", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(480f, 270f));
         root.localScale = Vector3.one * (4f / 3f);
-        Picture(root, "MenuTable", 0f, 0f, 480f, 270f);
+        // Telefonun geniş ekranında masa yanlara uzar
+        if (WideView.On) Picture(root, "MenuTableWide", -WideEdge, 0f, 480f + WideEdge * 2f, 270f);
+        else Picture(root, "MenuTable", 0f, 0f, 480f, 270f);
         var title = Resources.Load<Texture2D>("MenuTitle");
         Picture(root, "MenuTitle", 240f - title.width / 2, 10f, title.width, title.height);
         var back = Picture(root, "MenuConsole", 0f, ConsoleY, 480f, 90f);
@@ -120,14 +125,14 @@ public class MainMenu : MonoBehaviour
         busy = true;
         for (float k = 0f; k < 1f; k += Time.unscaledDeltaTime / SlideTime)
         {
-            tapeLayer.anchoredPosition = new Vector2(Mathf.Round(-480f * side * k * k), 0f);
+            tapeLayer.anchoredPosition = new Vector2(Mathf.Round(-SlideFar * side * k * k), 0f);
             yield return null;
         }
         show();
         Settle();
         for (float k = 1f; k > 0f; k -= Time.unscaledDeltaTime / SlideTime)
         {
-            tapeLayer.anchoredPosition = new Vector2(Mathf.Round(480f * side * k * k), 0f);
+            tapeLayer.anchoredPosition = new Vector2(Mathf.Round(SlideFar * side * k * k), 0f);
             yield return null;
         }
         tapeLayer.anchoredPosition = Vector2.zero;
